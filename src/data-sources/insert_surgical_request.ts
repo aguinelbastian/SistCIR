@@ -8,8 +8,8 @@ export interface InsertSurgicalRequestPayload {
   requested_date: string
   slot_start_time: string
   slot_end_time: string
-  status?: 'requested' | 'budget_approved' | 'materials_separated' | 'nursing_confirmed' | null
   priority_level: number
+  status: 'requested'
 }
 
 export async function insertSurgicalRequest(payload: InsertSurgicalRequestPayload) {
@@ -17,7 +17,7 @@ export async function insertSurgicalRequest(payload: InsertSurgicalRequestPayloa
 
   if (error) {
     console.error('Supabase error inserting surgical request:', error)
-    throw new Error(`Failed to insert surgical request: ${error.message}`)
+    throw new Error(`Failed to insert request: ${error.message}`)
   }
 
   return data

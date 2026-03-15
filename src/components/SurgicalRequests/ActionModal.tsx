@@ -39,30 +39,29 @@ export function ActionModal({
   const getActionState = (role: string | null, currentStatus: string) => {
     const isAdmin = role === 'admin'
 
-    if ((role === 'finance' || isAdmin) && currentStatus === 'requested')
+    if (currentStatus === 'requested')
       return {
         label: 'Aprovar Orçamento',
         nextStatus: 'budget_approved',
-        disabled: false,
+        disabled: !(role === 'finance' || isAdmin),
         isCompleted: false,
       }
-    if ((role === 'opme' || isAdmin) && currentStatus === 'budget_approved')
+    if (currentStatus === 'budget_approved')
       return {
         label: 'Separar Materiais',
         nextStatus: 'materials_separated',
-        disabled: false,
+        disabled: !(role === 'opme' || isAdmin),
         isCompleted: false,
       }
-    if ((role === 'nursing' || isAdmin) && currentStatus === 'materials_separated')
+    if (currentStatus === 'materials_separated')
       return {
         label: 'Confirmar Enfermagem',
         nextStatus: 'nursing_confirmed',
-        disabled: false,
+        disabled: !(role === 'nursing' || isAdmin),
         isCompleted: false,
       }
-
     if (currentStatus === 'nursing_confirmed')
-      return { label: 'Processo Concluído', nextStatus: '', disabled: true, isCompleted: true }
+      return { label: 'Fluxo Concluído', nextStatus: '', disabled: true, isCompleted: true }
 
     return { label: 'Ação Indisponível', nextStatus: '', disabled: true, isCompleted: false }
   }
