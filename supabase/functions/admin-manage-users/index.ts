@@ -35,7 +35,7 @@ serve(async (req) => {
     }
 
     // 3. Recebe os dados do frontend
-    const { targetUserId, newEmail, newRole, newPassword, isActive } = await req.json()
+    const { targetUserId, newEmail, newRole, newPassword, isActive, photoUrl } = await req.json()
 
     if (!targetUserId || !newEmail) {
       throw new Error('ID do usuário alvo e novo e-mail são obrigatórios.')
@@ -67,11 +67,15 @@ serve(async (req) => {
       if (roleError) throw roleError
     }
 
-    // 6. Atualiza o status (isActive) na tabela profiles
-    if (isActive !== undefined) {
+    // 6. Atualiza o status (isActive) e foto na tabela profiles
+    const profileUpdates: any = {}
+    if (isActive !== undefined) profileUpdates.is_active = isActive
+    if (photoUrl !== undefined) profileUpdates.photo_url = photoUrl
+
+    if (Object.keys(profileUpdates).length > 0) {
       const { error: profileError } = await supabaseAdmin
         .from('profiles')
-        .update({ is_active: isActive })
+        .update(profileUpdates)
         .eq('id', targetUserId)
 
       if (profileError) throw profileError

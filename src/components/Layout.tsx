@@ -18,13 +18,15 @@ export default function Layout() {
     )
   }
 
+  const isPublicRoute = location.pathname === '/login' || location.pathname === '/register'
+
   // Handle unauthenticated
-  if (!user && location.pathname !== '/login') {
+  if (!user && !isPublicRoute) {
     return <Navigate to="/login" replace state={{ from: location }} />
   }
 
-  // Redirect away from login if already authenticated
-  if (user && location.pathname === '/login') {
+  // Redirect away from login/register if already authenticated
+  if (user && isPublicRoute) {
     const destination = (location.state as any)?.from?.pathname || '/schedule'
     return <Navigate to={destination} replace />
   }
@@ -39,7 +41,7 @@ export default function Layout() {
     return <Navigate to="/schedule" replace />
   }
 
-  if (!user && location.pathname === '/login') {
+  if (!user && isPublicRoute) {
     return (
       <>
         <Outlet />
