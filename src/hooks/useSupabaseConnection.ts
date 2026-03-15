@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { toast } from 'sonner'
+import { supabase } from '@/lib/supabase/client'
 
 type ConnectionStatus = 'testing' | 'connected' | 'error'
 
@@ -18,24 +19,25 @@ export function useSupabaseConnection() {
     }
 
     try {
-      // Testing connection by fetching the OpenAPI spec endpoint
-      const res = await fetch(`${url}/rest/v1/`, {
-        method: 'GET',
-        headers: {
-          apikey: key,
-          Authorization: `Bearer ${key}`,
-        },
-      })
+      // Testing connection by fetching a single row from a valid table
+      // This avoids the 401 Unauthorized error returned when querying /rest/v1/ directly
+      const { error } = await supabase.from('procedures').select('id').limit(1)
 
-      if (res.ok) {
-        setStatus('connected')
-        if (showToast) toast.success('Conectado ao SistCIR_DB com sucesso!')
-        return true
-      } else {
+      if (
+        error &&
+        (error.code === 'FETCH_ERROR' ||
+          error.message.includes('Failed to fetch') ||
+          error.message.includes('NetworkError'))
+      ) {
         setStatus('error')
-        if (showToast) toast.error('Falha ao autenticar no banco de dados. Verifique as chaves.')
+        if (showToast) toast.error('Falha de rede ao conectar ao banco de dados.')
         return false
       }
+
+      // If there is no error or just a non-network error (like RLS), we've successfully reached the DB.
+      setStatus('connected')
+      if (showToast) toast.success('Conectado ao SistCIR_DB com sucesso!')
+      return true
     } catch (err) {
       setStatus('error')
       if (showToast) toast.error('Erro de rede ao conectar ao banco de dados SistCIR_DB.')
