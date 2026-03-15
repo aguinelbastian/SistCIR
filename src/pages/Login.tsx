@@ -12,7 +12,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import { Activity, Lock, Mail, Users } from 'lucide-react'
+import { Activity, Lock, Mail } from 'lucide-react'
 import { toast } from 'sonner'
 
 export default function Login() {
@@ -42,15 +42,19 @@ export default function Login() {
   return (
     <div className="flex min-h-screen w-full items-center justify-center bg-gradient-to-br from-background to-muted p-4">
       <Card className="w-full max-w-md shadow-2xl border-primary/10 animate-fade-in-up duration-500">
-        <CardHeader className="space-y-4 text-center pb-8">
+        <CardHeader className="space-y-4 text-center pb-6">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 shadow-inner">
             <Activity className="h-8 w-8 text-primary" />
           </div>
           <div className="space-y-2">
-            <CardTitle className="text-3xl font-bold tracking-tight">CirurgiaFlow</CardTitle>
-            <CardDescription className="text-base">
-              Painel de gestão de solicitações cirúrgicas
+            <CardTitle className="text-3xl font-bold tracking-tight">SistCIR</CardTitle>
+            <CardDescription className="text-base text-foreground/80 font-medium px-2">
+              Sistema de Agendamento de Cirurgias Robóticas do Hosp. SOS Cárdio
             </CardDescription>
+          </div>
+          <div className="pt-2 flex flex-col items-center gap-1 text-xs text-muted-foreground bg-muted/30 p-3 rounded-lg border border-border/50">
+            <span className="font-medium">Coordenador do Serviço: Dr. Aguinel J. Bastian Jr.</span>
+            <span className="font-medium">Coordenador de Enfermagem: Enf. Ualax A. Cabral</span>
           </div>
         </CardHeader>
         <form onSubmit={handleLogin}>

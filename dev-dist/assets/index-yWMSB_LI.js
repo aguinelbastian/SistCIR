@@ -40194,61 +40194,80 @@ function Login() {
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardHeader, {
 					"data-uid": "src/pages/Login.tsx:45:9",
 					"data-prohibitions": "[]",
-					className: "space-y-4 text-center pb-8",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						"data-uid": "src/pages/Login.tsx:46:11",
-						"data-prohibitions": "[]",
-						className: "mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 shadow-inner",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Activity, {
-							"data-uid": "src/pages/Login.tsx:47:13",
-							"data-prohibitions": "[editContent]",
-							className: "h-8 w-8 text-primary"
+					className: "space-y-4 text-center pb-6",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							"data-uid": "src/pages/Login.tsx:46:11",
+							"data-prohibitions": "[]",
+							className: "mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 shadow-inner",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Activity, {
+								"data-uid": "src/pages/Login.tsx:47:13",
+								"data-prohibitions": "[editContent]",
+								className: "h-8 w-8 text-primary"
+							})
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							"data-uid": "src/pages/Login.tsx:49:11",
+							"data-prohibitions": "[]",
+							className: "space-y-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardTitle, {
+								"data-uid": "src/pages/Login.tsx:50:13",
+								"data-prohibitions": "[]",
+								className: "text-3xl font-bold tracking-tight",
+								children: "SistCIR"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardDescription, {
+								"data-uid": "src/pages/Login.tsx:51:13",
+								"data-prohibitions": "[]",
+								className: "text-base text-foreground/80 font-medium px-2",
+								children: "Sistema de Agendamento de Cirurgias Robóticas do Hosp. SOS Cárdio"
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							"data-uid": "src/pages/Login.tsx:55:11",
+							"data-prohibitions": "[]",
+							className: "pt-2 flex flex-col items-center gap-1 text-xs text-muted-foreground bg-muted/30 p-3 rounded-lg border border-border/50",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								"data-uid": "src/pages/Login.tsx:56:13",
+								"data-prohibitions": "[]",
+								className: "font-medium",
+								children: "Coordenador do Serviço: Dr. Aguinel J. Bastian Jr."
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								"data-uid": "src/pages/Login.tsx:57:13",
+								"data-prohibitions": "[]",
+								className: "font-medium",
+								children: "Coordenador de Enfermagem: Enf. Ualax A. Cabral"
+							})]
 						})
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						"data-uid": "src/pages/Login.tsx:49:11",
-						"data-prohibitions": "[]",
-						className: "space-y-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardTitle, {
-							"data-uid": "src/pages/Login.tsx:50:13",
-							"data-prohibitions": "[]",
-							className: "text-3xl font-bold tracking-tight",
-							children: "CirurgiaFlow"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardDescription, {
-							"data-uid": "src/pages/Login.tsx:51:13",
-							"data-prohibitions": "[]",
-							className: "text-base",
-							children: "Painel de gestão de solicitações cirúrgicas"
-						})]
-					})]
+					]
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-					"data-uid": "src/pages/Login.tsx:56:9",
+					"data-uid": "src/pages/Login.tsx:60:9",
 					"data-prohibitions": "[editContent]",
 					onSubmit: handleLogin,
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardContent, {
-						"data-uid": "src/pages/Login.tsx:57:11",
+						"data-uid": "src/pages/Login.tsx:61:11",
 						"data-prohibitions": "[]",
 						className: "space-y-6",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/pages/Login.tsx:58:13",
+							"data-uid": "src/pages/Login.tsx:62:13",
 							"data-prohibitions": "[]",
 							className: "space-y-2.5",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$2, {
-								"data-uid": "src/pages/Login.tsx:59:15",
+								"data-uid": "src/pages/Login.tsx:63:15",
 								"data-prohibitions": "[]",
 								htmlFor: "email",
 								className: "font-medium",
 								children: "E-mail de Acesso"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								"data-uid": "src/pages/Login.tsx:62:15",
+								"data-uid": "src/pages/Login.tsx:66:15",
 								"data-prohibitions": "[]",
 								className: "relative",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mail, {
-									"data-uid": "src/pages/Login.tsx:63:17",
+									"data-uid": "src/pages/Login.tsx:67:17",
 									"data-prohibitions": "[editContent]",
 									className: "absolute left-3 top-3 h-4 w-4 text-muted-foreground"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-									"data-uid": "src/pages/Login.tsx:64:17",
+									"data-uid": "src/pages/Login.tsx:68:17",
 									"data-prohibitions": "[editContent]",
 									id: "email",
 									type: "email",
@@ -40260,30 +40279,30 @@ function Login() {
 								})]
 							})]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/pages/Login.tsx:75:13",
+							"data-uid": "src/pages/Login.tsx:79:13",
 							"data-prohibitions": "[]",
 							className: "space-y-2.5",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								"data-uid": "src/pages/Login.tsx:76:15",
+								"data-uid": "src/pages/Login.tsx:80:15",
 								"data-prohibitions": "[]",
 								className: "flex items-center justify-between",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$2, {
-									"data-uid": "src/pages/Login.tsx:77:17",
+									"data-uid": "src/pages/Login.tsx:81:17",
 									"data-prohibitions": "[]",
 									htmlFor: "password",
 									className: "font-medium",
 									children: "Senha"
 								})
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								"data-uid": "src/pages/Login.tsx:81:15",
+								"data-uid": "src/pages/Login.tsx:85:15",
 								"data-prohibitions": "[]",
 								className: "relative",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, {
-									"data-uid": "src/pages/Login.tsx:82:17",
+									"data-uid": "src/pages/Login.tsx:86:17",
 									"data-prohibitions": "[editContent]",
 									className: "absolute left-3 top-3 h-4 w-4 text-muted-foreground"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-									"data-uid": "src/pages/Login.tsx:83:17",
+									"data-uid": "src/pages/Login.tsx:87:17",
 									"data-prohibitions": "[editContent]",
 									id: "password",
 									type: "password",
@@ -40296,11 +40315,11 @@ function Login() {
 							})]
 						})]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardFooter, {
-						"data-uid": "src/pages/Login.tsx:95:11",
+						"data-uid": "src/pages/Login.tsx:99:11",
 						"data-prohibitions": "[editContent]",
 						className: "pt-2 flex-col gap-4",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
-							"data-uid": "src/pages/Login.tsx:96:13",
+							"data-uid": "src/pages/Login.tsx:100:13",
 							"data-prohibitions": "[editContent]",
 							className: "w-full h-11 text-base font-semibold shadow-md hover:shadow-lg transition-all",
 							type: "submit",
@@ -40310,41 +40329,41 @@ function Login() {
 					})]
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					"data-uid": "src/pages/Login.tsx:106:9",
+					"data-uid": "src/pages/Login.tsx:110:9",
 					"data-prohibitions": "[]",
 					className: "px-6 pb-6 pt-2 text-center",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						"data-uid": "src/pages/Login.tsx:107:11",
+						"data-uid": "src/pages/Login.tsx:111:11",
 						"data-prohibitions": "[]",
 						className: "relative mb-6 mt-2",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							"data-uid": "src/pages/Login.tsx:108:13",
+							"data-uid": "src/pages/Login.tsx:112:13",
 							"data-prohibitions": "[]",
 							className: "absolute inset-0 flex items-center",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								"data-uid": "src/pages/Login.tsx:109:15",
+								"data-uid": "src/pages/Login.tsx:113:15",
 								"data-prohibitions": "[]",
 								className: "w-full border-t border-muted"
 							})
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							"data-uid": "src/pages/Login.tsx:111:13",
+							"data-uid": "src/pages/Login.tsx:115:13",
 							"data-prohibitions": "[]",
 							className: "relative flex justify-center text-xs uppercase font-medium tracking-wider",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								"data-uid": "src/pages/Login.tsx:112:15",
+								"data-uid": "src/pages/Login.tsx:116:15",
 								"data-prohibitions": "[]",
 								className: "bg-card px-3 text-muted-foreground flex items-center gap-1",
 								children: "É Médico?"
 							})
 						})]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
-						"data-uid": "src/pages/Login.tsx:117:11",
+						"data-uid": "src/pages/Login.tsx:121:11",
 						"data-prohibitions": "[]",
 						variant: "outline",
 						className: "w-full h-11 border-primary/20 hover:bg-primary/5 text-primary",
 						asChild: true,
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link, {
-							"data-uid": "src/pages/Login.tsx:122:13",
+							"data-uid": "src/pages/Login.tsx:126:13",
 							"data-prohibitions": "[]",
 							to: "/register",
 							children: "Cadastrar Novo Cirurgião"
@@ -60883,4 +60902,4 @@ function App() {
 }));
 //#endregion
 
-//# sourceMappingURL=index-CB01sgYw.js.map
+//# sourceMappingURL=index-yWMSB_LI.js.map
