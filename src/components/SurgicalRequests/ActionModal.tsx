@@ -37,11 +37,13 @@ export function ActionModal({
   if (!requestId) return null
 
   const getActionState = (role: string | null, currentStatus: string) => {
-    if (role === 'finance' && currentStatus === 'requested')
+    const isAdmin = role === 'admin'
+
+    if ((role === 'finance' || isAdmin) && currentStatus === 'requested')
       return { label: 'Aprovar Orçamento', nextStatus: 'budget_approved', disabled: false }
-    if (role === 'opme' && currentStatus === 'budget_approved')
+    if ((role === 'opme' || isAdmin) && currentStatus === 'budget_approved')
       return { label: 'Separar Material', nextStatus: 'materials_separated', disabled: false }
-    if (role === 'nursing' && currentStatus === 'materials_separated')
+    if ((role === 'nursing' || isAdmin) && currentStatus === 'materials_separated')
       return { label: 'Confirmar Agendamento', nextStatus: 'nursing_confirmed', disabled: false }
 
     return { label: 'Ação Indisponível', nextStatus: '', disabled: true }

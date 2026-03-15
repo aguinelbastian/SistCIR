@@ -35,7 +35,10 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Calendar } from '@/components/ui/calendar'
 import { cn } from '@/lib/utils'
 import { fetchProceduresList, ProcedureListRecord } from '@/data-sources/procedures_list'
-import { insertSurgicalRequest } from '@/data-sources/insert_surgical_request'
+import {
+  insertSurgicalRequest,
+  InsertSurgicalRequestPayload,
+} from '@/data-sources/insert_surgical_request'
 import { useAuth } from '@/hooks/use-auth'
 
 const formSchema = z.object({
@@ -53,9 +56,10 @@ type FormData = z.infer<typeof formSchema>
 interface Props {
   open: boolean
   onOpenChange: (open: boolean) => void
+  onSuccess?: () => void
 }
 
-export function SurgicalRequestForm({ open, onOpenChange }: Props) {
+export function SurgicalRequestForm({ open, onOpenChange, onSuccess }: Props) {
   const { user } = useAuth()
   const [procedures, setProcedures] = useState<ProcedureListRecord[]>([])
   const [isLoading, setIsLoading] = useState(false)
@@ -113,7 +117,7 @@ export function SurgicalRequestForm({ open, onOpenChange }: Props) {
 
     setIsSubmitting(true)
     try {
-      const payload = {
+      const payload: InsertSurgicalRequestPayload = {
         patient_name: data.patient_name,
         medical_record: data.medical_record,
         procedure_id: data.procedure_id,
@@ -124,12 +128,14 @@ export function SurgicalRequestForm({ open, onOpenChange }: Props) {
         slot_end_time:
           data.slot_end_time.length === 5 ? `${data.slot_end_time}:00` : data.slot_end_time,
         priority_level: parseInt(data.priority_level, 10),
+        status: 'requested',
       }
 
       await insertSurgicalRequest(payload)
 
       form.reset()
       toast.success('Solicitação enviada com sucesso')
+      if (onSuccess) onSuccess()
       onOpenChange(false)
     } catch (error) {
       console.error('Failed to submit surgical request:', error)

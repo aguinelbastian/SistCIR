@@ -1,14 +1,17 @@
 import { useState, useEffect, useCallback } from 'react'
 import { format } from 'date-fns'
 import { toast } from 'sonner'
+import { Plus } from 'lucide-react'
 import { supabase } from '@/lib/supabase/client'
 import { useAuth } from '@/hooks/use-auth'
 import { FilterBar } from '@/components/SurgicalRequests/FilterBar'
+import { Button } from '@/components/ui/button'
 import {
   SurgicalRequestsTable,
   SurgicalRequestRecord,
 } from '@/components/SurgicalRequests/SurgicalRequestsTable'
 import { ActionModal } from '@/components/SurgicalRequests/ActionModal'
+import { SurgicalRequestForm } from '@/components/requests/SurgicalRequestForm'
 import { updateSurgeryStatus } from '@/data-sources/update_surgery_status'
 
 export default function SurgicalRequestDashboard() {
@@ -20,6 +23,9 @@ export default function SurgicalRequestDashboard() {
   const [filter_status, set_filter_status] = useState<string | null>(null)
   const [filter_date_from, set_filter_date_from] = useState<Date | null>(null)
   const [filter_date_to, set_filter_date_to] = useState<Date | null>(null)
+
+  // Form State
+  const [isFormOpen, setIsFormOpen] = useState(false)
 
   // Selection & Modal States
   const [modal_open, set_modal_open] = useState(false)
@@ -118,16 +124,21 @@ export default function SurgicalRequestDashboard() {
 
   return (
     <div className="flex flex-col h-full animate-fade-in-up">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Painel de Cirurgias</h1>
-        <p className="text-sm text-slate-500 mt-1">
-          Acompanhamento e gestão das solicitações cirúrgicas.
-          {userRole && (
-            <span className="ml-1 font-medium text-slate-700 bg-slate-100 px-2 py-0.5 rounded-full capitalize">
-              Acesso: {userRole}
-            </span>
-          )}
-        </p>
+      <div className="mb-6 flex flex-col md:flex-row md:items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Painel de Cirurgias</h1>
+          <p className="text-sm text-slate-500 mt-1">
+            Acompanhamento e gestão das solicitações cirúrgicas.
+            {userRole && (
+              <span className="ml-1 font-medium text-slate-700 bg-slate-100 px-2 py-0.5 rounded-full capitalize">
+                Acesso: {userRole}
+              </span>
+            )}
+          </p>
+        </div>
+        <Button onClick={() => setIsFormOpen(true)} className="w-full md:w-auto">
+          <Plus className="w-4 h-4 mr-2" /> Agendar Cirurgia
+        </Button>
       </div>
 
       <FilterBar
@@ -160,6 +171,12 @@ export default function SurgicalRequestDashboard() {
         onUpdateStatus={updateRequestStatus}
         updateLoading={update_loading}
         updateError={update_error}
+      />
+
+      <SurgicalRequestForm
+        open={isFormOpen}
+        onOpenChange={setIsFormOpen}
+        onSuccess={() => applyFilters(false)}
       />
     </div>
   )
