@@ -44602,24 +44602,25 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowserRouter, {
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Route, {
 						"data-uid": "src/App.tsx:18:11",
 						"data-prohibitions": "[]",
+						path: "/",
 						element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Layout, {
-							"data-uid": "src/App.tsx:18:27",
+							"data-uid": "src/App.tsx:18:36",
 							"data-prohibitions": "[editContent]"
 						}),
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
 							"data-uid": "src/App.tsx:19:13",
 							"data-prohibitions": "[editContent]",
-							path: "/",
+							index: true,
 							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ProceduresPage, {
-								"data-uid": "src/App.tsx:19:38",
+								"data-uid": "src/App.tsx:19:35",
 								"data-prohibitions": "[editContent]"
 							})
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
 							"data-uid": "src/App.tsx:20:13",
 							"data-prohibitions": "[editContent]",
-							path: "/requests",
+							path: "requests",
 							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SurgicalRequestsPage, {
-								"data-uid": "src/App.tsx:20:46",
+								"data-uid": "src/App.tsx:20:45",
 								"data-prohibitions": "[editContent]"
 							})
 						})]
@@ -44645,4 +44646,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowserRouter, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-DOzY4_zn.js.map
+//# sourceMappingURL=index-BAP70FIT.js.map

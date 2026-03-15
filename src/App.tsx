@@ -15,9 +15,9 @@ const App = () => (
         <Toaster />
         <Sonner position="top-right" />
         <Routes>
-          <Route element={<Layout />}>
-            <Route path="/" element={<Index />} />
-            <Route path="/requests" element={<SurgicalRequestsPage />} />
+          <Route path="/" element={<Layout />}>
+            <Route index element={<Index />} />
+            <Route path="requests" element={<SurgicalRequestsPage />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>
