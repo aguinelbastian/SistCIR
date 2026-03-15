@@ -10,6 +10,13 @@ import {
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { supabase } from '@/lib/supabase/client'
 import { toast } from 'sonner'
 import { Loader2 } from 'lucide-react'
@@ -24,11 +31,13 @@ interface EditUserModalProps {
 
 export function EditUserModal({ user, open, onOpenChange, onSuccess }: EditUserModalProps) {
   const [newEmail, setNewEmail] = useState('')
+  const [newRole, setNewRole] = useState<string | undefined>(undefined)
   const [isLoading, setIsLoading] = useState(false)
 
   useEffect(() => {
     if (user) {
       setNewEmail(user.email)
+      setNewRole(user.role || undefined)
     }
   }, [user])
 
@@ -57,6 +66,7 @@ export function EditUserModal({ user, open, onOpenChange, onSuccess }: EditUserM
           body: JSON.stringify({
             targetUserId: user.id,
             newEmail: newEmail.trim(),
+            newRole: newRole,
           }),
         },
       )
@@ -64,10 +74,10 @@ export function EditUserModal({ user, open, onOpenChange, onSuccess }: EditUserM
       const data = await res.json()
 
       if (!res.ok) {
-        throw new Error(data.error || 'Erro ao processar a atualização do e-mail.')
+        throw new Error(data.error || 'Erro ao processar a atualização do usuário.')
       }
 
-      toast.success('E-mail atualizado com sucesso!')
+      toast.success('Usuário atualizado com sucesso!')
       onSuccess()
       onOpenChange(false)
     } catch (error: any) {
@@ -76,6 +86,8 @@ export function EditUserModal({ user, open, onOpenChange, onSuccess }: EditUserM
       setIsLoading(false)
     }
   }
+
+  const hasChanges = newEmail !== user?.email || newRole !== (user?.role || undefined)
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -97,9 +109,25 @@ export function EditUserModal({ user, open, onOpenChange, onSuccess }: EditUserM
               placeholder="exemplo@cirurgiaflow.com"
             />
           </div>
+          <div className="grid gap-2">
+            <Label htmlFor="role">Função</Label>
+            <Select value={newRole} onValueChange={setNewRole}>
+              <SelectTrigger id="role">
+                <SelectValue placeholder="Selecione uma função" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="surgeon">Cirurgião (surgeon)</SelectItem>
+                <SelectItem value="finance">Financeiro (finance)</SelectItem>
+                <SelectItem value="opme">OPME (opme)</SelectItem>
+                <SelectItem value="nursing">Enfermagem (nursing)</SelectItem>
+                <SelectItem value="admin">Administrador (admin)</SelectItem>
+                <SelectItem value="superusuario">Superusuário (superusuario)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </div>
         <DialogFooter>
-          <Button onClick={handleSave} disabled={isLoading || newEmail === user?.email}>
+          <Button onClick={handleSave} disabled={isLoading || !hasChanges}>
             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Salvar Alterações
           </Button>

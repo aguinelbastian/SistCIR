@@ -3787,6 +3787,10 @@ body{
     display: none;
   }
 
+  .sm\:w-72{
+    width: 18rem;
+  }
+
   .sm\:w-\[180px\]{
     width: 180px;
   }

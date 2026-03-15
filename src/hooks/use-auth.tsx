@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, ReactNode } from 'react
 import { User, Session } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase/client'
 
-export type UserRole = 'surgeon' | 'finance' | 'opme' | 'nursing' | 'admin' | null
+export type UserRole = 'surgeon' | 'finance' | 'opme' | 'nursing' | 'admin' | 'superusuario' | null
 
 interface AuthContextType {
   user: User | null

@@ -10,8 +10,9 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { Card, CardContent } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
 import { EditUserModal } from '@/components/users/EditUserModal'
-import { ShieldAlert, Users as UsersIcon } from 'lucide-react'
+import { ShieldAlert, Users as UsersIcon, Search } from 'lucide-react'
 
 export interface CombinedUser {
   id: string
@@ -26,6 +27,7 @@ export default function Users() {
   const [loading, setLoading] = useState(true)
   const [selectedUser, setSelectedUser] = useState<CombinedUser | null>(null)
   const [modalOpen, setModalOpen] = useState(false)
+  const [searchTerm, setSearchTerm] = useState('')
 
   const fetchUsers = async () => {
     setLoading(true)
@@ -56,12 +58,12 @@ export default function Users() {
   }
 
   useEffect(() => {
-    if (role === 'admin') {
+    if (role === 'admin' || role === 'superusuario') {
       fetchUsers()
     }
   }, [role])
 
-  if (role !== 'admin') {
+  if (role !== 'admin' && role !== 'superusuario') {
     return (
       <div className="flex h-[80vh] flex-col items-center justify-center text-muted-foreground animate-fade-in-up">
         <ShieldAlert className="h-12 w-12 text-muted-foreground/50 mb-4" />
@@ -74,17 +76,36 @@ export default function Users() {
     )
   }
 
+  const filteredUsers = users.filter((user) => {
+    const term = searchTerm.toLowerCase()
+    return (
+      (user.name?.toLowerCase() || '').includes(term) || user.email.toLowerCase().includes(term)
+    )
+  })
+
   return (
     <div className="flex flex-col h-full animate-fade-in-up space-y-6">
-      <div className="flex items-center gap-3">
-        <div className="p-2 bg-primary/10 rounded-lg text-primary">
-          <UsersIcon className="w-6 h-6" />
+      <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="p-2 bg-primary/10 rounded-lg text-primary">
+            <UsersIcon className="w-6 h-6" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900">Gestão de Usuários</h1>
+            <p className="text-sm text-slate-500 mt-1">
+              Visualize todos os participantes do sistema e gerencie seus acessos.
+            </p>
+          </div>
         </div>
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Gestão de Usuários</h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Visualize todos os participantes do sistema e gerencie seus acessos.
-          </p>
+        <div className="relative w-full sm:w-72">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+          <Input
+            type="search"
+            placeholder="Buscar por nome ou e-mail..."
+            className="pl-9 bg-white"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
         </div>
       </div>
 
@@ -99,7 +120,7 @@ export default function Users() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {users.map((user) => (
+              {filteredUsers.map((user) => (
                 <TableRow
                   key={user.id}
                   onClick={() => {
@@ -119,10 +140,12 @@ export default function Users() {
                   </TableCell>
                 </TableRow>
               ))}
-              {!loading && users.length === 0 && (
+              {!loading && filteredUsers.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={3} className="h-32 text-center text-muted-foreground">
-                    Nenhum usuário encontrado na base de dados.
+                    {searchTerm
+                      ? 'Nenhum usuário encontrado para a busca.'
+                      : 'Nenhum usuário encontrado na base de dados.'}
                   </TableCell>
                 </TableRow>
               )}
