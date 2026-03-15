@@ -7,7 +7,7 @@ import { Toaster } from '@/components/ui/sonner'
 import { Loader2 } from 'lucide-react'
 
 export default function Layout() {
-  const { user, loading } = useAuth()
+  const { user, loading, role, isActive } = useAuth()
   const location = useLocation()
 
   if (loading) {
@@ -18,13 +18,25 @@ export default function Layout() {
     )
   }
 
+  // Handle unauthenticated
   if (!user && location.pathname !== '/login') {
     return <Navigate to="/login" replace state={{ from: location }} />
   }
 
+  // Redirect away from login if already authenticated
   if (user && location.pathname === '/login') {
     const destination = (location.state as any)?.from?.pathname || '/schedule'
     return <Navigate to={destination} replace />
+  }
+
+  // Handle pending approval (Inactive users)
+  // Admins and Superusers bypass this block
+  if (user && isActive === false && role !== 'admin' && role !== 'superusuario') {
+    if (location.pathname !== '/waiting-approval') {
+      return <Navigate to="/waiting-approval" replace />
+    }
+  } else if (user && isActive === true && location.pathname === '/waiting-approval') {
+    return <Navigate to="/schedule" replace />
   }
 
   if (!user && location.pathname === '/login') {
@@ -33,6 +45,16 @@ export default function Layout() {
         <Outlet />
         <Toaster position="top-right" />
       </>
+    )
+  }
+
+  // Clean layout for waiting approval page
+  if (location.pathname === '/waiting-approval') {
+    return (
+      <div className="min-h-screen w-full bg-slate-50">
+        <Outlet />
+        <Toaster position="top-right" />
+      </div>
     )
   }
 

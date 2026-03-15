@@ -36,6 +36,27 @@ export type Database = {
         }
         Relationships: []
       }
+      profiles: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          name: string | null
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id: string
+          name?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          name?: string | null
+        }
+        Relationships: []
+      }
       sectors: {
         Row: {
           created_at: string | null
@@ -287,6 +308,11 @@ export const Constants = {
 //   surgical_time_minutes: integer (not null)
 //   priority_weight: integer (not null)
 //   created_at: timestamp with time zone (nullable, default: now())
+// Table: profiles
+//   id: uuid (not null)
+//   name: text (nullable)
+//   email: text (not null)
+//   created_at: timestamp with time zone (not null, default: now())
 // Table: sectors
 //   id: uuid (not null, default: gen_random_uuid())
 //   name: text (not null)
@@ -315,6 +341,9 @@ export const Constants = {
 //   UNIQUE procedures_name_key: UNIQUE (name)
 //   PRIMARY KEY procedures_pkey: PRIMARY KEY (id)
 //   CHECK procedures_priority_weight_check: CHECK (((priority_weight >= 1) AND (priority_weight <= 3)))
+// Table: profiles
+//   FOREIGN KEY profiles_id_fkey: FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE
+//   PRIMARY KEY profiles_pkey: PRIMARY KEY (id)
 // Table: sectors
 //   UNIQUE sectors_name_key: UNIQUE (name)
 //   PRIMARY KEY sectors_pkey: PRIMARY KEY (id)
@@ -325,13 +354,18 @@ export const Constants = {
 //   FOREIGN KEY surgical_requests_surgeon_id_fkey: FOREIGN KEY (surgeon_id) REFERENCES auth.users(id) ON DELETE RESTRICT
 // Table: user_roles
 //   PRIMARY KEY user_roles_pkey: PRIMARY KEY (user_id)
-//   CHECK user_roles_role_check: CHECK ((role = ANY (ARRAY['surgeon'::text, 'finance'::text, 'opme'::text, 'nursing'::text, 'admin'::text])))
+//   CHECK user_roles_role_check: CHECK ((role = ANY (ARRAY['surgeon'::text, 'finance'::text, 'opme'::text, 'nursing'::text, 'admin'::text, 'superusuario'::text])))
 //   FOREIGN KEY user_roles_user_id_fkey: FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE
 
 // --- ROW LEVEL SECURITY POLICIES ---
 // Table: procedures
 //   Policy "procedures_select_all" (SELECT, PERMISSIVE) roles={public}
 //     USING: true
+// Table: profiles
+//   Policy "profiles_select_all" (SELECT, PERMISSIVE) roles={public}
+//     USING: true
+//   Policy "profiles_update_admin" (UPDATE, PERMISSIVE) roles={public}
+//     USING: (EXISTS ( SELECT 1    FROM user_roles   WHERE ((user_roles.user_id = auth.uid()) AND (user_roles.role = 'admin'::text))))
 // Table: sectors
 //   Policy "sectors_select_all" (SELECT, PERMISSIVE) roles={public}
 //     USING: true
@@ -407,6 +441,32 @@ export const Constants = {
 //     ON CONFLICT (user_id) DO UPDATE SET role = user_role;
 //
 //     RETURN user_id;
+//   END;
+//   $function$
+//
+// FUNCTION handle_new_user()
+//   CREATE OR REPLACE FUNCTION public.handle_new_user()
+//    RETURNS trigger
+//    LANGUAGE plpgsql
+//    SECURITY DEFINER
+//   AS $function$
+//   BEGIN
+//     INSERT INTO public.profiles (id, email, name)
+//     VALUES (NEW.id, NEW.email, NEW.raw_user_meta_data->>'full_name')
+//     ON CONFLICT (id) DO NOTHING;
+//     RETURN NEW;
+//   END;
+//   $function$
+//
+// FUNCTION handle_user_email_update()
+//   CREATE OR REPLACE FUNCTION public.handle_user_email_update()
+//    RETURNS trigger
+//    LANGUAGE plpgsql
+//    SECURITY DEFINER
+//   AS $function$
+//   BEGIN
+//     UPDATE public.profiles SET email = NEW.email WHERE id = NEW.id;
+//     RETURN NEW;
 //   END;
 //   $function$
 //

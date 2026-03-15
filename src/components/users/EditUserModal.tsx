@@ -17,6 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { Switch } from '@/components/ui/switch'
 import { supabase } from '@/lib/supabase/client'
 import { toast } from 'sonner'
 import { Loader2 } from 'lucide-react'
@@ -32,12 +33,16 @@ interface EditUserModalProps {
 export function EditUserModal({ user, open, onOpenChange, onSuccess }: EditUserModalProps) {
   const [newEmail, setNewEmail] = useState('')
   const [newRole, setNewRole] = useState<string | undefined>(undefined)
+  const [newPassword, setNewPassword] = useState('')
+  const [isActive, setIsActive] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
 
   useEffect(() => {
     if (user) {
       setNewEmail(user.email)
       setNewRole(user.role || undefined)
+      setIsActive(user.isActive)
+      setNewPassword('')
     }
   }, [user])
 
@@ -67,6 +72,8 @@ export function EditUserModal({ user, open, onOpenChange, onSuccess }: EditUserM
             targetUserId: user.id,
             newEmail: newEmail.trim(),
             newRole: newRole,
+            newPassword: newPassword.trim() !== '' ? newPassword.trim() : undefined,
+            isActive: isActive,
           }),
         },
       )
@@ -87,7 +94,11 @@ export function EditUserModal({ user, open, onOpenChange, onSuccess }: EditUserM
     }
   }
 
-  const hasChanges = newEmail !== user?.email || newRole !== (user?.role || undefined)
+  const hasChanges =
+    newEmail !== user?.email ||
+    newRole !== (user?.role || undefined) ||
+    newPassword.trim() !== '' ||
+    isActive !== user?.isActive
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -100,7 +111,7 @@ export function EditUserModal({ user, open, onOpenChange, onSuccess }: EditUserM
         </DialogHeader>
         <div className="grid gap-4 py-4">
           <div className="grid gap-2">
-            <Label htmlFor="email">Novo E-mail</Label>
+            <Label htmlFor="email">E-mail de Acesso</Label>
             <Input
               id="email"
               type="email"
@@ -110,7 +121,17 @@ export function EditUserModal({ user, open, onOpenChange, onSuccess }: EditUserM
             />
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="role">Função</Label>
+            <Label htmlFor="password">Nova Senha</Label>
+            <Input
+              id="password"
+              type="password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              placeholder="Deixe em branco para não alterar"
+            />
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="role">Função (Role)</Label>
             <Select value={newRole} onValueChange={setNewRole}>
               <SelectTrigger id="role">
                 <SelectValue placeholder="Selecione uma função" />
@@ -124,6 +145,15 @@ export function EditUserModal({ user, open, onOpenChange, onSuccess }: EditUserM
                 <SelectItem value="superusuario">Superusuário (superusuario)</SelectItem>
               </SelectContent>
             </Select>
+          </div>
+          <div className="flex items-center justify-between mt-2 pt-4 border-t border-slate-100">
+            <Label htmlFor="status" className="flex flex-col gap-1.5 cursor-pointer">
+              <span className="text-sm font-semibold">Ativar Usuário</span>
+              <span className="font-normal text-xs text-muted-foreground max-w-[260px] leading-relaxed">
+                Permite o acesso. Se inativo, o usuário será direcionado para a página de aprovação.
+              </span>
+            </Label>
+            <Switch id="status" checked={isActive} onCheckedChange={setIsActive} />
           </div>
         </div>
         <DialogFooter>

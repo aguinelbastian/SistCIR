@@ -19,6 +19,7 @@ export interface CombinedUser {
   name: string | null
   email: string
   role: string | null
+  isActive: boolean
 }
 
 export default function Users() {
@@ -42,11 +43,12 @@ export default function Users() {
 
       const rolesMap = new Map(rolesRes.data.map((r) => [r.user_id, r.role]))
 
-      const combined = profilesRes.data.map((p) => ({
+      const combined = profilesRes.data.map((p: any) => ({
         id: p.id,
         name: p.name,
         email: p.email,
         role: rolesMap.get(p.id) || null,
+        isActive: p.is_active ?? false,
       }))
 
       setUsers(combined)
@@ -117,6 +119,7 @@ export default function Users() {
                 <TableHead className="font-semibold text-slate-700">Nome</TableHead>
                 <TableHead className="font-semibold text-slate-700">E-mail</TableHead>
                 <TableHead className="font-semibold text-slate-700">Role</TableHead>
+                <TableHead className="font-semibold text-slate-700 text-right">Status</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -138,11 +141,22 @@ export default function Users() {
                       {user.role || 'Sem atribuição'}
                     </span>
                   </TableCell>
+                  <TableCell className="text-right">
+                    {user.isActive ? (
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        Ativo
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-50 text-red-700 border border-red-200">
+                        Inativo
+                      </span>
+                    )}
+                  </TableCell>
                 </TableRow>
               ))}
               {!loading && filteredUsers.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={3} className="h-32 text-center text-muted-foreground">
+                  <TableCell colSpan={4} className="h-32 text-center text-muted-foreground">
                     {searchTerm
                       ? 'Nenhum usuário encontrado para a busca.'
                       : 'Nenhum usuário encontrado na base de dados.'}

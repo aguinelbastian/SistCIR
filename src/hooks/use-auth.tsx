@@ -8,6 +8,7 @@ interface AuthContextType {
   user: User | null
   session: Session | null
   role: UserRole
+  isActive: boolean | null
   signUp: (email: string, password: string) => Promise<{ error: any }>
   signIn: (email: string, password: string) => Promise<{ error: any }>
   signOut: () => Promise<{ error: any }>
@@ -26,6 +27,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null)
   const [session, setSession] = useState<Session | null>(null)
   const [role, setRole] = useState<UserRole>(null)
+  const [isActive, setIsActive] = useState<boolean | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -34,39 +36,55 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     } = supabase.auth.onAuthStateChange((event, session) => {
       setSession(session)
       setUser(session?.user ?? null)
-      setLoading(false)
+      if (!session?.user) {
+        setLoading(false)
+      }
     })
+
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session)
       setUser(session?.user ?? null)
-      setLoading(false)
+      if (!session?.user) {
+        setLoading(false)
+      }
     })
+
     return () => subscription.unsubscribe()
   }, [])
 
   useEffect(() => {
     if (user?.id) {
-      const fetchRole = async () => {
+      const fetchUserData = async () => {
         try {
-          const { data, error } = await supabase
-            .from('user_roles')
-            .select('role')
-            .eq('user_id', user.id)
-            .maybeSingle()
+          const [roleRes, profileRes] = await Promise.all([
+            supabase.from('user_roles').select('role').eq('user_id', user.id).maybeSingle(),
+            supabase.from('profiles').select('*').eq('id', user.id).maybeSingle(),
+          ])
 
-          if (!error && data) {
-            setRole(data.role as UserRole)
+          if (!roleRes.error && roleRes.data) {
+            setRole(roleRes.data.role as UserRole)
           } else {
             setRole(null)
           }
+
+          if (!profileRes.error && profileRes.data) {
+            // @ts-expect-error
+            setIsActive(profileRes.data.is_active ?? false)
+          } else {
+            setIsActive(false)
+          }
         } catch (e) {
-          console.error('Error fetching role:', e)
+          console.error('Error fetching user data:', e)
           setRole(null)
+          setIsActive(false)
+        } finally {
+          setLoading(false)
         }
       }
-      fetchRole()
+      fetchUserData()
     } else {
       setRole(null)
+      setIsActive(null)
     }
   }, [user?.id])
 
@@ -90,7 +108,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }
 
   return (
-    <AuthContext.Provider value={{ user, session, role, signUp, signIn, signOut, loading }}>
+    <AuthContext.Provider
+      value={{ user, session, role, isActive, signUp, signIn, signOut, loading }}
+    >
       {children}
     </AuthContext.Provider>
   )

@@ -35,30 +35,46 @@ serve(async (req) => {
     }
 
     // 3. Recebe os dados do frontend
-    const { targetUserId, newEmail, newRole } = await req.json()
+    const { targetUserId, newEmail, newRole, newPassword, isActive } = await req.json()
 
     if (!targetUserId || !newEmail) {
       throw new Error('ID do usuário alvo e novo e-mail são obrigatórios.')
     }
 
-    // 4. Executa a atualização usando a API Admin oficial do GoTrue
+    // 4. Monta e executa a atualização no auth.users via API Admin
+    const updatePayload: any = {
+      email: newEmail,
+      email_confirm: true, // Força a confirmação automática para não bloquear o usuário
+    }
+
+    if (newPassword && newPassword.trim() !== '') {
+      updatePayload.password = newPassword.trim()
+    }
+
     const { data: updatedUser, error: updateError } = await supabaseAdmin.auth.admin.updateUserById(
       targetUserId,
-      {
-        email: newEmail,
-        email_confirm: true, // Força a confirmação automática para não bloquear o usuário
-      },
+      updatePayload,
     )
 
     if (updateError) throw updateError
 
-    // 5. Atualiza o role do usuário se fornecido
+    // 5. Atualiza a função (role) na tabela user_roles
     if (newRole) {
       const { error: roleError } = await supabaseAdmin
         .from('user_roles')
         .upsert({ user_id: targetUserId, role: newRole })
 
       if (roleError) throw roleError
+    }
+
+    // 6. Atualiza o status (isActive) na tabela profiles
+    if (isActive !== undefined) {
+      const { error: profileError } = await supabaseAdmin
+        .from('profiles')
+        .update({ is_active: isActive })
+        .eq('id', targetUserId)
+
+      if (profileError) throw profileError
     }
 
     return new Response(JSON.stringify({ success: true, user: updatedUser.user }), {
