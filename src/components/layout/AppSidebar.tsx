@@ -25,15 +25,22 @@ const navigation = [
 
 export function AppSidebar() {
   const location = useLocation()
-  const { user, role, signOut } = useAuth()
+  const { user, role, name, photoUrl, signOut } = useAuth()
 
   const handleSignOut = async () => {
     await signOut()
   }
 
   const isAguinel = user?.email === 'aguinel@admin.com'
-  const displayName = isAguinel ? 'Aguinel' : user?.user_metadata?.full_name || user?.email
-  const displayAvatar = isAguinel ? avatarAguinel : user?.user_metadata?.avatar_url
+  const displayName =
+    name || (isAguinel ? 'Aguinel' : user?.user_metadata?.full_name || user?.email)
+  const displayAvatar = photoUrl || (isAguinel ? avatarAguinel : user?.user_metadata?.avatar_url)
+
+  const nameParts = typeof displayName === 'string' ? displayName.trim().split(/\s+/) : []
+  const initials =
+    nameParts.length > 1
+      ? `${nameParts[0][0]}${nameParts[nameParts.length - 1][0]}`.toUpperCase()
+      : nameParts[0]?.substring(0, 2).toUpperCase() || 'U'
 
   return (
     <Sidebar>
@@ -67,26 +74,37 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="border-t p-4 bg-muted/20">
+      <SidebarFooter className="border-t p-4 bg-muted/5">
         {user ? (
           <div className="flex flex-col gap-4">
             <div className="flex items-center gap-3">
-              <Avatar className="h-10 w-10 border shadow-sm">
+              <Avatar className="h-10 w-10 border-2 border-background shadow-sm">
                 {displayAvatar && (
-                  <AvatarImage src={displayAvatar} alt={displayName} className="object-cover" />
+                  <AvatarImage
+                    src={displayAvatar}
+                    alt={displayName || 'User'}
+                    className="object-cover"
+                  />
                 )}
-                <AvatarFallback>{displayName?.charAt(0)?.toUpperCase() || 'U'}</AvatarFallback>
+                <AvatarFallback className="bg-primary/10 text-primary font-bold">
+                  {initials}
+                </AvatarFallback>
               </Avatar>
               <div className="flex flex-col overflow-hidden">
-                <span className="truncate text-sm font-semibold">{displayName}</span>
-                <span className="truncate text-xs text-muted-foreground capitalize">
+                <span className="truncate text-sm font-semibold" title={displayName || ''}>
+                  {displayName}
+                </span>
+                <span
+                  className="truncate text-xs text-muted-foreground capitalize"
+                  title={role || 'User'}
+                >
                   {role || 'User'}
                 </span>
               </div>
             </div>
             <SidebarMenuButton
               onClick={handleSignOut}
-              className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50 font-medium"
+              className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50 font-medium transition-colors"
             >
               <LogOut className="h-4 w-4 mr-2" />
               <span>Sair do sistema</span>
@@ -94,7 +112,7 @@ export function AppSidebar() {
           </div>
         ) : (
           <div className="flex items-center gap-2 text-muted-foreground p-2">
-            <Settings className="h-4 w-4" />
+            <Settings className="h-4 w-4 animate-spin" />
             <span className="text-sm">Acessando...</span>
           </div>
         )}

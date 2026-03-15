@@ -31187,6 +31187,8 @@ var AuthProvider = ({ children }) => {
 	const [user, setUser] = (0, import_react.useState)(null);
 	const [session, setSession] = (0, import_react.useState)(null);
 	const [role, setRole] = (0, import_react.useState)(null);
+	const [name, setName] = (0, import_react.useState)(null);
+	const [photoUrl, setPhotoUrl] = (0, import_react.useState)(null);
 	const [isActive, setIsActive] = (0, import_react.useState)(null);
 	const [loading, setLoading] = (0, import_react.useState)(true);
 	(0, import_react.useEffect)(() => {
@@ -31209,12 +31211,22 @@ var AuthProvider = ({ children }) => {
 					const [roleRes, profileRes] = await Promise.all([supabase.from("user_roles").select("role").eq("user_id", user.id).maybeSingle(), supabase.from("profiles").select("*").eq("id", user.id).maybeSingle()]);
 					if (!roleRes.error && roleRes.data) setRole(roleRes.data.role);
 					else setRole(null);
-					if (!profileRes.error && profileRes.data) setIsActive(profileRes.data.is_active ?? false);
-					else setIsActive(false);
+					if (!profileRes.error && profileRes.data) {
+						const profile = profileRes.data;
+						setIsActive(profile.is_active ?? false);
+						setName(profile.name ?? null);
+						setPhotoUrl(profile.photo_url ?? null);
+					} else {
+						setIsActive(false);
+						setName(null);
+						setPhotoUrl(null);
+					}
 				} catch (e) {
 					console.error("Error fetching user data:", e);
 					setRole(null);
 					setIsActive(false);
+					setName(null);
+					setPhotoUrl(null);
 				} finally {
 					setLoading(false);
 				}
@@ -31223,6 +31235,8 @@ var AuthProvider = ({ children }) => {
 		} else {
 			setRole(null);
 			setIsActive(null);
+			setName(null);
+			setPhotoUrl(null);
 		}
 	}, [user?.id]);
 	const signUp = async (email, password) => {
@@ -31245,12 +31259,14 @@ var AuthProvider = ({ children }) => {
 		return { error };
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AuthContext.Provider, {
-		"data-uid": "src/hooks/use-auth.tsx:111:5",
+		"data-uid": "src/hooks/use-auth.tsx:123:5",
 		"data-prohibitions": "[editContent]",
 		value: {
 			user,
 			session,
 			role,
+			name,
+			photoUrl,
 			isActive,
 			signUp,
 			signIn,
@@ -38700,9 +38716,6 @@ var AvatarFallback = import_react.forwardRef(({ className, ...props }, ref) => /
 }));
 AvatarFallback.displayName = Fallback.displayName;
 //#endregion
-//#region src/assets/avatar_aguinel-ea538.jpg
-var avatar_aguinel_ea538_default = "/assets/avatar_aguinel-ea538-D3Tv6qc9.jpg";
-//#endregion
 //#region src/components/layout/AppSidebar.tsx
 var navigation$1 = [
 	{
@@ -38728,75 +38741,77 @@ var navigation$1 = [
 ];
 function AppSidebar() {
 	const location = useLocation();
-	const { user, role, signOut } = useAuth();
+	const { user, role, name, photoUrl, signOut } = useAuth();
 	const handleSignOut = async () => {
 		await signOut();
 	};
 	const isAguinel = user?.email === "aguinel@admin.com";
-	const displayName = isAguinel ? "Aguinel" : user?.user_metadata?.full_name || user?.email;
-	const displayAvatar = isAguinel ? avatar_aguinel_ea538_default : user?.user_metadata?.avatar_url;
+	const displayName = name || (isAguinel ? "Aguinel" : user?.user_metadata?.full_name || user?.email);
+	const displayAvatar = photoUrl || (isAguinel ? "/assets/avatar_aguinel-ea538-D3Tv6qc9.jpg" : user?.user_metadata?.avatar_url);
+	const nameParts = typeof displayName === "string" ? displayName.trim().split(/\s+/) : [];
+	const initials = nameParts.length > 1 ? `${nameParts[0][0]}${nameParts[nameParts.length - 1][0]}`.toUpperCase() : nameParts[0]?.substring(0, 2).toUpperCase() || "U";
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Sidebar, {
-		"data-uid": "src/components/layout/AppSidebar.tsx:39:5",
+		"data-uid": "src/components/layout/AppSidebar.tsx:46:5",
 		"data-prohibitions": "[editContent]",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarHeader, {
-				"data-uid": "src/components/layout/AppSidebar.tsx:40:7",
+				"data-uid": "src/components/layout/AppSidebar.tsx:47:7",
 				"data-prohibitions": "[]",
 				className: "border-b px-4 py-4 h-16 flex items-center",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Link, {
-					"data-uid": "src/components/layout/AppSidebar.tsx:41:9",
+					"data-uid": "src/components/layout/AppSidebar.tsx:48:9",
 					"data-prohibitions": "[]",
 					to: "/",
 					className: "flex items-center gap-2 font-bold text-xl text-primary",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Activity, {
-						"data-uid": "src/components/layout/AppSidebar.tsx:42:11",
+						"data-uid": "src/components/layout/AppSidebar.tsx:49:11",
 						"data-prohibitions": "[editContent]",
 						className: "h-6 w-6"
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						"data-uid": "src/components/layout/AppSidebar.tsx:43:11",
+						"data-uid": "src/components/layout/AppSidebar.tsx:50:11",
 						"data-prohibitions": "[]",
 						children: "CirurgiaFlow"
 					})]
 				})
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarContent, {
-				"data-uid": "src/components/layout/AppSidebar.tsx:46:7",
+				"data-uid": "src/components/layout/AppSidebar.tsx:53:7",
 				"data-prohibitions": "[editContent]",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(SidebarGroup, {
-					"data-uid": "src/components/layout/AppSidebar.tsx:47:9",
+					"data-uid": "src/components/layout/AppSidebar.tsx:54:9",
 					"data-prohibitions": "[editContent]",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarGroupLabel, {
-						"data-uid": "src/components/layout/AppSidebar.tsx:48:11",
+						"data-uid": "src/components/layout/AppSidebar.tsx:55:11",
 						"data-prohibitions": "[]",
 						className: "text-xs uppercase tracking-wider text-muted-foreground",
 						children: "Menu Principal"
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarGroupContent, {
-						"data-uid": "src/components/layout/AppSidebar.tsx:51:11",
+						"data-uid": "src/components/layout/AppSidebar.tsx:58:11",
 						"data-prohibitions": "[editContent]",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarMenu, {
-							"data-uid": "src/components/layout/AppSidebar.tsx:52:13",
+							"data-uid": "src/components/layout/AppSidebar.tsx:59:13",
 							"data-prohibitions": "[editContent]",
 							children: navigation$1.map((item) => {
 								const isActive = location.pathname === item.href;
 								return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarMenuItem, {
-									"data-uid": "src/components/layout/AppSidebar.tsx:56:19",
+									"data-uid": "src/components/layout/AppSidebar.tsx:63:19",
 									"data-prohibitions": "[editContent]",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarMenuButton, {
-										"data-uid": "src/components/layout/AppSidebar.tsx:57:21",
+										"data-uid": "src/components/layout/AppSidebar.tsx:64:21",
 										"data-prohibitions": "[editContent]",
 										asChild: true,
 										isActive,
 										tooltip: item.name,
 										children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Link, {
-											"data-uid": "src/components/layout/AppSidebar.tsx:58:23",
+											"data-uid": "src/components/layout/AppSidebar.tsx:65:23",
 											"data-prohibitions": "[editContent]",
 											to: item.href,
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(item.icon, {
-												"data-uid": "src/components/layout/AppSidebar.tsx:59:25",
+												"data-uid": "src/components/layout/AppSidebar.tsx:66:25",
 												"data-prohibitions": "[editContent]",
 												className: "h-4 w-4"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												"data-uid": "src/components/layout/AppSidebar.tsx:60:25",
+												"data-uid": "src/components/layout/AppSidebar.tsx:67:25",
 												"data-prohibitions": "[editContent]",
 												children: item.name
 											})]
@@ -38809,73 +38824,76 @@ function AppSidebar() {
 				})
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarFooter, {
-				"data-uid": "src/components/layout/AppSidebar.tsx:70:7",
+				"data-uid": "src/components/layout/AppSidebar.tsx:77:7",
 				"data-prohibitions": "[editContent]",
-				className: "border-t p-4 bg-muted/20",
+				className: "border-t p-4 bg-muted/5",
 				children: user ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					"data-uid": "src/components/layout/AppSidebar.tsx:72:11",
+					"data-uid": "src/components/layout/AppSidebar.tsx:79:11",
 					"data-prohibitions": "[editContent]",
 					className: "flex flex-col gap-4",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						"data-uid": "src/components/layout/AppSidebar.tsx:73:13",
+						"data-uid": "src/components/layout/AppSidebar.tsx:80:13",
 						"data-prohibitions": "[editContent]",
 						className: "flex items-center gap-3",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Avatar, {
-							"data-uid": "src/components/layout/AppSidebar.tsx:74:15",
+							"data-uid": "src/components/layout/AppSidebar.tsx:81:15",
 							"data-prohibitions": "[editContent]",
-							className: "h-10 w-10 border shadow-sm",
+							className: "h-10 w-10 border-2 border-background shadow-sm",
 							children: [displayAvatar && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AvatarImage, {
-								"data-uid": "src/components/layout/AppSidebar.tsx:76:19",
+								"data-uid": "src/components/layout/AppSidebar.tsx:83:19",
 								"data-prohibitions": "[editContent]",
 								src: displayAvatar,
-								alt: displayName,
+								alt: displayName || "User",
 								className: "object-cover"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AvatarFallback, {
-								"data-uid": "src/components/layout/AppSidebar.tsx:78:17",
+								"data-uid": "src/components/layout/AppSidebar.tsx:89:17",
 								"data-prohibitions": "[editContent]",
-								children: displayName?.charAt(0)?.toUpperCase() || "U"
+								className: "bg-primary/10 text-primary font-bold",
+								children: initials
 							})]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/components/layout/AppSidebar.tsx:80:15",
+							"data-uid": "src/components/layout/AppSidebar.tsx:93:15",
 							"data-prohibitions": "[editContent]",
 							className: "flex flex-col overflow-hidden",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								"data-uid": "src/components/layout/AppSidebar.tsx:81:17",
+								"data-uid": "src/components/layout/AppSidebar.tsx:94:17",
 								"data-prohibitions": "[editContent]",
 								className: "truncate text-sm font-semibold",
+								title: displayName || "",
 								children: displayName
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								"data-uid": "src/components/layout/AppSidebar.tsx:82:17",
+								"data-uid": "src/components/layout/AppSidebar.tsx:97:17",
 								"data-prohibitions": "[editContent]",
 								className: "truncate text-xs text-muted-foreground capitalize",
+								title: role || "User",
 								children: role || "User"
 							})]
 						})]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(SidebarMenuButton, {
-						"data-uid": "src/components/layout/AppSidebar.tsx:87:13",
+						"data-uid": "src/components/layout/AppSidebar.tsx:105:13",
 						"data-prohibitions": "[]",
 						onClick: handleSignOut,
-						className: "w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50 font-medium",
+						className: "w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50 font-medium transition-colors",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LogOut, {
-							"data-uid": "src/components/layout/AppSidebar.tsx:91:15",
+							"data-uid": "src/components/layout/AppSidebar.tsx:109:15",
 							"data-prohibitions": "[editContent]",
 							className: "h-4 w-4 mr-2"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							"data-uid": "src/components/layout/AppSidebar.tsx:92:15",
+							"data-uid": "src/components/layout/AppSidebar.tsx:110:15",
 							"data-prohibitions": "[]",
 							children: "Sair do sistema"
 						})]
 					})]
 				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					"data-uid": "src/components/layout/AppSidebar.tsx:96:11",
+					"data-uid": "src/components/layout/AppSidebar.tsx:114:11",
 					"data-prohibitions": "[]",
 					className: "flex items-center gap-2 text-muted-foreground p-2",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Settings, {
-						"data-uid": "src/components/layout/AppSidebar.tsx:97:13",
+						"data-uid": "src/components/layout/AppSidebar.tsx:115:13",
 						"data-prohibitions": "[editContent]",
-						className: "h-4 w-4"
+						className: "h-4 w-4 animate-spin"
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						"data-uid": "src/components/layout/AppSidebar.tsx:98:13",
+						"data-uid": "src/components/layout/AppSidebar.tsx:116:13",
 						"data-prohibitions": "[]",
 						className: "text-sm",
 						children: "Acessando..."
@@ -38888,73 +38906,77 @@ function AppSidebar() {
 //#endregion
 //#region src/components/layout/AppHeader.tsx
 function AppHeader() {
-	const { user, role, signOut } = useAuth();
+	const { user, role, name, photoUrl, signOut } = useAuth();
 	const handleSignOut = async () => {
 		await signOut();
 	};
 	const isAguinel = user?.email === "aguinel@admin.com";
-	const displayName = isAguinel ? "Aguinel" : user?.user_metadata?.full_name || user?.email;
-	const displayAvatar = isAguinel ? avatar_aguinel_ea538_default : user?.user_metadata?.avatar_url;
+	const displayName = name || (isAguinel ? "Aguinel" : user?.user_metadata?.full_name || user?.email);
+	const displayAvatar = photoUrl || (isAguinel ? "/assets/avatar_aguinel-ea538-D3Tv6qc9.jpg" : user?.user_metadata?.avatar_url);
+	const nameParts = typeof displayName === "string" ? displayName.trim().split(/\s+/) : [];
+	const initials = nameParts.length > 1 ? `${nameParts[0][0]}${nameParts[nameParts.length - 1][0]}`.toUpperCase() : nameParts[0]?.substring(0, 2).toUpperCase() || "U";
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-		"data-uid": "src/components/layout/AppHeader.tsx:20:5",
+		"data-uid": "src/components/layout/AppHeader.tsx:27:5",
 		"data-prohibitions": "[editContent]",
 		className: "flex h-16 shrink-0 items-center justify-between border-b bg-card px-4 md:px-6 z-10 sticky top-0",
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			"data-uid": "src/components/layout/AppHeader.tsx:21:7",
+			"data-uid": "src/components/layout/AppHeader.tsx:28:7",
 			"data-prohibitions": "[]",
 			className: "flex items-center gap-2",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarTrigger, {
-				"data-uid": "src/components/layout/AppHeader.tsx:22:9",
+				"data-uid": "src/components/layout/AppHeader.tsx:29:9",
 				"data-prohibitions": "[editContent]",
 				className: "md:hidden"
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-				"data-uid": "src/components/layout/AppHeader.tsx:23:9",
+				"data-uid": "src/components/layout/AppHeader.tsx:30:9",
 				"data-prohibitions": "[]",
 				className: "text-lg font-semibold tracking-tight text-primary",
 				children: "Painel de Cirurgias"
 			})]
 		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			"data-uid": "src/components/layout/AppHeader.tsx:26:7",
+			"data-uid": "src/components/layout/AppHeader.tsx:33:7",
 			"data-prohibitions": "[editContent]",
 			className: "flex items-center gap-4",
 			children: user && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				"data-uid": "src/components/layout/AppHeader.tsx:29:13",
+				"data-uid": "src/components/layout/AppHeader.tsx:36:13",
 				"data-prohibitions": "[editContent]",
 				className: "flex items-center gap-3 bg-muted/30 py-1.5 px-3 rounded-full border border-border/50",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					"data-uid": "src/components/layout/AppHeader.tsx:30:15",
+					"data-uid": "src/components/layout/AppHeader.tsx:37:15",
 					"data-prohibitions": "[editContent]",
 					className: "hidden flex-col items-end sm:flex mr-1",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						"data-uid": "src/components/layout/AppHeader.tsx:31:17",
+						"data-uid": "src/components/layout/AppHeader.tsx:38:17",
 						"data-prohibitions": "[editContent]",
-						className: "text-sm font-semibold leading-none",
+						className: "text-sm font-semibold leading-none truncate max-w-[150px]",
+						title: displayName || "",
 						children: displayName
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						"data-uid": "src/components/layout/AppHeader.tsx:32:17",
+						"data-uid": "src/components/layout/AppHeader.tsx:44:17",
 						"data-prohibitions": "[editContent]",
-						className: "text-xs text-muted-foreground mt-1 capitalize",
+						className: "text-xs text-muted-foreground mt-1 capitalize truncate max-w-[150px]",
+						title: role || "User",
 						children: role || "User"
 					})]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Avatar, {
-					"data-uid": "src/components/layout/AppHeader.tsx:36:15",
+					"data-uid": "src/components/layout/AppHeader.tsx:51:15",
 					"data-prohibitions": "[editContent]",
 					className: "h-9 w-9 border-2 border-background shadow-sm",
 					children: [displayAvatar && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AvatarImage, {
-						"data-uid": "src/components/layout/AppHeader.tsx:38:19",
+						"data-uid": "src/components/layout/AppHeader.tsx:53:19",
 						"data-prohibitions": "[editContent]",
 						src: displayAvatar,
-						alt: displayName,
+						alt: displayName || "User",
 						className: "object-cover"
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AvatarFallback, {
-						"data-uid": "src/components/layout/AppHeader.tsx:40:17",
+						"data-uid": "src/components/layout/AppHeader.tsx:59:17",
 						"data-prohibitions": "[editContent]",
 						className: "bg-primary/10 text-primary font-bold",
-						children: displayName?.charAt(0)?.toUpperCase() || "U"
+						children: initials
 					})]
 				})]
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
-				"data-uid": "src/components/layout/AppHeader.tsx:45:13",
+				"data-uid": "src/components/layout/AppHeader.tsx:64:13",
 				"data-prohibitions": "[]",
 				variant: "ghost",
 				size: "icon",
@@ -38962,11 +38984,11 @@ function AppHeader() {
 				title: "Sair",
 				className: "text-muted-foreground hover:text-destructive hover:bg-destructive/10",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LogOut, {
-					"data-uid": "src/components/layout/AppHeader.tsx:52:15",
+					"data-uid": "src/components/layout/AppHeader.tsx:71:15",
 					"data-prohibitions": "[editContent]",
 					className: "h-5 w-5"
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					"data-uid": "src/components/layout/AppHeader.tsx:53:15",
+					"data-uid": "src/components/layout/AppHeader.tsx:72:15",
 					"data-prohibitions": "[]",
 					className: "sr-only",
 					children: "Sair"
@@ -60902,4 +60924,4 @@ function App() {
 }));
 //#endregion
 
-//# sourceMappingURL=index-yWMSB_LI.js.map
+//# sourceMappingURL=index-CBdAA18i.js.map

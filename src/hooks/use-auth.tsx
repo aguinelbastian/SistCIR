@@ -8,6 +8,8 @@ interface AuthContextType {
   user: User | null
   session: Session | null
   role: UserRole
+  name: string | null
+  photoUrl: string | null
   isActive: boolean | null
   signUp: (email: string, password: string) => Promise<{ error: any }>
   signIn: (email: string, password: string) => Promise<{ error: any }>
@@ -27,6 +29,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null)
   const [session, setSession] = useState<Session | null>(null)
   const [role, setRole] = useState<UserRole>(null)
+  const [name, setName] = useState<string | null>(null)
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null)
   const [isActive, setIsActive] = useState<boolean | null>(null)
   const [loading, setLoading] = useState(true)
 
@@ -68,15 +72,21 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           }
 
           if (!profileRes.error && profileRes.data) {
-            // @ts-expect-error
-            setIsActive(profileRes.data.is_active ?? false)
+            const profile = profileRes.data as any
+            setIsActive(profile.is_active ?? false)
+            setName(profile.name ?? null)
+            setPhotoUrl(profile.photo_url ?? null)
           } else {
             setIsActive(false)
+            setName(null)
+            setPhotoUrl(null)
           }
         } catch (e) {
           console.error('Error fetching user data:', e)
           setRole(null)
           setIsActive(false)
+          setName(null)
+          setPhotoUrl(null)
         } finally {
           setLoading(false)
         }
@@ -85,6 +95,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     } else {
       setRole(null)
       setIsActive(null)
+      setName(null)
+      setPhotoUrl(null)
     }
   }, [user?.id])
 
@@ -109,7 +121,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   return (
     <AuthContext.Provider
-      value={{ user, session, role, isActive, signUp, signIn, signOut, loading }}
+      value={{ user, session, role, name, photoUrl, isActive, signUp, signIn, signOut, loading }}
     >
       {children}
     </AuthContext.Provider>
