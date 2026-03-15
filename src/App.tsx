@@ -5,6 +5,7 @@ import NotFound from '@/pages/NotFound'
 import Login from '@/pages/Login'
 import SurgicalRequestDashboard from '@/pages/SurgicalRequests'
 import ProceduresPage from '@/pages/Index'
+import UsersPage from '@/pages/Users'
 import { ProceduresProvider } from '@/contexts/ProceduresContext'
 
 function App() {
@@ -28,6 +29,9 @@ function App() {
                 </ProceduresProvider>
               }
             />
+
+            {/* User Management mapped to /team per sidebar navigation */}
+            <Route path="/team" element={<UsersPage />} />
 
             <Route path="*" element={<NotFound />} />
           </Route>

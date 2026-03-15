@@ -434,7 +434,7 @@ export const Constants = {
 
 // --- TRIGGERS ---
 // Table: surgical_requests
-//   surgical_requests_status_change: CREATE TRIGGER surgical_requests_status_change AFTER UPDATE ON public.surgical_requests FOR EACH ROW EXECUTE FUNCTION supabase_functions.http_request('https://iumxxwtcohabjgynxciv.supabase.co/functions/v1/notify-sector', 'POST', '{"Content-type":"application/json","Authorization":"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml1bXh4d3Rjb2hhYmpneW54Y2l2Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3MzUzMDAyNiwiZXhwIjoyMDg5MTA2MDI2fQ.m6QaLyKL7sYlMAzuBL4m-n_7j0JlcvCikrzJNQiX8Ow"}', '{}', '5000')
+//   surgical_requests_status_change: CREATE TRIGGER surgical_requests_status_change AFTER INSERT OR UPDATE ON public.surgical_requests FOR EACH ROW EXECUTE FUNCTION supabase_functions.http_request('https://iumxxwtcohabjgynxciv.supabase.co/functions/v1/notify-sector', 'POST', '{"Content-type":"application/json","Authorization":"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml1bXh4d3Rjb2hhYmpneW54Y2l2Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3MzUzMDAyNiwiZXhwIjoyMDg5MTA2MDI2fQ.m6QaLyKL7sYlMAzuBL4m-n_7j0JlcvCikrzJNQiX8Ow"}', '{}', '5000')
 //   trigger_notify_sector_on_status_change: CREATE TRIGGER trigger_notify_sector_on_status_change AFTER UPDATE OF status ON public.surgical_requests FOR EACH ROW EXECUTE FUNCTION notify_sector_on_status_change()
 //   trigger_surgical_requests_updated_at: CREATE TRIGGER trigger_surgical_requests_updated_at BEFORE UPDATE ON public.surgical_requests FOR EACH ROW EXECUTE FUNCTION update_surgical_requests_timestamp()
 

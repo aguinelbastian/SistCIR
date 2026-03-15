@@ -31567,6 +31567,20 @@ var Settings = createLucideIcon("settings", [["path", {
 	r: "3",
 	key: "1v7zrd"
 }]]);
+var ShieldAlert = createLucideIcon("shield-alert", [
+	["path", {
+		d: "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z",
+		key: "oel41y"
+	}],
+	["path", {
+		d: "M12 8v4",
+		key: "1got3b"
+	}],
+	["path", {
+		d: "M12 16h.01",
+		key: "1drbdi"
+	}]
+]);
 var SquareActivity = createLucideIcon("square-activity", [["rect", {
 	width: "18",
 	height: "18",
@@ -31631,7 +31645,7 @@ var Trash2 = createLucideIcon("trash-2", [
 		key: "e791ji"
 	}]
 ]);
-var Users = createLucideIcon("users", [
+var Users$1 = createLucideIcon("users", [
 	["path", {
 		d: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2",
 		key: "1yyitq"
@@ -38596,7 +38610,7 @@ var navigation$1 = [
 	{
 		name: "Equipe",
 		href: "/team",
-		icon: Users
+		icon: Users$1
 	},
 	{
 		name: "Relatórios",
@@ -40221,7 +40235,7 @@ function Login() {
 								"data-uid": "src/pages/Login.tsx:133:15",
 								"data-prohibitions": "[]",
 								className: "bg-card px-2 text-muted-foreground flex items-center gap-1",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Users, {
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Users$1, {
 									"data-uid": "src/pages/Login.tsx:134:17",
 									"data-prohibitions": "[editContent]",
 									className: "w-3 h-3"
@@ -57571,84 +57585,397 @@ var ProceduresPage = () => {
 	});
 };
 //#endregion
+//#region src/components/users/EditUserModal.tsx
+function EditUserModal({ user, open, onOpenChange, onSuccess }) {
+	const [newEmail, setNewEmail] = (0, import_react.useState)("");
+	const [isLoading, setIsLoading] = (0, import_react.useState)(false);
+	(0, import_react.useEffect)(() => {
+		if (user) setNewEmail(user.email);
+	}, [user]);
+	const handleSave = async () => {
+		if (!user) return;
+		if (!newEmail || newEmail.trim() === "") {
+			toast.error("O e-mail não pode ficar vazio.");
+			return;
+		}
+		setIsLoading(true);
+		try {
+			const { data: sessionData } = await supabase.auth.getSession();
+			const token = sessionData.session?.access_token;
+			if (!token) throw new Error("Sessão de usuário inválida ou expirada.");
+			const res = await fetch("https://iumxxwtcohabjgynxciv.supabase.co/functions/v1/admin-manage-users", {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+					Authorization: `Bearer ${token}`
+				},
+				body: JSON.stringify({
+					targetUserId: user.id,
+					newEmail: newEmail.trim()
+				})
+			});
+			const data = await res.json();
+			if (!res.ok) throw new Error(data.error || "Erro ao processar a atualização do e-mail.");
+			toast.success("E-mail atualizado com sucesso!");
+			onSuccess();
+			onOpenChange(false);
+		} catch (error) {
+			toast.error("Falha na atualização", { description: error.message });
+		} finally {
+			setIsLoading(false);
+		}
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, {
+		"data-uid": "src/components/users/EditUserModal.tsx:81:5",
+		"data-prohibitions": "[editContent]",
+		open,
+		onOpenChange,
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogContent, {
+			"data-uid": "src/components/users/EditUserModal.tsx:82:7",
+			"data-prohibitions": "[editContent]",
+			className: "sm:max-w-[425px]",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogHeader, {
+					"data-uid": "src/components/users/EditUserModal.tsx:83:9",
+					"data-prohibitions": "[editContent]",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogTitle, {
+						"data-uid": "src/components/users/EditUserModal.tsx:84:11",
+						"data-prohibitions": "[]",
+						children: "Editar Usuário"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogDescription, {
+						"data-uid": "src/components/users/EditUserModal.tsx:85:11",
+						"data-prohibitions": "[editContent]",
+						children: [
+							"Atualize as informações de acesso do usuário ",
+							user?.name || "selecionado",
+							"."
+						]
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					"data-uid": "src/components/users/EditUserModal.tsx:89:9",
+					"data-prohibitions": "[]",
+					className: "grid gap-4 py-4",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						"data-uid": "src/components/users/EditUserModal.tsx:90:11",
+						"data-prohibitions": "[]",
+						className: "grid gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
+							"data-uid": "src/components/users/EditUserModal.tsx:91:13",
+							"data-prohibitions": "[]",
+							htmlFor: "email",
+							children: "Novo E-mail"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
+							"data-uid": "src/components/users/EditUserModal.tsx:92:13",
+							"data-prohibitions": "[editContent]",
+							id: "email",
+							type: "email",
+							value: newEmail,
+							onChange: (e) => setNewEmail(e.target.value),
+							placeholder: "exemplo@cirurgiaflow.com"
+						})]
+					})
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogFooter, {
+					"data-uid": "src/components/users/EditUserModal.tsx:101:9",
+					"data-prohibitions": "[editContent]",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
+						"data-uid": "src/components/users/EditUserModal.tsx:102:11",
+						"data-prohibitions": "[editContent]",
+						onClick: handleSave,
+						disabled: isLoading || newEmail === user?.email,
+						children: [isLoading && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, {
+							"data-uid": "src/components/users/EditUserModal.tsx:103:27",
+							"data-prohibitions": "[editContent]",
+							className: "mr-2 h-4 w-4 animate-spin"
+						}), "Salvar Alterações"]
+					})
+				})
+			]
+		})
+	});
+}
+//#endregion
+//#region src/pages/Users.tsx
+function Users() {
+	const { role } = useAuth();
+	const [users, setUsers] = (0, import_react.useState)([]);
+	const [loading, setLoading] = (0, import_react.useState)(true);
+	const [selectedUser, setSelectedUser] = (0, import_react.useState)(null);
+	const [modalOpen, setModalOpen] = (0, import_react.useState)(false);
+	const fetchUsers = async () => {
+		setLoading(true);
+		try {
+			const [profilesRes, rolesRes] = await Promise.all([supabase.from("profiles").select("*").order("created_at", { ascending: false }), supabase.from("user_roles").select("*")]);
+			if (profilesRes.error) throw profilesRes.error;
+			if (rolesRes.error) throw rolesRes.error;
+			const rolesMap = new Map(rolesRes.data.map((r) => [r.user_id, r.role]));
+			setUsers(profilesRes.data.map((p) => ({
+				id: p.id,
+				name: p.name,
+				email: p.email,
+				role: rolesMap.get(p.id) || null
+			})));
+		} catch (error) {
+			console.error("Error fetching users:", error);
+		} finally {
+			setLoading(false);
+		}
+	};
+	(0, import_react.useEffect)(() => {
+		if (role === "admin") fetchUsers();
+	}, [role]);
+	if (role !== "admin") return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		"data-uid": "src/pages/Users.tsx:66:7",
+		"data-prohibitions": "[]",
+		className: "flex h-[80vh] flex-col items-center justify-center text-muted-foreground animate-fade-in-up",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldAlert, {
+				"data-uid": "src/pages/Users.tsx:67:9",
+				"data-prohibitions": "[editContent]",
+				className: "h-12 w-12 text-muted-foreground/50 mb-4"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+				"data-uid": "src/pages/Users.tsx:68:9",
+				"data-prohibitions": "[]",
+				className: "text-xl font-semibold text-slate-800",
+				children: "Acesso Restrito"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				"data-uid": "src/pages/Users.tsx:69:9",
+				"data-prohibitions": "[]",
+				className: "mt-2 text-sm text-center max-w-md",
+				children: "Esta página é dedicada à gestão de usuários e só pode ser acessada por administradores do sistema."
+			})
+		]
+	});
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		"data-uid": "src/pages/Users.tsx:78:5",
+		"data-prohibitions": "[editContent]",
+		className: "flex flex-col h-full animate-fade-in-up space-y-6",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				"data-uid": "src/pages/Users.tsx:79:7",
+				"data-prohibitions": "[]",
+				className: "flex items-center gap-3",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					"data-uid": "src/pages/Users.tsx:80:9",
+					"data-prohibitions": "[]",
+					className: "p-2 bg-primary/10 rounded-lg text-primary",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Users$1, {
+						"data-uid": "src/pages/Users.tsx:81:11",
+						"data-prohibitions": "[editContent]",
+						className: "w-6 h-6"
+					})
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					"data-uid": "src/pages/Users.tsx:83:9",
+					"data-prohibitions": "[]",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+						"data-uid": "src/pages/Users.tsx:84:11",
+						"data-prohibitions": "[]",
+						className: "text-2xl font-bold tracking-tight text-slate-900",
+						children: "Gestão de Usuários"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						"data-uid": "src/pages/Users.tsx:85:11",
+						"data-prohibitions": "[]",
+						className: "text-sm text-slate-500 mt-1",
+						children: "Visualize todos os participantes do sistema e gerencie seus acessos."
+					})]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Card, {
+				"data-uid": "src/pages/Users.tsx:91:7",
+				"data-prohibitions": "[editContent]",
+				className: "shadow-sm border-slate-200",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardContent, {
+					"data-uid": "src/pages/Users.tsx:92:9",
+					"data-prohibitions": "[editContent]",
+					className: "p-0",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Table, {
+						"data-uid": "src/pages/Users.tsx:93:11",
+						"data-prohibitions": "[editContent]",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHeader, {
+							"data-uid": "src/pages/Users.tsx:94:13",
+							"data-prohibitions": "[]",
+							className: "bg-slate-50/50",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableRow, {
+								"data-uid": "src/pages/Users.tsx:95:15",
+								"data-prohibitions": "[]",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
+										"data-uid": "src/pages/Users.tsx:96:17",
+										"data-prohibitions": "[]",
+										className: "font-semibold text-slate-700",
+										children: "Nome"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
+										"data-uid": "src/pages/Users.tsx:97:17",
+										"data-prohibitions": "[]",
+										className: "font-semibold text-slate-700",
+										children: "E-mail"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
+										"data-uid": "src/pages/Users.tsx:98:17",
+										"data-prohibitions": "[]",
+										className: "font-semibold text-slate-700",
+										children: "Role"
+									})
+								]
+							})
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableBody, {
+							"data-uid": "src/pages/Users.tsx:101:13",
+							"data-prohibitions": "[editContent]",
+							children: [users.map((user) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableRow, {
+								"data-uid": "src/pages/Users.tsx:103:17",
+								"data-prohibitions": "[editContent]",
+								onClick: () => {
+									setSelectedUser(user);
+									setModalOpen(true);
+								},
+								className: "cursor-pointer transition-colors hover:bg-slate-50",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
+										"data-uid": "src/pages/Users.tsx:111:19",
+										"data-prohibitions": "[editContent]",
+										className: "font-medium text-slate-900",
+										children: user.name || /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											"data-uid": "src/pages/Users.tsx:112:35",
+											"data-prohibitions": "[]",
+											className: "text-slate-400 italic",
+											children: "Não informado"
+										})
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
+										"data-uid": "src/pages/Users.tsx:114:19",
+										"data-prohibitions": "[editContent]",
+										className: "text-slate-600",
+										children: user.email
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
+										"data-uid": "src/pages/Users.tsx:115:19",
+										"data-prohibitions": "[editContent]",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											"data-uid": "src/pages/Users.tsx:116:21",
+											"data-prohibitions": "[editContent]",
+											className: "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-800 capitalize border border-slate-200",
+											children: user.role || "Sem atribuição"
+										})
+									})
+								]
+							}, user.id)), !loading && users.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableRow, {
+								"data-uid": "src/pages/Users.tsx:123:17",
+								"data-prohibitions": "[]",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
+									"data-uid": "src/pages/Users.tsx:124:19",
+									"data-prohibitions": "[]",
+									colSpan: 3,
+									className: "h-32 text-center text-muted-foreground",
+									children: "Nenhum usuário encontrado na base de dados."
+								})
+							})]
+						})]
+					})
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(EditUserModal, {
+				"data-uid": "src/pages/Users.tsx:134:7",
+				"data-prohibitions": "[editContent]",
+				user: selectedUser,
+				open: modalOpen,
+				onOpenChange: setModalOpen,
+				onSuccess: fetchUsers
+			})
+		]
+	});
+}
+//#endregion
 //#region src/App.tsx
 function App() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AuthProvider, {
-		"data-uid": "src/App.tsx:12:5",
+		"data-uid": "src/App.tsx:13:5",
 		"data-prohibitions": "[editContent]",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowserRouter, {
-			"data-uid": "src/App.tsx:13:7",
+			"data-uid": "src/App.tsx:14:7",
 			"data-prohibitions": "[editContent]",
 			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Routes, {
-				"data-uid": "src/App.tsx:14:9",
+				"data-uid": "src/App.tsx:15:9",
 				"data-prohibitions": "[editContent]",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Route, {
-					"data-uid": "src/App.tsx:15:11",
+					"data-uid": "src/App.tsx:16:11",
 					"data-prohibitions": "[editContent]",
 					element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Layout, {
-						"data-uid": "src/App.tsx:15:27",
+						"data-uid": "src/App.tsx:16:27",
 						"data-prohibitions": "[editContent]"
 					}),
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-							"data-uid": "src/App.tsx:16:13",
+							"data-uid": "src/App.tsx:17:13",
 							"data-prohibitions": "[editContent]",
 							path: "/login",
 							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Login, {
-								"data-uid": "src/App.tsx:16:43",
+								"data-uid": "src/App.tsx:17:43",
 								"data-prohibitions": "[editContent]"
-							})
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-							"data-uid": "src/App.tsx:19:13",
-							"data-prohibitions": "[editContent]",
-							path: "/",
-							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Navigate, {
-								"data-uid": "src/App.tsx:19:38",
-								"data-prohibitions": "[editContent]",
-								to: "/schedule",
-								replace: true
 							})
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
 							"data-uid": "src/App.tsx:20:13",
 							"data-prohibitions": "[editContent]",
-							path: "/requests",
+							path: "/",
 							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Navigate, {
-								"data-uid": "src/App.tsx:20:46",
+								"data-uid": "src/App.tsx:20:38",
 								"data-prohibitions": "[editContent]",
 								to: "/schedule",
 								replace: true
 							})
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-							"data-uid": "src/App.tsx:22:13",
+							"data-uid": "src/App.tsx:21:13",
 							"data-prohibitions": "[editContent]",
-							path: "/schedule",
-							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SurgicalRequestDashboard, {
-								"data-uid": "src/App.tsx:22:46",
-								"data-prohibitions": "[editContent]"
+							path: "/requests",
+							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Navigate, {
+								"data-uid": "src/App.tsx:21:46",
+								"data-prohibitions": "[editContent]",
+								to: "/schedule",
+								replace: true
 							})
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
 							"data-uid": "src/App.tsx:23:13",
 							"data-prohibitions": "[editContent]",
+							path: "/schedule",
+							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SurgicalRequestDashboard, {
+								"data-uid": "src/App.tsx:23:46",
+								"data-prohibitions": "[editContent]"
+							})
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
+							"data-uid": "src/App.tsx:24:13",
+							"data-prohibitions": "[editContent]",
 							path: "/procedures",
 							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ProceduresProvider, {
-								"data-uid": "src/App.tsx:26:17",
+								"data-uid": "src/App.tsx:27:17",
 								"data-prohibitions": "[]",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ProceduresPage, {
-									"data-uid": "src/App.tsx:27:19",
+									"data-uid": "src/App.tsx:28:19",
 									"data-prohibitions": "[editContent]"
 								})
 							})
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-							"data-uid": "src/App.tsx:32:13",
+							"data-uid": "src/App.tsx:34:13",
+							"data-prohibitions": "[editContent]",
+							path: "/team",
+							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Users, {
+								"data-uid": "src/App.tsx:34:42",
+								"data-prohibitions": "[editContent]"
+							})
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
+							"data-uid": "src/App.tsx:36:13",
 							"data-prohibitions": "[editContent]",
 							path: "*",
 							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(NotFound, {
-								"data-uid": "src/App.tsx:32:38",
+								"data-uid": "src/App.tsx:36:38",
 								"data-prohibitions": "[editContent]"
 							})
 						})
@@ -57666,4 +57993,4 @@ function App() {
 }));
 //#endregion
 
-//# sourceMappingURL=index-BZ8_1Apu.js.map
+//# sourceMappingURL=index-D-e_PcSl.js.map

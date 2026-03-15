@@ -970,6 +970,10 @@ body{
   height: 0.875rem;
 }
 
+.h-32{
+  height: 8rem;
+}
+
 .h-4{
   height: 1rem;
 }
@@ -1000,6 +1004,10 @@ body{
 
 .h-\[1px\]{
   height: 1px;
+}
+
+.h-\[80vh\]{
+  height: 80vh;
 }
 
 .h-\[var\(--radix-navigation-menu-viewport-height\)\]{
@@ -1088,6 +1096,10 @@ body{
 
 .w-11{
   width: 2.75rem;
+}
+
+.w-12{
+  width: 3rem;
 }
 
 .w-16{
@@ -1875,6 +1887,10 @@ body{
   background-color: rgb(248 250 252 / var(--tw-bg-opacity, 1));
 }
 
+.bg-slate-50\/50{
+  background-color: rgb(248 250 252 / 0.5);
+}
+
 .bg-slate-500{
   --tw-bg-opacity: 1;
   background-color: rgb(100 116 139 / var(--tw-bg-opacity, 1));
@@ -2184,6 +2200,10 @@ body{
   text-transform: capitalize;
 }
 
+.italic{
+  font-style: italic;
+}
+
 .tabular-nums{
   --tw-numeric-spacing: tabular-nums;
   font-variant-numeric: var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction);
@@ -2264,6 +2284,10 @@ body{
 
 .text-muted-foreground{
   color: hsl(var(--muted-foreground));
+}
+
+.text-muted-foreground\/50{
+  color: hsl(var(--muted-foreground) / 0.5);
 }
 
 .text-muted-foreground\/60{

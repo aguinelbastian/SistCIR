@@ -1,6 +1,7 @@
 {
   "_versions": {
-    "notify-sector": 3,
-    "create-users": 1
+    "notify-sector": 7,
+    "create-users": 2,
+    "admin-manage-users": 1
   }
 }
