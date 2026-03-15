@@ -9,6 +9,7 @@ import {
   SurgicalRequestRecord,
 } from '@/components/SurgicalRequests/SurgicalRequestsTable'
 import { ActionModal } from '@/components/SurgicalRequests/ActionModal'
+import { updateSurgeryStatus } from '@/data-sources/update_surgery_status'
 
 export default function SurgicalRequestDashboard() {
   const { userRole } = useAuth()
@@ -30,6 +31,7 @@ export default function SurgicalRequestDashboard() {
   // Action Feedback States
   const [update_loading, set_update_loading] = useState(false)
   const [update_error, set_update_error] = useState('')
+  const [actionLoadingId, setActionLoadingId] = useState<string | null>(null)
 
   const applyFilters = useCallback(async () => {
     setLoading(true)
@@ -75,13 +77,7 @@ export default function SurgicalRequestDashboard() {
     set_update_loading(true)
     set_update_error('')
     try {
-      const { error } = await supabase
-        .from('surgical_requests')
-        .update({ status: nextStatus as any })
-        .eq('id', id)
-
-      if (error) throw error
-
+      await updateSurgeryStatus({ id, new_status: nextStatus })
       toast.success('Status atualizado com sucesso!')
       set_modal_open(false)
       applyFilters()
@@ -90,6 +86,19 @@ export default function SurgicalRequestDashboard() {
       toast.error('Ação não permitida', { description: err.message })
     } finally {
       set_update_loading(false)
+    }
+  }
+
+  const handleQuickAction = async (id: string, nextStatus: string) => {
+    setActionLoadingId(id)
+    try {
+      await updateSurgeryStatus({ id, new_status: nextStatus })
+      toast.success('Status atualizado com sucesso!')
+      applyFilters()
+    } catch (err: any) {
+      toast.error('Ação não permitida', { description: err.message })
+    } finally {
+      setActionLoadingId(null)
     }
   }
 
@@ -120,7 +129,10 @@ export default function SurgicalRequestDashboard() {
       <SurgicalRequestsTable
         requests={surgical_requests_list}
         loading={loading}
+        userRole={userRole}
         onRowClick={openRequestModal}
+        onQuickAction={handleQuickAction}
+        actionLoadingId={actionLoadingId}
       />
 
       <ActionModal

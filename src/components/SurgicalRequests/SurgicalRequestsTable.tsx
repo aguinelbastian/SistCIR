@@ -11,6 +11,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { StatusBadge, PriorityBadge } from './Badges'
+import { Loader2 } from 'lucide-react'
 
 export interface SurgicalRequestRecord {
   id: string
@@ -26,13 +27,19 @@ export interface SurgicalRequestRecord {
 interface SurgicalRequestsTableProps {
   requests: SurgicalRequestRecord[]
   loading: boolean
+  userRole: string | null
   onRowClick: (req: SurgicalRequestRecord) => void
+  onQuickAction: (id: string, nextStatus: string) => void
+  actionLoadingId: string | null
 }
 
 export function SurgicalRequestsTable({
   requests,
   loading,
+  userRole,
   onRowClick,
+  onQuickAction,
+  actionLoadingId,
 }: SurgicalRequestsTableProps) {
   const safeFormatDate = (dateStr: string) => {
     try {
@@ -44,6 +51,19 @@ export function SurgicalRequestsTable({
 
   const safeFormatTime = (timeStr: string) => {
     return timeStr ? timeStr.slice(0, 5) : ''
+  }
+
+  const getQuickAction = (req: SurgicalRequestRecord) => {
+    if (req.status === 'requested' && userRole === 'finance') {
+      return { label: 'Aprovar Orçamento', nextStatus: 'budget_approved' }
+    }
+    if (req.status === 'budget_approved' && userRole === 'opme') {
+      return { label: 'Separar Material', nextStatus: 'materials_separated' }
+    }
+    if (req.status === 'materials_separated' && userRole === 'nursing') {
+      return { label: 'Confirmar Agendamento', nextStatus: 'nursing_confirmed' }
+    }
+    return null
   }
 
   return (
@@ -82,42 +102,63 @@ export function SurgicalRequestsTable({
               </TableCell>
             </TableRow>
           ) : (
-            requests.map((req) => (
-              <TableRow
-                key={req.id}
-                className="hover:bg-slate-50 transition-colors cursor-pointer"
-                onClick={() => onRowClick(req)}
-              >
-                <TableCell className="font-medium text-slate-900">{req.patient_name}</TableCell>
-                <TableCell className="text-slate-600">{req.medical_record}</TableCell>
-                <TableCell className="text-slate-600">{req.procedures?.name || 'N/A'}</TableCell>
-                <TableCell className="text-slate-600">
-                  {safeFormatDate(req.requested_date)}
-                </TableCell>
-                <TableCell className="text-slate-600">
-                  {safeFormatTime(req.slot_start_time)}
-                </TableCell>
-                <TableCell>
-                  <PriorityBadge level={req.priority_level} />
-                </TableCell>
-                <TableCell>
-                  <StatusBadge status={req.status} />
-                </TableCell>
-                <TableCell className="text-right">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      onRowClick(req)
-                    }}
-                    className="font-medium text-blue-600 hover:text-blue-700 hover:bg-blue-50"
-                  >
-                    Ação
-                  </Button>
-                </TableCell>
-              </TableRow>
-            ))
+            requests.map((req) => {
+              const quickAction = getQuickAction(req)
+              return (
+                <TableRow
+                  key={req.id}
+                  className="hover:bg-slate-50 transition-colors cursor-pointer"
+                  onClick={() => onRowClick(req)}
+                >
+                  <TableCell className="font-medium text-slate-900">{req.patient_name}</TableCell>
+                  <TableCell className="text-slate-600">{req.medical_record}</TableCell>
+                  <TableCell className="text-slate-600">{req.procedures?.name || 'N/A'}</TableCell>
+                  <TableCell className="text-slate-600">
+                    {safeFormatDate(req.requested_date)}
+                  </TableCell>
+                  <TableCell className="text-slate-600">
+                    {safeFormatTime(req.slot_start_time)}
+                  </TableCell>
+                  <TableCell>
+                    <PriorityBadge level={req.priority_level} />
+                  </TableCell>
+                  <TableCell>
+                    <StatusBadge status={req.status} />
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <div className="flex justify-end gap-2 items-center">
+                      {quickAction && (
+                        <Button
+                          size="sm"
+                          variant="default"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            onQuickAction(req.id, quickAction.nextStatus)
+                          }}
+                          disabled={actionLoadingId === req.id}
+                        >
+                          {actionLoadingId === req.id && (
+                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                          )}
+                          {quickAction.label}
+                        </Button>
+                      )}
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          onRowClick(req)
+                        }}
+                        className="font-medium text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                      >
+                        Ação
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              )
+            })
           )}
         </TableBody>
       </Table>
