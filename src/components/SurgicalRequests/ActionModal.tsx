@@ -40,16 +40,34 @@ export function ActionModal({
     const isAdmin = role === 'admin'
 
     if ((role === 'finance' || isAdmin) && currentStatus === 'requested')
-      return { label: 'Aprovar Orçamento', nextStatus: 'budget_approved', disabled: false }
+      return {
+        label: 'Aprovar Orçamento',
+        nextStatus: 'budget_approved',
+        disabled: false,
+        isCompleted: false,
+      }
     if ((role === 'opme' || isAdmin) && currentStatus === 'budget_approved')
-      return { label: 'Separar Materiais', nextStatus: 'materials_separated', disabled: false }
+      return {
+        label: 'Separar Materiais',
+        nextStatus: 'materials_separated',
+        disabled: false,
+        isCompleted: false,
+      }
     if ((role === 'nursing' || isAdmin) && currentStatus === 'materials_separated')
-      return { label: 'Confirmar Enfermagem', nextStatus: 'nursing_confirmed', disabled: false }
+      return {
+        label: 'Confirmar Enfermagem',
+        nextStatus: 'nursing_confirmed',
+        disabled: false,
+        isCompleted: false,
+      }
 
-    return { label: 'Ação Indisponível', nextStatus: '', disabled: true }
+    if (currentStatus === 'nursing_confirmed')
+      return { label: 'Processo Concluído', nextStatus: '', disabled: true, isCompleted: true }
+
+    return { label: 'Ação Indisponível', nextStatus: '', disabled: true, isCompleted: false }
   }
 
-  const { label, nextStatus, disabled } = getActionState(userRole, status)
+  const { label, nextStatus, disabled, isCompleted } = getActionState(userRole, status)
 
   const handleAction = () => {
     if (!disabled && nextStatus && !updateLoading) {
@@ -110,15 +128,25 @@ export function ActionModal({
           >
             Fechar
           </Button>
-          <Button
-            id="modal_action_button"
-            disabled={disabled || updateLoading}
-            onClick={handleAction}
-            className={disabled || updateLoading ? 'bg-slate-100 text-slate-400' : ''}
-          >
-            {updateLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {updateLoading ? 'Processando...' : label}
-          </Button>
+          {!isCompleted ? (
+            <Button
+              id="modal_action_button"
+              disabled={disabled || updateLoading}
+              onClick={handleAction}
+              className={
+                disabled || updateLoading
+                  ? 'bg-slate-100 text-slate-400 hover:bg-slate-100 hover:text-slate-400'
+                  : ''
+              }
+            >
+              {updateLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {updateLoading ? 'Processando...' : label}
+            </Button>
+          ) : (
+            <div className="inline-flex h-10 items-center justify-center rounded-md bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-700 border border-emerald-200">
+              {label}
+            </div>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>
