@@ -5,14 +5,28 @@ import {
   DialogTitle,
   DialogFooter,
 } from '@/components/ui/dialog'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import { StatusBadge } from './Badges'
-import { Loader2 } from 'lucide-react'
+import { Loader2, X } from 'lucide-react'
+import { cn } from '@/lib/utils'
 
 interface ActionModalProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   requestId: string | null
+  surgeonId?: string | null
+  userId?: string
   patientName: string
   medicalRecord: string
   status: string
@@ -26,9 +40,12 @@ export function ActionModal({
   open,
   onOpenChange,
   requestId,
+  surgeonId,
+  userId,
   patientName,
   medicalRecord,
   status,
+  userRole,
   onUpdateStatus,
   updateLoading,
   updateError,
@@ -59,17 +76,29 @@ export function ActionModal({
       }
     if (currentStatus === 'nursing_confirmed')
       return { label: 'Fluxo Concluído', nextStatus: '', disabled: false, isCompleted: true }
+    if (currentStatus === 'canceled')
+      return {
+        label: 'Cirurgia Cancelada',
+        nextStatus: '',
+        disabled: true,
+        isCompleted: true,
+        isCanceled: true,
+      }
 
     return { label: 'Ação Indisponível', nextStatus: '', disabled: true, isCompleted: false }
   }
 
-  const { label, nextStatus, disabled, isCompleted } = getActionState(status)
+  const { label, nextStatus, disabled, isCompleted, isCanceled } = getActionState(status)
 
   const handleAction = () => {
     if (!disabled && nextStatus && !updateLoading) {
       onUpdateStatus(requestId, nextStatus)
     }
   }
+
+  const canCancel =
+    status !== 'canceled' &&
+    (userId === surgeonId || userRole === 'nursing' || userRole === 'admin')
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -115,34 +144,81 @@ export function ActionModal({
           </div>
         </div>
 
-        <DialogFooter className="gap-2 sm:gap-0">
-          <Button
-            id="modal_close_button"
-            variant="outline"
-            onClick={() => onOpenChange(false)}
-            disabled={updateLoading}
-          >
-            Fechar
-          </Button>
-          {!isCompleted ? (
-            <Button
-              id="modal_action_button"
-              disabled={disabled || updateLoading}
-              onClick={handleAction}
-              className={
-                disabled || updateLoading
-                  ? 'bg-slate-100 text-slate-400 hover:bg-slate-100 hover:text-slate-400'
-                  : ''
-              }
-            >
-              {updateLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {updateLoading ? 'Processando...' : label}
-            </Button>
+        <DialogFooter className="sm:justify-between w-full mt-2 flex-col sm:flex-row gap-3">
+          {canCancel ? (
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button
+                  variant="destructive"
+                  type="button"
+                  disabled={updateLoading}
+                  className="w-full sm:w-auto order-last sm:order-first"
+                >
+                  <X className="w-4 h-4 mr-2" />
+                  Cancelar Cirurgia
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Cancelar Cirurgia</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Tem certeza que deseja cancelar esta cirurgia? Esta ação notificará todos os
+                    setores e não pode ser desfeita.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Voltar</AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={() => onUpdateStatus(requestId, 'canceled')}
+                    className="bg-red-600 hover:bg-red-700 text-white"
+                  >
+                    Sim, cancelar cirurgia
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           ) : (
-            <div className="inline-flex h-10 items-center justify-center rounded-md bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-700 border border-emerald-200">
-              {label}
-            </div>
+            <div className="hidden sm:block"></div>
           )}
+
+          <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+            <Button
+              id="modal_close_button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+              disabled={updateLoading}
+              className="w-full sm:w-auto"
+            >
+              Fechar
+            </Button>
+            {!isCompleted ? (
+              <Button
+                id="modal_action_button"
+                disabled={disabled || updateLoading}
+                onClick={handleAction}
+                className={cn(
+                  'w-full sm:w-auto',
+                  disabled || updateLoading
+                    ? 'bg-slate-100 text-slate-400 hover:bg-slate-100 hover:text-slate-400'
+                    : '',
+                )}
+              >
+                {updateLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {updateLoading ? 'Processando...' : label}
+              </Button>
+            ) : (
+              <div
+                className={cn(
+                  'inline-flex h-10 items-center justify-center rounded-md px-4 py-2 text-sm font-medium border w-full sm:w-auto',
+                  isCanceled
+                    ? 'bg-red-50 text-red-700 border-red-200'
+                    : 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                )}
+              >
+                {label}
+              </div>
+            )}
+          </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>

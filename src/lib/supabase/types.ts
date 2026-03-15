@@ -41,18 +41,21 @@ export type Database = {
           created_at: string
           email: string
           id: string
+          is_active: boolean
           name: string | null
         }
         Insert: {
           created_at?: string
           email: string
           id: string
+          is_active?: boolean
           name?: string | null
         }
         Update: {
           created_at?: string
           email?: string
           id?: string
+          is_active?: boolean
           name?: string | null
         }
         Relationships: []
@@ -158,9 +161,15 @@ export type Database = {
         Args: { email: string; password: string; user_role: string }
         Returns: string
       }
+      is_admin: { Args: never; Returns: boolean }
     }
     Enums: {
-      surgery_status: 'requested' | 'budget_approved' | 'materials_separated' | 'nursing_confirmed'
+      surgery_status:
+        | 'requested'
+        | 'budget_approved'
+        | 'materials_separated'
+        | 'nursing_confirmed'
+        | 'canceled'
     }
     CompositeTypes: {
       [_ in never]: never
@@ -286,7 +295,13 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      surgery_status: ['requested', 'budget_approved', 'materials_separated', 'nursing_confirmed'],
+      surgery_status: [
+        'requested',
+        'budget_approved',
+        'materials_separated',
+        'nursing_confirmed',
+        'canceled',
+      ],
     },
   },
 } as const
@@ -313,6 +328,7 @@ export const Constants = {
 //   name: text (nullable)
 //   email: text (not null)
 //   created_at: timestamp with time zone (not null, default: now())
+//   is_active: boolean (not null, default: false)
 // Table: sectors
 //   id: uuid (not null, default: gen_random_uuid())
 //   name: text (not null)
@@ -370,6 +386,10 @@ export const Constants = {
 //   Policy "sectors_select_all" (SELECT, PERMISSIVE) roles={public}
 //     USING: true
 // Table: surgical_requests
+//   Policy "nursing_update_any_surgery" (UPDATE, PERMISSIVE) roles={public}
+//     USING: ((auth.jwt() ->> 'user_role'::text) = 'Enfermagem_Robotica'::text)
+//   Policy "surgeon_update_own_surgery" (UPDATE, PERMISSIVE) roles={public}
+//     USING: (auth.uid() = surgeon_id)
 //   Policy "surgical_requests_delete_policy" (DELETE, PERMISSIVE) roles={authenticated}
 //     USING: (auth.uid() = surgeon_id)
 //   Policy "surgical_requests_insert_policy" (INSERT, PERMISSIVE) roles={authenticated}
@@ -379,6 +399,8 @@ export const Constants = {
 //   Policy "surgical_requests_update_policy" (UPDATE, PERMISSIVE) roles={authenticated}
 //     USING: ((surgeon_id = auth.uid()) OR (EXISTS ( SELECT 1    FROM user_roles   WHERE ((user_roles.user_id = auth.uid()) AND (user_roles.role = ANY (ARRAY['finance'::text, 'opme'::text, 'nursing'::text, 'admin'::text]))))))
 // Table: user_roles
+//   Policy "user_roles_select_admin" (SELECT, PERMISSIVE) roles={authenticated}
+//     USING: is_admin()
 //   Policy "user_roles_select_own" (SELECT, PERMISSIVE) roles={public}
 //     USING: (auth.uid() = user_id)
 
@@ -468,6 +490,18 @@ export const Constants = {
 //     UPDATE public.profiles SET email = NEW.email WHERE id = NEW.id;
 //     RETURN NEW;
 //   END;
+//   $function$
+//
+// FUNCTION is_admin()
+//   CREATE OR REPLACE FUNCTION public.is_admin()
+//    RETURNS boolean
+//    LANGUAGE sql
+//    SECURITY DEFINER
+//   AS $function$
+//     SELECT EXISTS (
+//       SELECT 1 FROM public.user_roles
+//       WHERE user_id = auth.uid() AND role IN ('admin', 'superusuario')
+//     );
 //   $function$
 //
 // FUNCTION notify_sector_on_status_change()

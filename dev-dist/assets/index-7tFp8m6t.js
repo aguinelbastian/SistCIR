@@ -49291,22 +49291,28 @@ function FilterBar({ statusFilter, setStatusFilter, dateFrom, setDateFrom, dateT
 								"data-prohibitions": "[]",
 								value: "nursing_confirmed",
 								children: "Agendamento Confirmado"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
+								"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:48:13",
+								"data-prohibitions": "[]",
+								value: "canceled",
+								children: "Cancelada"
 							})
 						]
 					})]
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:52:7",
+				"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:53:7",
 				"data-prohibitions": "[]",
 				className: "w-full md:w-48",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-					"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:53:9",
+					"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:54:9",
 					"data-prohibitions": "[]",
 					className: "text-xs font-semibold text-slate-500 mb-1.5 block",
 					children: "Data Início"
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DatePicker, {
-					"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:54:9",
+					"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:55:9",
 					"data-prohibitions": "[editContent]",
 					id: "filter_date_from",
 					date: dateFrom || void 0,
@@ -49315,16 +49321,16 @@ function FilterBar({ statusFilter, setStatusFilter, dateFrom, setDateFrom, dateT
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:62:7",
+				"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:63:7",
 				"data-prohibitions": "[]",
 				className: "w-full md:w-48",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-					"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:63:9",
+					"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:64:9",
 					"data-prohibitions": "[]",
 					className: "text-xs font-semibold text-slate-500 mb-1.5 block",
 					children: "Data Fim"
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DatePicker, {
-					"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:64:9",
+					"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:65:9",
 					"data-prohibitions": "[editContent]",
 					id: "filter_date_to",
 					date: dateTo || void 0,
@@ -49333,17 +49339,17 @@ function FilterBar({ statusFilter, setStatusFilter, dateFrom, setDateFrom, dateT
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:72:7",
+				"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:73:7",
 				"data-prohibitions": "[]",
 				className: "w-full md:w-auto",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
-					"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:73:9",
+					"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:74:9",
 					"data-prohibitions": "[]",
 					id: "filter_button",
 					onClick: onFilter,
 					className: "w-full md:w-auto hover:bg-slate-800 transition-colors",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Funnel, {
-						"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:78:11",
+						"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:79:11",
 						"data-prohibitions": "[editContent]",
 						className: "w-4 h-4 mr-2"
 					}), "Filtrar"]
@@ -49461,13 +49467,17 @@ function StatusBadge({ status }) {
 		nursing_confirmed: {
 			label: "Enfermagem Confirmada",
 			color: "bg-emerald-500 hover:bg-emerald-600 text-white"
+		},
+		canceled: {
+			label: "Cancelada",
+			color: "bg-red-500 hover:bg-red-600 text-white"
 		}
 	}[status] || {
 		label: status,
 		color: "bg-slate-200 text-slate-800"
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Badge, {
-		"data-uid": "src/components/SurgicalRequests/Badges.tsx:20:10",
+		"data-uid": "src/components/SurgicalRequests/Badges.tsx:24:10",
 		"data-prohibitions": "[editContent]",
 		className: `whitespace-nowrap ${c.color}`,
 		children: c.label
@@ -49483,50 +49493,50 @@ function SurgicalRequestsTable({ requests, loading, onRowClick, onQuickAction, a
 		return new Date(dateStr).toLocaleDateString("pt-BR");
 	};
 	if (loading) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:52:7",
+		"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:53:7",
 		"data-prohibitions": "[]",
 		className: "space-y-4 p-4 border rounded-md bg-card shadow-sm",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, {
-				"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:53:9",
+				"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:54:9",
 				"data-prohibitions": "[editContent]",
 				className: "h-10 w-full"
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, {
-				"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:54:9",
+				"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:55:9",
 				"data-prohibitions": "[editContent]",
 				className: "h-16 w-full"
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, {
-				"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:55:9",
+				"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:56:9",
 				"data-prohibitions": "[editContent]",
 				className: "h-16 w-full"
 			})
 		]
 	});
 	if (requests.length === 0) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:62:7",
+		"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:63:7",
 		"data-prohibitions": "[]",
 		className: "flex flex-col items-center justify-center p-12 text-center border rounded-lg bg-card shadow-sm",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:63:9",
+				"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:64:9",
 				"data-prohibitions": "[]",
 				className: "bg-muted p-4 rounded-full mb-4",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Clock, {
-					"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:64:11",
+					"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:65:11",
 					"data-prohibitions": "[editContent]",
 					className: "h-8 w-8 text-muted-foreground"
 				})
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-				"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:66:9",
+				"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:67:9",
 				"data-prohibitions": "[]",
 				className: "text-xl font-semibold",
 				children: "Nenhuma solicitação encontrada"
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:67:9",
+				"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:68:9",
 				"data-prohibitions": "[]",
 				className: "text-muted-foreground mt-2 max-w-sm mx-auto",
 				children: "No momento não existem solicitações cirúrgicas pendentes para os filtros aplicados."
@@ -49534,46 +49544,46 @@ function SurgicalRequestsTable({ requests, loading, onRowClick, onQuickAction, a
 		]
 	});
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:75:5",
+		"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:76:5",
 		"data-prohibitions": "[editContent]",
 		className: "rounded-md border bg-card shadow-sm overflow-hidden",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Table, {
-			"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:76:7",
+			"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:77:7",
 			"data-prohibitions": "[editContent]",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHeader, {
-				"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:77:9",
+				"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:78:9",
 				"data-prohibitions": "[]",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableRow, {
-					"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:78:11",
+					"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:79:11",
 					"data-prohibitions": "[]",
 					className: "bg-muted/30",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:79:13",
+							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:80:13",
 							"data-prohibitions": "[]",
 							className: "font-semibold text-foreground",
 							children: "Paciente"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:80:13",
+							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:81:13",
 							"data-prohibitions": "[]",
 							className: "font-semibold text-foreground",
 							children: "Procedimento"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:81:13",
+							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:82:13",
 							"data-prohibitions": "[]",
 							className: "font-semibold text-foreground",
 							children: "Data Prevista"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:82:13",
+							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:83:13",
 							"data-prohibitions": "[]",
 							className: "font-semibold text-foreground",
 							children: "Status"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:83:13",
+							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:84:13",
 							"data-prohibitions": "[]",
 							className: "text-right font-semibold text-foreground",
 							children: "Ações"
@@ -49581,61 +49591,70 @@ function SurgicalRequestsTable({ requests, loading, onRowClick, onQuickAction, a
 					]
 				})
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableBody, {
-				"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:86:9",
+				"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:87:9",
 				"data-prohibitions": "[editContent]",
 				children: requests.map((request) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableRow, {
-					"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:88:13",
+					"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:89:13",
 					"data-prohibitions": "[editContent]",
 					className: "hover:bg-muted/20 transition-colors cursor-pointer group",
 					onClick: () => onRowClick(request),
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:93:15",
+							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:94:15",
 							"data-prohibitions": "[editContent]",
 							className: "font-medium text-foreground",
 							children: request.patient_name || "Não informado"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:96:15",
+							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:97:15",
 							"data-prohibitions": "[editContent]",
 							className: "text-muted-foreground",
 							children: request.procedures?.name || "Não informado"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:99:15",
+							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:100:15",
 							"data-prohibitions": "[editContent]",
 							className: "text-muted-foreground",
 							children: formatLocalDate(request.requested_date)
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:102:15",
+							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:103:15",
 							"data-prohibitions": "[]",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusBadge, {
-								"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:103:17",
+								"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:104:17",
 								"data-prohibitions": "[editContent]",
 								status: request.status
 							})
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:105:15",
+							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:106:15",
 							"data-prohibitions": "[editContent]",
 							className: "text-right",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:106:17",
+								"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:107:17",
 								"data-prohibitions": "[editContent]",
 								className: "flex justify-end gap-2 items-center min-h-[40px]",
-								children: request.status === "nursing_confirmed" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-									"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:108:21",
+								children: request.status === "canceled" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:109:21",
+									"data-prohibitions": "[]",
+									className: "inline-flex items-center text-xs font-medium text-red-700 bg-red-50 px-2.5 py-1 rounded-md border border-red-200",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, {
+										"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:110:23",
+										"data-prohibitions": "[editContent]",
+										className: "w-3.5 h-3.5 mr-1"
+									}), "Cancelada"]
+								}) : request.status === "nursing_confirmed" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:114:21",
 									"data-prohibitions": "[]",
 									className: "inline-flex items-center text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, {
-										"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:109:23",
+										"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:115:23",
 										"data-prohibitions": "[editContent]",
 										className: "w-3.5 h-3.5 mr-1"
 									}), "Concluído"]
 								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 									request.status === "requested" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
-										"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:115:25",
+										"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:121:25",
 										"data-prohibitions": "[editContent]",
 										size: "sm",
 										onClick: (e) => {
@@ -49646,22 +49665,22 @@ function SurgicalRequestsTable({ requests, loading, onRowClick, onQuickAction, a
 										className: "bg-amber-600 hover:bg-amber-700 text-white shadow-sm transition-all",
 										children: [
 											actionLoadingId === request.id ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, {
-												"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:125:29",
+												"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:131:29",
 												"data-prohibitions": "[editContent]",
 												className: "h-4 w-4 mr-1.5 animate-spin"
 											}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileCheck, {
-												"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:127:29",
+												"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:133:29",
 												"data-prohibitions": "[editContent]",
 												className: "h-4 w-4 mr-1.5"
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:129:27",
+												"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:135:27",
 												"data-prohibitions": "[]",
 												className: "hidden sm:inline",
 												children: "Aprovar Orçamento"
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:130:27",
+												"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:136:27",
 												"data-prohibitions": "[]",
 												className: "sm:hidden",
 												children: "Aprovar"
@@ -49669,7 +49688,7 @@ function SurgicalRequestsTable({ requests, loading, onRowClick, onQuickAction, a
 										]
 									}),
 									request.status === "budget_approved" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
-										"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:134:25",
+										"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:140:25",
 										"data-prohibitions": "[editContent]",
 										size: "sm",
 										onClick: (e) => {
@@ -49680,22 +49699,22 @@ function SurgicalRequestsTable({ requests, loading, onRowClick, onQuickAction, a
 										className: "bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-all",
 										children: [
 											actionLoadingId === request.id ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, {
-												"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:144:29",
+												"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:150:29",
 												"data-prohibitions": "[editContent]",
 												className: "h-4 w-4 mr-1.5 animate-spin"
 											}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Package, {
-												"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:146:29",
+												"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:152:29",
 												"data-prohibitions": "[editContent]",
 												className: "h-4 w-4 mr-1.5"
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:148:27",
+												"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:154:27",
 												"data-prohibitions": "[]",
 												className: "hidden sm:inline",
 												children: "Separar Material"
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:149:27",
+												"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:155:27",
 												"data-prohibitions": "[]",
 												className: "sm:hidden",
 												children: "Separar"
@@ -49703,7 +49722,7 @@ function SurgicalRequestsTable({ requests, loading, onRowClick, onQuickAction, a
 										]
 									}),
 									request.status === "materials_separated" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
-										"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:153:25",
+										"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:159:25",
 										"data-prohibitions": "[editContent]",
 										size: "sm",
 										onClick: (e) => {
@@ -49714,22 +49733,22 @@ function SurgicalRequestsTable({ requests, loading, onRowClick, onQuickAction, a
 										className: "bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-all",
 										children: [
 											actionLoadingId === request.id ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, {
-												"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:163:29",
+												"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:169:29",
 												"data-prohibitions": "[editContent]",
 												className: "h-4 w-4 mr-1.5 animate-spin"
 											}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, {
-												"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:165:29",
+												"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:171:29",
 												"data-prohibitions": "[editContent]",
 												className: "h-4 w-4 mr-1.5"
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:167:27",
+												"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:173:27",
 												"data-prohibitions": "[]",
 												className: "hidden sm:inline",
 												children: "Confirmar Agendamento"
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:168:27",
+												"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:174:27",
 												"data-prohibitions": "[]",
 												className: "sm:hidden",
 												children: "Confirmar"
@@ -49737,7 +49756,7 @@ function SurgicalRequestsTable({ requests, loading, onRowClick, onQuickAction, a
 										]
 									}),
 									!(request.status === "requested" || request.status === "budget_approved" || request.status === "materials_separated") && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:176:25",
+										"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:182:25",
 										"data-prohibitions": "[]",
 										className: "text-xs font-medium text-muted-foreground/60 px-3 py-1 bg-muted/10 rounded-md border border-transparent group-hover:border-muted-foreground/10 transition-colors",
 										children: "Aguardando"
@@ -49824,8 +49843,230 @@ var DialogDescription = import_react.forwardRef(({ className, ...props }, ref) =
 }));
 DialogDescription.displayName = Description.displayName;
 //#endregion
+//#region ../../cache/modules/procedures-list-data-source-41971/node_modules/.pnpm/@radix-ui+react-alert-dialog@1.1.15_@types+react-dom@19.2.3_@types+react@19.2.14__@type_d492cfbed6c88f7a3980b921a627d48d/node_modules/@radix-ui/react-alert-dialog/dist/index.mjs
+var ROOT_NAME = "AlertDialog";
+var [createAlertDialogContext, createAlertDialogScope] = createContextScope$1(ROOT_NAME, [createDialogScope]);
+var useDialogScope = createDialogScope();
+var AlertDialog$1 = (props) => {
+	const { __scopeAlertDialog, ...alertDialogProps } = props;
+	const dialogScope = useDialogScope(__scopeAlertDialog);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Root$6, {
+		...dialogScope,
+		...alertDialogProps,
+		modal: true
+	});
+};
+AlertDialog$1.displayName = ROOT_NAME;
+var TRIGGER_NAME = "AlertDialogTrigger";
+var AlertDialogTrigger$1 = import_react.forwardRef((props, forwardedRef) => {
+	const { __scopeAlertDialog, ...triggerProps } = props;
+	const dialogScope = useDialogScope(__scopeAlertDialog);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trigger$3, {
+		...dialogScope,
+		...triggerProps,
+		ref: forwardedRef
+	});
+});
+AlertDialogTrigger$1.displayName = TRIGGER_NAME;
+var PORTAL_NAME = "AlertDialogPortal";
+var AlertDialogPortal$1 = (props) => {
+	const { __scopeAlertDialog, ...portalProps } = props;
+	const dialogScope = useDialogScope(__scopeAlertDialog);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Portal$2, {
+		...dialogScope,
+		...portalProps
+	});
+};
+AlertDialogPortal$1.displayName = PORTAL_NAME;
+var OVERLAY_NAME = "AlertDialogOverlay";
+var AlertDialogOverlay$1 = import_react.forwardRef((props, forwardedRef) => {
+	const { __scopeAlertDialog, ...overlayProps } = props;
+	const dialogScope = useDialogScope(__scopeAlertDialog);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Overlay, {
+		...dialogScope,
+		...overlayProps,
+		ref: forwardedRef
+	});
+});
+AlertDialogOverlay$1.displayName = OVERLAY_NAME;
+var CONTENT_NAME = "AlertDialogContent";
+var [AlertDialogContentProvider, useAlertDialogContentContext] = createAlertDialogContext(CONTENT_NAME);
+var Slottable = /* @__PURE__ */ createSlottable("AlertDialogContent");
+var AlertDialogContent$1 = import_react.forwardRef((props, forwardedRef) => {
+	const { __scopeAlertDialog, children, ...contentProps } = props;
+	const dialogScope = useDialogScope(__scopeAlertDialog);
+	const contentRef = import_react.useRef(null);
+	const composedRefs = useComposedRefs(forwardedRef, contentRef);
+	const cancelRef = import_react.useRef(null);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(WarningProvider, {
+		contentName: CONTENT_NAME,
+		titleName: TITLE_NAME,
+		docsSlug: "alert-dialog",
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlertDialogContentProvider, {
+			scope: __scopeAlertDialog,
+			cancelRef,
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Content$1, {
+				role: "alertdialog",
+				...dialogScope,
+				...contentProps,
+				ref: composedRefs,
+				onOpenAutoFocus: composeEventHandlers(contentProps.onOpenAutoFocus, (event) => {
+					event.preventDefault();
+					cancelRef.current?.focus({ preventScroll: true });
+				}),
+				onPointerDownOutside: (event) => event.preventDefault(),
+				onInteractOutside: (event) => event.preventDefault(),
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slottable, { children }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DescriptionWarning, { contentRef })]
+			})
+		})
+	});
+});
+AlertDialogContent$1.displayName = CONTENT_NAME;
+var TITLE_NAME = "AlertDialogTitle";
+var AlertDialogTitle$1 = import_react.forwardRef((props, forwardedRef) => {
+	const { __scopeAlertDialog, ...titleProps } = props;
+	const dialogScope = useDialogScope(__scopeAlertDialog);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Title, {
+		...dialogScope,
+		...titleProps,
+		ref: forwardedRef
+	});
+});
+AlertDialogTitle$1.displayName = TITLE_NAME;
+var DESCRIPTION_NAME = "AlertDialogDescription";
+var AlertDialogDescription$1 = import_react.forwardRef((props, forwardedRef) => {
+	const { __scopeAlertDialog, ...descriptionProps } = props;
+	const dialogScope = useDialogScope(__scopeAlertDialog);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Description, {
+		...dialogScope,
+		...descriptionProps,
+		ref: forwardedRef
+	});
+});
+AlertDialogDescription$1.displayName = DESCRIPTION_NAME;
+var ACTION_NAME = "AlertDialogAction";
+var AlertDialogAction$1 = import_react.forwardRef((props, forwardedRef) => {
+	const { __scopeAlertDialog, ...actionProps } = props;
+	const dialogScope = useDialogScope(__scopeAlertDialog);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Close, {
+		...dialogScope,
+		...actionProps,
+		ref: forwardedRef
+	});
+});
+AlertDialogAction$1.displayName = ACTION_NAME;
+var CANCEL_NAME = "AlertDialogCancel";
+var AlertDialogCancel$1 = import_react.forwardRef((props, forwardedRef) => {
+	const { __scopeAlertDialog, ...cancelProps } = props;
+	const { cancelRef } = useAlertDialogContentContext(CANCEL_NAME, __scopeAlertDialog);
+	const dialogScope = useDialogScope(__scopeAlertDialog);
+	const ref = useComposedRefs(forwardedRef, cancelRef);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Close, {
+		...dialogScope,
+		...cancelProps,
+		ref
+	});
+});
+AlertDialogCancel$1.displayName = CANCEL_NAME;
+var DescriptionWarning = ({ contentRef }) => {
+	const MESSAGE = `\`${CONTENT_NAME}\` requires a description for the component to be accessible for screen reader users.
+
+You can add a description to the \`${CONTENT_NAME}\` by passing a \`${DESCRIPTION_NAME}\` component as a child, which also benefits sighted users by adding visible context to the dialog.
+
+Alternatively, you can use your own component as a description by assigning it an \`id\` and passing the same value to the \`aria-describedby\` prop in \`${CONTENT_NAME}\`. If the description is confusing or duplicative for sighted users, you can use the \`@radix-ui/react-visually-hidden\` primitive as a wrapper around your description component.
+
+For more information, see https://radix-ui.com/primitives/docs/components/alert-dialog`;
+	import_react.useEffect(() => {
+		if (!document.getElementById(contentRef.current?.getAttribute("aria-describedby"))) console.warn(MESSAGE);
+	}, [MESSAGE, contentRef]);
+	return null;
+};
+var Root2 = AlertDialog$1;
+var Trigger2 = AlertDialogTrigger$1;
+var Portal2 = AlertDialogPortal$1;
+var Overlay2 = AlertDialogOverlay$1;
+var Content2 = AlertDialogContent$1;
+var Action = AlertDialogAction$1;
+var Cancel = AlertDialogCancel$1;
+var Title2 = AlertDialogTitle$1;
+var Description2 = AlertDialogDescription$1;
+//#endregion
+//#region src/components/ui/alert-dialog.tsx
+var AlertDialog = Root2;
+var AlertDialogTrigger = Trigger2;
+var AlertDialogPortal = Portal2;
+var AlertDialogOverlay = import_react.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Overlay2, {
+	"data-uid": "src/components/ui/alert-dialog.tsx:18:3",
+	"data-prohibitions": "[editContent]",
+	className: cn$1("fixed inset-0 z-50 bg-black/80  data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0", className),
+	...props,
+	ref
+}));
+AlertDialogOverlay.displayName = Overlay2.displayName;
+var AlertDialogContent = import_react.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(AlertDialogPortal, {
+	"data-uid": "src/components/ui/alert-dialog.tsx:33:3",
+	"data-prohibitions": "[editContent]",
+	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlertDialogOverlay, {
+		"data-uid": "src/components/ui/alert-dialog.tsx:34:5",
+		"data-prohibitions": "[editContent]"
+	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Content2, {
+		"data-uid": "src/components/ui/alert-dialog.tsx:35:5",
+		"data-prohibitions": "[editContent]",
+		ref,
+		className: cn$1("fixed left-[50%] top-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border bg-background p-6 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] sm:rounded-lg", className),
+		...props
+	})]
+}));
+AlertDialogContent.displayName = Content2.displayName;
+var AlertDialogHeader = ({ className, ...props }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+	"data-uid": "src/components/ui/alert-dialog.tsx:48:3",
+	"data-prohibitions": "[editContent]",
+	className: cn$1("flex flex-col space-y-2 text-center sm:text-left", className),
+	...props
+});
+AlertDialogHeader.displayName = "AlertDialogHeader";
+var AlertDialogFooter = ({ className, ...props }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+	"data-uid": "src/components/ui/alert-dialog.tsx:53:3",
+	"data-prohibitions": "[editContent]",
+	className: cn$1("flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2", className),
+	...props
+});
+AlertDialogFooter.displayName = "AlertDialogFooter";
+var AlertDialogTitle = import_react.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Title2, {
+	"data-uid": "src/components/ui/alert-dialog.tsx:64:3",
+	"data-prohibitions": "[editContent]",
+	ref,
+	className: cn$1("text-lg font-semibold", className),
+	...props
+}));
+AlertDialogTitle.displayName = Title2.displayName;
+var AlertDialogDescription = import_react.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Description2, {
+	"data-uid": "src/components/ui/alert-dialog.tsx:76:3",
+	"data-prohibitions": "[editContent]",
+	ref,
+	className: cn$1("text-sm text-muted-foreground", className),
+	...props
+}));
+AlertDialogDescription.displayName = Description2.displayName;
+var AlertDialogAction = import_react.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Action, {
+	"data-uid": "src/components/ui/alert-dialog.tsx:88:3",
+	"data-prohibitions": "[editContent]",
+	ref,
+	className: cn$1(buttonVariants(), className),
+	...props
+}));
+AlertDialogAction.displayName = Action.displayName;
+var AlertDialogCancel = import_react.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Cancel, {
+	"data-uid": "src/components/ui/alert-dialog.tsx:96:3",
+	"data-prohibitions": "[editContent]",
+	ref,
+	className: cn$1(buttonVariants({ variant: "outline" }), "mt-2 sm:mt-0", className),
+	...props
+}));
+AlertDialogCancel.displayName = Cancel.displayName;
+//#endregion
 //#region src/components/SurgicalRequests/ActionModal.tsx
-function ActionModal({ open, onOpenChange, requestId, patientName, medicalRecord, status, onUpdateStatus, updateLoading, updateError }) {
+function ActionModal({ open, onOpenChange, requestId, surgeonId, userId, patientName, medicalRecord, status, userRole, onUpdateStatus, updateLoading, updateError }) {
 	if (!requestId) return null;
 	const getActionState = (currentStatus) => {
 		if (currentStatus === "requested") return {
@@ -49852,6 +50093,13 @@ function ActionModal({ open, onOpenChange, requestId, patientName, medicalRecord
 			disabled: false,
 			isCompleted: true
 		};
+		if (currentStatus === "canceled") return {
+			label: "Cirurgia Cancelada",
+			nextStatus: "",
+			disabled: true,
+			isCompleted: true,
+			isCanceled: true
+		};
 		return {
 			label: "Ação Indisponível",
 			nextStatus: "",
@@ -49859,51 +50107,52 @@ function ActionModal({ open, onOpenChange, requestId, patientName, medicalRecord
 			isCompleted: false
 		};
 	};
-	const { label, nextStatus, disabled, isCompleted } = getActionState(status);
+	const { label, nextStatus, disabled, isCompleted, isCanceled } = getActionState(status);
 	const handleAction = () => {
 		if (!disabled && nextStatus && !updateLoading) onUpdateStatus(requestId, nextStatus);
 	};
+	const canCancel = status !== "canceled" && (userId === surgeonId || userRole === "nursing" || userRole === "admin");
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, {
-		"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:75:5",
+		"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:104:5",
 		"data-prohibitions": "[editContent]",
 		open,
 		onOpenChange,
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogContent, {
-			"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:76:7",
+			"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:105:7",
 			"data-prohibitions": "[editContent]",
 			className: "sm:max-w-md",
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogHeader, {
-					"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:77:9",
+					"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:106:9",
 					"data-prohibitions": "[]",
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogTitle, {
-						"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:78:11",
+						"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:107:11",
 						"data-prohibitions": "[]",
 						children: "Gerenciar Solicitação"
 					})
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:81:9",
+					"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:110:9",
 					"data-prohibitions": "[editContent]",
 					className: "space-y-4 py-4",
 					children: [
 						updateError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:83:13",
+							"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:112:13",
 							"data-prohibitions": "[editContent]",
 							className: "bg-red-50 text-red-600 p-3 rounded-md text-sm border border-red-100",
 							children: updateError
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:88:11",
+							"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:117:11",
 							"data-prohibitions": "[editContent]",
 							className: "grid grid-cols-3 gap-2 border-b pb-3",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:89:13",
+								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:118:13",
 								"data-prohibitions": "[]",
 								className: "text-sm font-semibold text-slate-500",
 								children: "Paciente:"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:90:13",
+								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:119:13",
 								"data-prohibitions": "[editContent]",
 								id: "modal_patient_name",
 								className: "col-span-2 text-sm text-slate-900 font-medium",
@@ -49911,16 +50160,16 @@ function ActionModal({ open, onOpenChange, requestId, patientName, medicalRecord
 							})]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:95:11",
+							"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:124:11",
 							"data-prohibitions": "[editContent]",
 							className: "grid grid-cols-3 gap-2 border-b pb-3",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:96:13",
+								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:125:13",
 								"data-prohibitions": "[]",
 								className: "text-sm font-semibold text-slate-500",
 								children: "Prontuário:"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:97:13",
+								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:126:13",
 								"data-prohibitions": "[editContent]",
 								id: "modal_medical_record",
 								className: "col-span-2 text-sm text-slate-900 font-medium",
@@ -49928,26 +50177,26 @@ function ActionModal({ open, onOpenChange, requestId, patientName, medicalRecord
 							})]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:105:11",
+							"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:134:11",
 							"data-prohibitions": "[editContent]",
 							className: "grid grid-cols-3 gap-2 border-b pb-3",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:106:13",
+								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:135:13",
 								"data-prohibitions": "[]",
 								className: "text-sm font-semibold text-slate-500 flex items-center",
 								children: "Status Atual:"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:109:13",
+								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:138:13",
 								"data-prohibitions": "[editContent]",
 								className: "col-span-2 flex items-center",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:110:15",
+									"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:139:15",
 									"data-prohibitions": "[editContent]",
 									id: "modal_status",
 									className: "hidden",
 									children: status
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusBadge, {
-									"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:113:15",
+									"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:142:15",
 									"data-prohibitions": "[editContent]",
 									status
 								})]
@@ -49956,34 +50205,95 @@ function ActionModal({ open, onOpenChange, requestId, patientName, medicalRecord
 					]
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogFooter, {
-					"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:118:9",
+					"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:147:9",
 					"data-prohibitions": "[editContent]",
-					className: "gap-2 sm:gap-0",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
-						"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:119:11",
+					className: "sm:justify-between w-full mt-2 flex-col sm:flex-row gap-3",
+					children: [canCancel ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(AlertDialog, {
+						"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:149:13",
 						"data-prohibitions": "[]",
-						id: "modal_close_button",
-						variant: "outline",
-						onClick: () => onOpenChange(false),
-						disabled: updateLoading,
-						children: "Fechar"
-					}), !isCompleted ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
-						"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:128:13",
-						"data-prohibitions": "[editContent]",
-						id: "modal_action_button",
-						disabled: disabled || updateLoading,
-						onClick: handleAction,
-						className: disabled || updateLoading ? "bg-slate-100 text-slate-400 hover:bg-slate-100 hover:text-slate-400" : "",
-						children: [updateLoading && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, {
-							"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:138:33",
-							"data-prohibitions": "[editContent]",
-							className: "mr-2 h-4 w-4 animate-spin"
-						}), updateLoading ? "Processando..." : label]
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlertDialogTrigger, {
+							"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:150:15",
+							"data-prohibitions": "[]",
+							asChild: true,
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
+								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:151:17",
+								"data-prohibitions": "[]",
+								variant: "destructive",
+								type: "button",
+								disabled: updateLoading,
+								className: "w-full sm:w-auto order-last sm:order-first",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, {
+									"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:157:19",
+									"data-prohibitions": "[editContent]",
+									className: "w-4 h-4 mr-2"
+								}), "Cancelar Cirurgia"]
+							})
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(AlertDialogContent, {
+							"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:161:15",
+							"data-prohibitions": "[]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(AlertDialogHeader, {
+								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:162:17",
+								"data-prohibitions": "[]",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlertDialogTitle, {
+									"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:163:19",
+									"data-prohibitions": "[]",
+									children: "Cancelar Cirurgia"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlertDialogDescription, {
+									"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:164:19",
+									"data-prohibitions": "[]",
+									children: "Tem certeza que deseja cancelar esta cirurgia? Esta ação notificará todos os setores e não pode ser desfeita."
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(AlertDialogFooter, {
+								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:169:17",
+								"data-prohibitions": "[]",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlertDialogCancel, {
+									"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:170:19",
+									"data-prohibitions": "[]",
+									children: "Voltar"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlertDialogAction, {
+									"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:171:19",
+									"data-prohibitions": "[]",
+									onClick: () => onUpdateStatus(requestId, "canceled"),
+									className: "bg-red-600 hover:bg-red-700 text-white",
+									children: "Sim, cancelar cirurgia"
+								})]
+							})]
+						})]
 					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:142:13",
+						"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:181:13",
+						"data-prohibitions": "[]",
+						className: "hidden sm:block"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:184:11",
 						"data-prohibitions": "[editContent]",
-						className: "inline-flex h-10 items-center justify-center rounded-md bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-700 border border-emerald-200",
-						children: label
+						className: "flex flex-col sm:flex-row gap-2 w-full sm:w-auto",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
+							"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:185:13",
+							"data-prohibitions": "[]",
+							id: "modal_close_button",
+							variant: "outline",
+							onClick: () => onOpenChange(false),
+							disabled: updateLoading,
+							className: "w-full sm:w-auto",
+							children: "Fechar"
+						}), !isCompleted ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
+							"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:195:15",
+							"data-prohibitions": "[editContent]",
+							id: "modal_action_button",
+							disabled: disabled || updateLoading,
+							onClick: handleAction,
+							className: cn$1("w-full sm:w-auto", disabled || updateLoading ? "bg-slate-100 text-slate-400 hover:bg-slate-100 hover:text-slate-400" : ""),
+							children: [updateLoading && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, {
+								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:206:35",
+								"data-prohibitions": "[editContent]",
+								className: "mr-2 h-4 w-4 animate-spin"
+							}), updateLoading ? "Processando..." : label]
+						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:210:15",
+							"data-prohibitions": "[editContent]",
+							className: cn$1("inline-flex h-10 items-center justify-center rounded-md px-4 py-2 text-sm font-medium border w-full sm:w-auto", isCanceled ? "bg-red-50 text-red-700 border-red-200" : "bg-emerald-50 text-emerald-700 border-emerald-200"),
+							children: label
+						})]
 					})]
 				})
 			]
@@ -56275,7 +56585,7 @@ async function updateSurgeryStatus({ id, new_status }) {
 //#endregion
 //#region src/pages/SurgicalRequests.tsx
 function SurgicalRequestDashboard() {
-	const { userRole } = useAuth();
+	const { user, userRole } = useAuth();
 	const [surgical_requests_list, set_surgical_requests_list] = (0, import_react.useState)([]);
 	const [loading, setLoading] = (0, import_react.useState)(true);
 	const [filter_status, set_filter_status] = (0, import_react.useState)(null);
@@ -56284,6 +56594,7 @@ function SurgicalRequestDashboard() {
 	const [isFormOpen, setIsFormOpen] = (0, import_react.useState)(false);
 	const [modal_open, set_modal_open] = (0, import_react.useState)(false);
 	const [selected_request_id, set_selected_request_id] = (0, import_react.useState)(null);
+	const [selected_request_surgeon_id, set_selected_request_surgeon_id] = (0, import_react.useState)(null);
 	const [selected_request_patient_name, set_selected_request_patient_name] = (0, import_react.useState)("");
 	const [selected_request_medical_record, set_selected_request_medical_record] = (0, import_react.useState)("");
 	const [selected_request_status, set_selected_request_status] = (0, import_react.useState)("");
@@ -56323,6 +56634,7 @@ function SurgicalRequestDashboard() {
 		set_selected_request_patient_name(req.patient_name);
 		set_selected_request_medical_record(req.medical_record);
 		set_selected_request_status(req.status || "");
+		set_selected_request_surgeon_id(req.surgeon_id || null);
 		set_update_error("");
 		set_modal_open(true);
 	};
@@ -56335,7 +56647,7 @@ function SurgicalRequestDashboard() {
 				id,
 				new_status: nextStatus
 			});
-			toast.success("Status atualizado com sucesso!");
+			toast.success(nextStatus === "canceled" ? "Cirurgia cancelada com sucesso!" : "Status atualizado com sucesso!");
 			set_modal_open(false);
 			await applyFilters(false);
 		} catch (err) {
@@ -56362,47 +56674,47 @@ function SurgicalRequestDashboard() {
 		}
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		"data-uid": "src/pages/SurgicalRequests.tsx:128:5",
+		"data-uid": "src/pages/SurgicalRequests.tsx:136:5",
 		"data-prohibitions": "[editContent]",
 		className: "flex flex-col h-full animate-fade-in-up",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				"data-uid": "src/pages/SurgicalRequests.tsx:129:7",
+				"data-uid": "src/pages/SurgicalRequests.tsx:137:7",
 				"data-prohibitions": "[editContent]",
 				className: "mb-6 flex flex-col md:flex-row md:items-start justify-between gap-4",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					"data-uid": "src/pages/SurgicalRequests.tsx:130:9",
+					"data-uid": "src/pages/SurgicalRequests.tsx:138:9",
 					"data-prohibitions": "[editContent]",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-						"data-uid": "src/pages/SurgicalRequests.tsx:131:11",
+						"data-uid": "src/pages/SurgicalRequests.tsx:139:11",
 						"data-prohibitions": "[]",
 						className: "text-2xl font-bold tracking-tight text-slate-900",
 						children: "Painel de Cirurgias"
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-						"data-uid": "src/pages/SurgicalRequests.tsx:132:11",
+						"data-uid": "src/pages/SurgicalRequests.tsx:140:11",
 						"data-prohibitions": "[editContent]",
 						className: "text-sm text-slate-500 mt-1",
 						children: ["Acompanhamento e gestão das solicitações cirúrgicas.", userRole && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-							"data-uid": "src/pages/SurgicalRequests.tsx:135:15",
+							"data-uid": "src/pages/SurgicalRequests.tsx:143:15",
 							"data-prohibitions": "[editContent]",
 							className: "ml-1 font-medium text-slate-700 bg-slate-100 px-2 py-0.5 rounded-full capitalize",
 							children: ["Acesso: ", userRole]
 						})]
 					})]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
-					"data-uid": "src/pages/SurgicalRequests.tsx:141:9",
+					"data-uid": "src/pages/SurgicalRequests.tsx:149:9",
 					"data-prohibitions": "[]",
 					onClick: () => setIsFormOpen(true),
 					className: "w-full md:w-auto",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, {
-						"data-uid": "src/pages/SurgicalRequests.tsx:142:11",
+						"data-uid": "src/pages/SurgicalRequests.tsx:150:11",
 						"data-prohibitions": "[editContent]",
 						className: "w-4 h-4 mr-2"
 					}), " Agendar Cirurgia"]
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FilterBar, {
-				"data-uid": "src/pages/SurgicalRequests.tsx:146:7",
+				"data-uid": "src/pages/SurgicalRequests.tsx:154:7",
 				"data-prohibitions": "[editContent]",
 				statusFilter: filter_status,
 				setStatusFilter: set_filter_status,
@@ -56413,7 +56725,7 @@ function SurgicalRequestDashboard() {
 				onFilter: () => applyFilters(true)
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SurgicalRequestsTable, {
-				"data-uid": "src/pages/SurgicalRequests.tsx:156:7",
+				"data-uid": "src/pages/SurgicalRequests.tsx:164:7",
 				"data-prohibitions": "[editContent]",
 				requests: surgical_requests_list,
 				loading,
@@ -56423,11 +56735,13 @@ function SurgicalRequestDashboard() {
 				actionLoadingId
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ActionModal, {
-				"data-uid": "src/pages/SurgicalRequests.tsx:165:7",
+				"data-uid": "src/pages/SurgicalRequests.tsx:173:7",
 				"data-prohibitions": "[editContent]",
 				open: modal_open,
 				onOpenChange: set_modal_open,
 				requestId: selected_request_id,
+				surgeonId: selected_request_surgeon_id,
+				userId: user?.id,
 				patientName: selected_request_patient_name,
 				medicalRecord: selected_request_medical_record,
 				status: selected_request_status,
@@ -56437,7 +56751,7 @@ function SurgicalRequestDashboard() {
 				updateError: update_error
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SurgicalRequestForm, {
-				"data-uid": "src/pages/SurgicalRequests.tsx:178:7",
+				"data-uid": "src/pages/SurgicalRequests.tsx:188:7",
 				"data-prohibitions": "[editContent]",
 				open: isFormOpen,
 				onOpenChange: setIsFormOpen,
@@ -57311,226 +57625,6 @@ function EmptyState({ onAction }) {
 		]
 	});
 }
-//#endregion
-//#region ../../cache/modules/procedures-list-data-source-41971/node_modules/.pnpm/@radix-ui+react-alert-dialog@1.1.15_@types+react-dom@19.2.3_@types+react@19.2.14__@type_d492cfbed6c88f7a3980b921a627d48d/node_modules/@radix-ui/react-alert-dialog/dist/index.mjs
-var ROOT_NAME = "AlertDialog";
-var [createAlertDialogContext, createAlertDialogScope] = createContextScope$1(ROOT_NAME, [createDialogScope]);
-var useDialogScope = createDialogScope();
-var AlertDialog$1 = (props) => {
-	const { __scopeAlertDialog, ...alertDialogProps } = props;
-	const dialogScope = useDialogScope(__scopeAlertDialog);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Root$6, {
-		...dialogScope,
-		...alertDialogProps,
-		modal: true
-	});
-};
-AlertDialog$1.displayName = ROOT_NAME;
-var TRIGGER_NAME = "AlertDialogTrigger";
-var AlertDialogTrigger$1 = import_react.forwardRef((props, forwardedRef) => {
-	const { __scopeAlertDialog, ...triggerProps } = props;
-	const dialogScope = useDialogScope(__scopeAlertDialog);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trigger$3, {
-		...dialogScope,
-		...triggerProps,
-		ref: forwardedRef
-	});
-});
-AlertDialogTrigger$1.displayName = TRIGGER_NAME;
-var PORTAL_NAME = "AlertDialogPortal";
-var AlertDialogPortal$1 = (props) => {
-	const { __scopeAlertDialog, ...portalProps } = props;
-	const dialogScope = useDialogScope(__scopeAlertDialog);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Portal$2, {
-		...dialogScope,
-		...portalProps
-	});
-};
-AlertDialogPortal$1.displayName = PORTAL_NAME;
-var OVERLAY_NAME = "AlertDialogOverlay";
-var AlertDialogOverlay$1 = import_react.forwardRef((props, forwardedRef) => {
-	const { __scopeAlertDialog, ...overlayProps } = props;
-	const dialogScope = useDialogScope(__scopeAlertDialog);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Overlay, {
-		...dialogScope,
-		...overlayProps,
-		ref: forwardedRef
-	});
-});
-AlertDialogOverlay$1.displayName = OVERLAY_NAME;
-var CONTENT_NAME = "AlertDialogContent";
-var [AlertDialogContentProvider, useAlertDialogContentContext] = createAlertDialogContext(CONTENT_NAME);
-var Slottable = /* @__PURE__ */ createSlottable("AlertDialogContent");
-var AlertDialogContent$1 = import_react.forwardRef((props, forwardedRef) => {
-	const { __scopeAlertDialog, children, ...contentProps } = props;
-	const dialogScope = useDialogScope(__scopeAlertDialog);
-	const contentRef = import_react.useRef(null);
-	const composedRefs = useComposedRefs(forwardedRef, contentRef);
-	const cancelRef = import_react.useRef(null);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(WarningProvider, {
-		contentName: CONTENT_NAME,
-		titleName: TITLE_NAME,
-		docsSlug: "alert-dialog",
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlertDialogContentProvider, {
-			scope: __scopeAlertDialog,
-			cancelRef,
-			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Content$1, {
-				role: "alertdialog",
-				...dialogScope,
-				...contentProps,
-				ref: composedRefs,
-				onOpenAutoFocus: composeEventHandlers(contentProps.onOpenAutoFocus, (event) => {
-					event.preventDefault();
-					cancelRef.current?.focus({ preventScroll: true });
-				}),
-				onPointerDownOutside: (event) => event.preventDefault(),
-				onInteractOutside: (event) => event.preventDefault(),
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slottable, { children }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DescriptionWarning, { contentRef })]
-			})
-		})
-	});
-});
-AlertDialogContent$1.displayName = CONTENT_NAME;
-var TITLE_NAME = "AlertDialogTitle";
-var AlertDialogTitle$1 = import_react.forwardRef((props, forwardedRef) => {
-	const { __scopeAlertDialog, ...titleProps } = props;
-	const dialogScope = useDialogScope(__scopeAlertDialog);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Title, {
-		...dialogScope,
-		...titleProps,
-		ref: forwardedRef
-	});
-});
-AlertDialogTitle$1.displayName = TITLE_NAME;
-var DESCRIPTION_NAME = "AlertDialogDescription";
-var AlertDialogDescription$1 = import_react.forwardRef((props, forwardedRef) => {
-	const { __scopeAlertDialog, ...descriptionProps } = props;
-	const dialogScope = useDialogScope(__scopeAlertDialog);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Description, {
-		...dialogScope,
-		...descriptionProps,
-		ref: forwardedRef
-	});
-});
-AlertDialogDescription$1.displayName = DESCRIPTION_NAME;
-var ACTION_NAME = "AlertDialogAction";
-var AlertDialogAction$1 = import_react.forwardRef((props, forwardedRef) => {
-	const { __scopeAlertDialog, ...actionProps } = props;
-	const dialogScope = useDialogScope(__scopeAlertDialog);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Close, {
-		...dialogScope,
-		...actionProps,
-		ref: forwardedRef
-	});
-});
-AlertDialogAction$1.displayName = ACTION_NAME;
-var CANCEL_NAME = "AlertDialogCancel";
-var AlertDialogCancel$1 = import_react.forwardRef((props, forwardedRef) => {
-	const { __scopeAlertDialog, ...cancelProps } = props;
-	const { cancelRef } = useAlertDialogContentContext(CANCEL_NAME, __scopeAlertDialog);
-	const dialogScope = useDialogScope(__scopeAlertDialog);
-	const ref = useComposedRefs(forwardedRef, cancelRef);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Close, {
-		...dialogScope,
-		...cancelProps,
-		ref
-	});
-});
-AlertDialogCancel$1.displayName = CANCEL_NAME;
-var DescriptionWarning = ({ contentRef }) => {
-	const MESSAGE = `\`${CONTENT_NAME}\` requires a description for the component to be accessible for screen reader users.
-
-You can add a description to the \`${CONTENT_NAME}\` by passing a \`${DESCRIPTION_NAME}\` component as a child, which also benefits sighted users by adding visible context to the dialog.
-
-Alternatively, you can use your own component as a description by assigning it an \`id\` and passing the same value to the \`aria-describedby\` prop in \`${CONTENT_NAME}\`. If the description is confusing or duplicative for sighted users, you can use the \`@radix-ui/react-visually-hidden\` primitive as a wrapper around your description component.
-
-For more information, see https://radix-ui.com/primitives/docs/components/alert-dialog`;
-	import_react.useEffect(() => {
-		if (!document.getElementById(contentRef.current?.getAttribute("aria-describedby"))) console.warn(MESSAGE);
-	}, [MESSAGE, contentRef]);
-	return null;
-};
-var Root2 = AlertDialog$1;
-var Portal2 = AlertDialogPortal$1;
-var Overlay2 = AlertDialogOverlay$1;
-var Content2 = AlertDialogContent$1;
-var Action = AlertDialogAction$1;
-var Cancel = AlertDialogCancel$1;
-var Title2 = AlertDialogTitle$1;
-var Description2 = AlertDialogDescription$1;
-//#endregion
-//#region src/components/ui/alert-dialog.tsx
-var AlertDialog = Root2;
-var AlertDialogPortal = Portal2;
-var AlertDialogOverlay = import_react.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Overlay2, {
-	"data-uid": "src/components/ui/alert-dialog.tsx:18:3",
-	"data-prohibitions": "[editContent]",
-	className: cn$1("fixed inset-0 z-50 bg-black/80  data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0", className),
-	...props,
-	ref
-}));
-AlertDialogOverlay.displayName = Overlay2.displayName;
-var AlertDialogContent = import_react.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(AlertDialogPortal, {
-	"data-uid": "src/components/ui/alert-dialog.tsx:33:3",
-	"data-prohibitions": "[editContent]",
-	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlertDialogOverlay, {
-		"data-uid": "src/components/ui/alert-dialog.tsx:34:5",
-		"data-prohibitions": "[editContent]"
-	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Content2, {
-		"data-uid": "src/components/ui/alert-dialog.tsx:35:5",
-		"data-prohibitions": "[editContent]",
-		ref,
-		className: cn$1("fixed left-[50%] top-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border bg-background p-6 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] sm:rounded-lg", className),
-		...props
-	})]
-}));
-AlertDialogContent.displayName = Content2.displayName;
-var AlertDialogHeader = ({ className, ...props }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-	"data-uid": "src/components/ui/alert-dialog.tsx:48:3",
-	"data-prohibitions": "[editContent]",
-	className: cn$1("flex flex-col space-y-2 text-center sm:text-left", className),
-	...props
-});
-AlertDialogHeader.displayName = "AlertDialogHeader";
-var AlertDialogFooter = ({ className, ...props }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-	"data-uid": "src/components/ui/alert-dialog.tsx:53:3",
-	"data-prohibitions": "[editContent]",
-	className: cn$1("flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2", className),
-	...props
-});
-AlertDialogFooter.displayName = "AlertDialogFooter";
-var AlertDialogTitle = import_react.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Title2, {
-	"data-uid": "src/components/ui/alert-dialog.tsx:64:3",
-	"data-prohibitions": "[editContent]",
-	ref,
-	className: cn$1("text-lg font-semibold", className),
-	...props
-}));
-AlertDialogTitle.displayName = Title2.displayName;
-var AlertDialogDescription = import_react.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Description2, {
-	"data-uid": "src/components/ui/alert-dialog.tsx:76:3",
-	"data-prohibitions": "[editContent]",
-	ref,
-	className: cn$1("text-sm text-muted-foreground", className),
-	...props
-}));
-AlertDialogDescription.displayName = Description2.displayName;
-var AlertDialogAction = import_react.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Action, {
-	"data-uid": "src/components/ui/alert-dialog.tsx:88:3",
-	"data-prohibitions": "[editContent]",
-	ref,
-	className: cn$1(buttonVariants(), className),
-	...props
-}));
-AlertDialogAction.displayName = Action.displayName;
-var AlertDialogCancel = import_react.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Cancel, {
-	"data-uid": "src/components/ui/alert-dialog.tsx:96:3",
-	"data-prohibitions": "[editContent]",
-	ref,
-	className: cn$1(buttonVariants({ variant: "outline" }), "mt-2 sm:mt-0", className),
-	...props
-}));
-AlertDialogCancel.displayName = Cancel.displayName;
 //#endregion
 //#region src/pages/Index.tsx
 var ProceduresPage = () => {
@@ -58445,4 +58539,4 @@ function App() {
 }));
 //#endregion
 
-//# sourceMappingURL=index-JqsB2qIK.js.map
+//# sourceMappingURL=index-7tFp8m6t.js.map

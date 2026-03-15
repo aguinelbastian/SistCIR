@@ -786,6 +786,10 @@ body{
   z-index: 1;
 }
 
+.order-last{
+  order: 9999;
+}
+
 .col-span-2{
   grid-column: span 2 / span 2;
 }
@@ -1886,6 +1890,16 @@ body{
   background-color: rgb(254 242 242 / var(--tw-bg-opacity, 1));
 }
 
+.bg-red-500{
+  --tw-bg-opacity: 1;
+  background-color: rgb(239 68 68 / var(--tw-bg-opacity, 1));
+}
+
+.bg-red-600{
+  --tw-bg-opacity: 1;
+  background-color: rgb(220 38 38 / var(--tw-bg-opacity, 1));
+}
+
 .bg-rose-500{
   --tw-bg-opacity: 1;
   background-color: rgb(244 63 94 / var(--tw-bg-opacity, 1));
@@ -2876,6 +2890,16 @@ body{
   background-color: rgb(254 242 242 / var(--tw-bg-opacity, 1));
 }
 
+.hover\:bg-red-600:hover{
+  --tw-bg-opacity: 1;
+  background-color: rgb(220 38 38 / var(--tw-bg-opacity, 1));
+}
+
+.hover\:bg-red-700:hover{
+  --tw-bg-opacity: 1;
+  background-color: rgb(185 28 28 / var(--tw-bg-opacity, 1));
+}
+
 .hover\:bg-rose-600:hover{
   --tw-bg-opacity: 1;
   background-color: rgb(225 29 72 / var(--tw-bg-opacity, 1));
@@ -3848,8 +3872,16 @@ body{
     top: auto;
   }
 
+  .sm\:order-first{
+    order: -9999;
+  }
+
   .sm\:mt-0{
     margin-top: 0px;
+  }
+
+  .sm\:block{
+    display: block;
   }
 
   .sm\:inline{
@@ -3912,8 +3944,8 @@ body{
     justify-content: flex-end;
   }
 
-  .sm\:gap-0{
-    gap: 0px;
+  .sm\:justify-between{
+    justify-content: space-between;
   }
 
   .sm\:gap-2\.5{

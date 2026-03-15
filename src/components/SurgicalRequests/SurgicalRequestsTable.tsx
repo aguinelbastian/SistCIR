@@ -8,7 +8,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Check, Package, FileCheck, Clock, Loader2 } from 'lucide-react'
+import { Check, Package, FileCheck, Clock, Loader2, X } from 'lucide-react'
 import { StatusBadge } from './Badges'
 
 export interface SurgicalRequestRecord {
@@ -17,6 +17,7 @@ export interface SurgicalRequestRecord {
   medical_record: string
   procedure_id?: string
   procedures?: { name: string }
+  surgeon_id?: string
   requested_date?: string
   status: string
   created_at?: string
@@ -104,7 +105,12 @@ export function SurgicalRequestsTable({
               </TableCell>
               <TableCell className="text-right">
                 <div className="flex justify-end gap-2 items-center min-h-[40px]">
-                  {request.status === 'nursing_confirmed' ? (
+                  {request.status === 'canceled' ? (
+                    <span className="inline-flex items-center text-xs font-medium text-red-700 bg-red-50 px-2.5 py-1 rounded-md border border-red-200">
+                      <X className="w-3.5 h-3.5 mr-1" />
+                      Cancelada
+                    </span>
+                  ) : request.status === 'nursing_confirmed' ? (
                     <span className="inline-flex items-center text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
                       <Check className="w-3.5 h-3.5 mr-1" />
                       Concluído

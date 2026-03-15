@@ -15,7 +15,7 @@ import { SurgicalRequestForm } from '@/components/requests/SurgicalRequestForm'
 import { updateSurgeryStatus } from '@/data-sources/update_surgery_status'
 
 export default function SurgicalRequestDashboard() {
-  const { userRole } = useAuth()
+  const { user, userRole } = useAuth()
   const [surgical_requests_list, set_surgical_requests_list] = useState<SurgicalRequestRecord[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -30,6 +30,9 @@ export default function SurgicalRequestDashboard() {
   // Selection & Modal States
   const [modal_open, set_modal_open] = useState(false)
   const [selected_request_id, set_selected_request_id] = useState<string | null>(null)
+  const [selected_request_surgeon_id, set_selected_request_surgeon_id] = useState<string | null>(
+    null,
+  )
   const [selected_request_patient_name, set_selected_request_patient_name] = useState('')
   const [selected_request_medical_record, set_selected_request_medical_record] = useState('')
   const [selected_request_status, set_selected_request_status] = useState('')
@@ -89,6 +92,7 @@ export default function SurgicalRequestDashboard() {
     set_selected_request_patient_name(req.patient_name)
     set_selected_request_medical_record(req.medical_record)
     set_selected_request_status(req.status || '')
+    set_selected_request_surgeon_id(req.surgeon_id || null)
     set_update_error('')
     set_modal_open(true)
   }
@@ -99,7 +103,11 @@ export default function SurgicalRequestDashboard() {
     set_update_error('')
     try {
       await updateSurgeryStatus({ id, new_status: nextStatus })
-      toast.success('Status atualizado com sucesso!')
+      toast.success(
+        nextStatus === 'canceled'
+          ? 'Cirurgia cancelada com sucesso!'
+          : 'Status atualizado com sucesso!',
+      )
       set_modal_open(false)
       await applyFilters(false)
     } catch (err: any) {
@@ -166,6 +174,8 @@ export default function SurgicalRequestDashboard() {
         open={modal_open}
         onOpenChange={set_modal_open}
         requestId={selected_request_id}
+        surgeonId={selected_request_surgeon_id}
+        userId={user?.id}
         patientName={selected_request_patient_name}
         medicalRecord={selected_request_medical_record}
         status={selected_request_status}
