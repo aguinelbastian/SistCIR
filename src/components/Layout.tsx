@@ -23,7 +23,8 @@ export default function Layout() {
   }
 
   if (user && location.pathname === '/login') {
-    return <Navigate to="/" replace />
+    const destination = (location.state as any)?.from?.pathname || '/schedule'
+    return <Navigate to={destination} replace />
   }
 
   if (!user && location.pathname === '/login') {

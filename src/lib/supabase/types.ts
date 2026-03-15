@@ -325,7 +325,7 @@ export const Constants = {
 //   FOREIGN KEY surgical_requests_surgeon_id_fkey: FOREIGN KEY (surgeon_id) REFERENCES auth.users(id) ON DELETE RESTRICT
 // Table: user_roles
 //   PRIMARY KEY user_roles_pkey: PRIMARY KEY (user_id)
-//   CHECK user_roles_role_check: CHECK ((role = ANY (ARRAY['surgeon'::text, 'finance'::text, 'opme'::text, 'nursing'::text])))
+//   CHECK user_roles_role_check: CHECK ((role = ANY (ARRAY['surgeon'::text, 'finance'::text, 'opme'::text, 'nursing'::text, 'admin'::text])))
 //   FOREIGN KEY user_roles_user_id_fkey: FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE
 
 // --- ROW LEVEL SECURITY POLICIES ---
@@ -341,8 +341,7 @@ export const Constants = {
 //   Policy "surgical_requests_select_policy" (SELECT, PERMISSIVE) roles={authenticated}
 //     USING: true
 //   Policy "surgical_requests_update_policy" (UPDATE, PERMISSIVE) roles={authenticated}
-//     USING: ((auth.uid() = surgeon_id) OR (((auth.jwt() -> 'app_metadata'::text) ->> 'user_role'::text) = ANY (ARRAY['finance'::text, 'opme'::text, 'nursing'::text])))
-//     WITH CHECK: ((auth.uid() = surgeon_id) OR (((auth.jwt() -> 'app_metadata'::text) ->> 'user_role'::text) = ANY (ARRAY['finance'::text, 'opme'::text, 'nursing'::text])))
+//     USING: ((surgeon_id = auth.uid()) OR (EXISTS ( SELECT 1    FROM user_roles   WHERE ((user_roles.user_id = auth.uid()) AND (user_roles.role = ANY (ARRAY['finance'::text, 'opme'::text, 'nursing'::text, 'admin'::text]))))))
 // Table: user_roles
 //   Policy "user_roles_select_own" (SELECT, PERMISSIVE) roles={public}
 //     USING: (auth.uid() = user_id)

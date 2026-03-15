@@ -4,6 +4,7 @@ import Layout from '@/components/Layout'
 import NotFound from '@/pages/NotFound'
 import Login from '@/pages/Login'
 import { SurgicalRequestsTable } from '@/components/SurgicalRequests/SurgicalRequestsTable'
+import SurgicalRequestDashboard from '@/pages/SurgicalRequests'
 
 function App() {
   return (
@@ -41,6 +42,8 @@ function App() {
                 </div>
               }
             />
+
+            <Route path="/schedule" element={<SurgicalRequestDashboard />} />
 
             <Route path="*" element={<NotFound />} />
           </Route>
