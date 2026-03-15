@@ -26,13 +26,13 @@ export interface SurgicalRequestRecord {
 interface SurgicalRequestsTableProps {
   requests: SurgicalRequestRecord[]
   loading: boolean
-  onActionClick: (req: SurgicalRequestRecord) => void
+  onRowClick: (req: SurgicalRequestRecord) => void
 }
 
 export function SurgicalRequestsTable({
   requests,
   loading,
-  onActionClick,
+  onRowClick,
 }: SurgicalRequestsTableProps) {
   const safeFormatDate = (dateStr: string) => {
     try {
@@ -83,7 +83,11 @@ export function SurgicalRequestsTable({
             </TableRow>
           ) : (
             requests.map((req) => (
-              <TableRow key={req.id} className="hover:bg-slate-50 transition-colors">
+              <TableRow
+                key={req.id}
+                className="hover:bg-slate-50 transition-colors cursor-pointer"
+                onClick={() => onRowClick(req)}
+              >
                 <TableCell className="font-medium text-slate-900">{req.patient_name}</TableCell>
                 <TableCell className="text-slate-600">{req.medical_record}</TableCell>
                 <TableCell className="text-slate-600">{req.procedures?.name || 'N/A'}</TableCell>
@@ -103,7 +107,10 @@ export function SurgicalRequestsTable({
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => onActionClick(req)}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      onRowClick(req)
+                    }}
                     className="font-medium text-blue-600 hover:text-blue-700 hover:bg-blue-50"
                   >
                     Ação

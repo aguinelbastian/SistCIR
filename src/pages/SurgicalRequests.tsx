@@ -62,7 +62,7 @@ export default function SurgicalRequestDashboard() {
     fetchRequests()
   }, [fetchRequests])
 
-  const handleActionClick = (req: SurgicalRequestRecord) => {
+  const openRequestModal = (req: SurgicalRequestRecord) => {
     set_selected_request_id(req.id)
     set_selected_request_patient_name(req.patient_name)
     set_selected_request_medical_record(req.medical_record)
@@ -117,11 +117,7 @@ export default function SurgicalRequestDashboard() {
         onFilter={fetchRequests}
       />
 
-      <SurgicalRequestsTable
-        requests={requests}
-        loading={loading}
-        onActionClick={handleActionClick}
-      />
+      <SurgicalRequestsTable requests={requests} loading={loading} onRowClick={openRequestModal} />
 
       <ActionModal
         open={modal_open}
