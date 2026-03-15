@@ -3,6 +3,7 @@ import { Toaster } from '@/components/ui/toaster'
 import { Toaster as Sonner } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import Index from './pages/Index'
+import SurgicalRequestsPage from './pages/SurgicalRequests'
 import NotFound from './pages/NotFound'
 import Layout from './components/Layout'
 import { ProceduresProvider } from './contexts/ProceduresContext'
@@ -16,6 +17,7 @@ const App = () => (
         <Routes>
           <Route element={<Layout />}>
             <Route path="/" element={<Index />} />
+            <Route path="/requests" element={<SurgicalRequestsPage />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>

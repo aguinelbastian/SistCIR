@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Plus } from 'lucide-react'
+import { Plus, Calendar } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { Procedure } from '@/types/procedure'
 import { useProcedures } from '@/contexts/ProceduresContext'
 import { useFilteredProcedures } from '@/hooks/useFilteredProcedures'
@@ -58,12 +59,19 @@ const ProceduresPage = () => {
             {!isLoading && `${filteredAndSorted.length} procedimentos encontrados.`}
           </p>
         </div>
-        <Button
-          onClick={handleOpenNew}
-          className="active:scale-95 transition-transform w-full sm:w-auto shadow-sm"
-        >
-          <Plus className="mr-2 h-4 w-4" /> Novo Procedimento
-        </Button>
+        <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+          <Link to="/requests" className="w-full sm:w-auto">
+            <Button variant="outline" className="w-full bg-white shadow-sm hover:bg-slate-50">
+              <Calendar className="mr-2 h-4 w-4" /> Solicitações
+            </Button>
+          </Link>
+          <Button
+            onClick={handleOpenNew}
+            className="active:scale-95 transition-transform w-full sm:w-auto shadow-sm"
+          >
+            <Plus className="mr-2 h-4 w-4" /> Novo Procedimento
+          </Button>
+        </div>
       </div>
 
       <ProcedureFilters
