@@ -1,0 +1,387 @@
+// AVOID UPDATING THIS FILE DIRECTLY. It is automatically generated.
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.4"
+  }
+  public: {
+    Tables: {
+      procedures: {
+        Row: {
+          created_at: string | null
+          id: string
+          name: string
+          priority_weight: number
+          setup_time_minutes: number
+          surgical_time_minutes: number
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          name: string
+          priority_weight: number
+          setup_time_minutes: number
+          surgical_time_minutes: number
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          name?: string
+          priority_weight?: number
+          setup_time_minutes?: number
+          surgical_time_minutes?: number
+        }
+        Relationships: []
+      }
+      sectors: {
+        Row: {
+          created_at: string | null
+          id: string
+          name: string
+          telegram_chat_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          name: string
+          telegram_chat_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          name?: string
+          telegram_chat_id?: string
+        }
+        Relationships: []
+      }
+      surgical_requests: {
+        Row: {
+          created_at: string | null
+          id: string
+          medical_record: string
+          patient_name: string
+          priority_level: number
+          procedure_id: string
+          requested_date: string
+          slot_end_time: string
+          slot_start_time: string
+          status: Database["public"]["Enums"]["surgery_status"] | null
+          surgeon_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          medical_record: string
+          patient_name: string
+          priority_level: number
+          procedure_id: string
+          requested_date: string
+          slot_end_time: string
+          slot_start_time: string
+          status?: Database["public"]["Enums"]["surgery_status"] | null
+          surgeon_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          medical_record?: string
+          patient_name?: string
+          priority_level?: number
+          procedure_id?: string
+          requested_date?: string
+          slot_end_time?: string
+          slot_start_time?: string
+          status?: Database["public"]["Enums"]["surgery_status"] | null
+          surgeon_id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "surgical_requests_procedure_id_fkey"
+            columns: ["procedure_id"]
+            isOneToOne: false
+            referencedRelation: "procedures"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      [_ in never]: never
+    }
+    Enums: {
+      surgery_status:
+        | "requested"
+        | "budget_approved"
+        | "materials_separated"
+        | "nursing_confirmed"
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {
+      surgery_status: [
+        "requested",
+        "budget_approved",
+        "materials_separated",
+        "nursing_confirmed",
+      ],
+    },
+  },
+} as const
+
+
+// ====== DATABASE EXTENDED CONTEXT (auto-generated) ======
+// This section contains actual PostgreSQL column types, constraints, RLS policies,
+// functions, triggers, indexes and materialized views not present in the type definitions above.
+// IMPORTANT: The TypeScript types above map UUID, TEXT, VARCHAR all to "string".
+// Use the COLUMN TYPES section below to know the real PostgreSQL type for each column.
+// Always use the correct PostgreSQL type when writing SQL migrations.
+
+// --- COLUMN TYPES (actual PostgreSQL types) ---
+// Use this to know the real database type when writing migrations.
+// "string" in TypeScript types above may be uuid, text, varchar, timestamptz, etc.
+// Table: procedures
+//   id: uuid (not null, default: gen_random_uuid())
+//   name: text (not null)
+//   setup_time_minutes: integer (not null)
+//   surgical_time_minutes: integer (not null)
+//   priority_weight: integer (not null)
+//   created_at: timestamp with time zone (nullable, default: now())
+// Table: sectors
+//   id: uuid (not null, default: gen_random_uuid())
+//   name: text (not null)
+//   telegram_chat_id: text (not null)
+//   created_at: timestamp with time zone (nullable, default: now())
+// Table: surgical_requests
+//   id: uuid (not null, default: gen_random_uuid())
+//   patient_name: text (not null)
+//   medical_record: text (not null)
+//   procedure_id: uuid (not null)
+//   surgeon_id: uuid (not null)
+//   requested_date: date (not null)
+//   slot_start_time: time without time zone (not null)
+//   slot_end_time: time without time zone (not null)
+//   status: surgery_status (nullable, default: 'requested'::surgery_status)
+//   priority_level: integer (not null)
+//   created_at: timestamp with time zone (nullable, default: now())
+//   updated_at: timestamp with time zone (nullable, default: now())
+
+// --- CONSTRAINTS ---
+// Table: procedures
+//   UNIQUE procedures_name_key: UNIQUE (name)
+//   PRIMARY KEY procedures_pkey: PRIMARY KEY (id)
+//   CHECK procedures_priority_weight_check: CHECK (((priority_weight >= 1) AND (priority_weight <= 3)))
+// Table: sectors
+//   UNIQUE sectors_name_key: UNIQUE (name)
+//   PRIMARY KEY sectors_pkey: PRIMARY KEY (id)
+// Table: surgical_requests
+//   PRIMARY KEY surgical_requests_pkey: PRIMARY KEY (id)
+//   CHECK surgical_requests_priority_level_check: CHECK (((priority_level >= 1) AND (priority_level <= 3)))
+//   FOREIGN KEY surgical_requests_procedure_id_fkey: FOREIGN KEY (procedure_id) REFERENCES procedures(id) ON DELETE RESTRICT
+//   FOREIGN KEY surgical_requests_surgeon_id_fkey: FOREIGN KEY (surgeon_id) REFERENCES auth.users(id) ON DELETE RESTRICT
+
+// --- ROW LEVEL SECURITY POLICIES ---
+// Table: procedures
+//   Policy "procedures_select_all" (SELECT, PERMISSIVE) roles={public}
+//     USING: true
+// Table: sectors
+//   Policy "sectors_select_all" (SELECT, PERMISSIVE) roles={public}
+//     USING: true
+// Table: surgical_requests
+//   Policy "surgical_requests_finance_select" (SELECT, PERMISSIVE) roles={public}
+//     USING: ((auth.jwt() ->> 'user_role'::text) = 'finance'::text)
+//   Policy "surgical_requests_finance_update" (UPDATE, PERMISSIVE) roles={public}
+//     USING: ((auth.jwt() ->> 'user_role'::text) = 'finance'::text)
+//     WITH CHECK: (((auth.jwt() ->> 'user_role'::text) = 'finance'::text) AND (status = 'budget_approved'::surgery_status))
+//   Policy "surgical_requests_nursing_select" (SELECT, PERMISSIVE) roles={public}
+//     USING: ((auth.jwt() ->> 'user_role'::text) = 'nursing'::text)
+//   Policy "surgical_requests_nursing_update" (UPDATE, PERMISSIVE) roles={public}
+//     USING: ((auth.jwt() ->> 'user_role'::text) = 'nursing'::text)
+//     WITH CHECK: (((auth.jwt() ->> 'user_role'::text) = 'nursing'::text) AND (status = 'nursing_confirmed'::surgery_status))
+//   Policy "surgical_requests_opme_select" (SELECT, PERMISSIVE) roles={public}
+//     USING: ((auth.jwt() ->> 'user_role'::text) = 'opme'::text)
+//   Policy "surgical_requests_opme_update" (UPDATE, PERMISSIVE) roles={public}
+//     USING: ((auth.jwt() ->> 'user_role'::text) = 'opme'::text)
+//     WITH CHECK: (((auth.jwt() ->> 'user_role'::text) = 'opme'::text) AND (status = 'materials_separated'::surgery_status))
+//   Policy "surgical_requests_surgeon_insert" (INSERT, PERMISSIVE) roles={public}
+//     WITH CHECK: ((auth.uid() = surgeon_id) AND ((auth.jwt() ->> 'user_role'::text) = 'surgeon'::text))
+//   Policy "surgical_requests_surgeon_select" (SELECT, PERMISSIVE) roles={public}
+//     USING: ((surgeon_id = auth.uid()) AND ((auth.jwt() ->> 'user_role'::text) = 'surgeon'::text))
+
+// --- DATABASE FUNCTIONS ---
+// FUNCTION notify_sector_on_status_change()
+//   CREATE OR REPLACE FUNCTION public.notify_sector_on_status_change()
+//    RETURNS trigger
+//    LANGUAGE plpgsql
+//   AS $function$
+//   BEGIN
+//     RETURN NEW;
+//   END;
+//   $function$
+//   
+// FUNCTION update_surgical_requests_timestamp()
+//   CREATE OR REPLACE FUNCTION public.update_surgical_requests_timestamp()
+//    RETURNS trigger
+//    LANGUAGE plpgsql
+//   AS $function$
+//   BEGIN
+//     NEW.updated_at = now();
+//     RETURN NEW;
+//   END;
+//   $function$
+//   
+
+// --- TRIGGERS ---
+// Table: surgical_requests
+//   surgical_requests_status_change: CREATE TRIGGER surgical_requests_status_change AFTER UPDATE ON public.surgical_requests FOR EACH ROW EXECUTE FUNCTION supabase_functions.http_request('https://iumxxwtcohabjgynxciv.supabase.co/functions/v1/notify-sector', 'POST', '{"Content-type":"application/json","Authorization":"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml1bXh4d3Rjb2hhYmpneW54Y2l2Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3MzUzMDAyNiwiZXhwIjoyMDg5MTA2MDI2fQ.m6QaLyKL7sYlMAzuBL4m-n_7j0JlcvCikrzJNQiX8Ow"}', '{}', '5000')
+//   trigger_notify_sector_on_status_change: CREATE TRIGGER trigger_notify_sector_on_status_change AFTER UPDATE OF status ON public.surgical_requests FOR EACH ROW EXECUTE FUNCTION notify_sector_on_status_change()
+//   trigger_surgical_requests_updated_at: CREATE TRIGGER trigger_surgical_requests_updated_at BEFORE UPDATE ON public.surgical_requests FOR EACH ROW EXECUTE FUNCTION update_surgical_requests_timestamp()
+
+// --- INDEXES ---
+// Table: procedures
+//   CREATE UNIQUE INDEX procedures_name_key ON public.procedures USING btree (name)
+// Table: sectors
+//   CREATE UNIQUE INDEX sectors_name_key ON public.sectors USING btree (name)
+// Table: surgical_requests
+//   CREATE INDEX idx_surgical_requests_procedure_id ON public.surgical_requests USING btree (procedure_id)
+//   CREATE INDEX idx_surgical_requests_requested_date ON public.surgical_requests USING btree (requested_date)
+//   CREATE INDEX idx_surgical_requests_status ON public.surgical_requests USING btree (status)
+//   CREATE INDEX idx_surgical_requests_surgeon_id ON public.surgical_requests USING btree (surgeon_id)
+
