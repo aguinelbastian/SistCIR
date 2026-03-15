@@ -336,9 +336,13 @@ export const Constants = {
 //   Policy "sectors_select_all" (SELECT, PERMISSIVE) roles={public}
 //     USING: true
 // Table: surgical_requests
-//   Policy "mvp_authenticated_access" (ALL, PERMISSIVE) roles={authenticated}
+//   Policy "surgical_requests_delete_policy" (DELETE, PERMISSIVE) roles={authenticated}
+//     USING: (auth.uid() = surgeon_id)
+//   Policy "surgical_requests_select_policy" (SELECT, PERMISSIVE) roles={authenticated}
 //     USING: true
-//     WITH CHECK: true
+//   Policy "surgical_requests_update_policy" (UPDATE, PERMISSIVE) roles={authenticated}
+//     USING: ((auth.uid() = surgeon_id) OR (((auth.jwt() -> 'app_metadata'::text) ->> 'user_role'::text) = ANY (ARRAY['finance'::text, 'opme'::text, 'nursing'::text])))
+//     WITH CHECK: ((auth.uid() = surgeon_id) OR (((auth.jwt() -> 'app_metadata'::text) ->> 'user_role'::text) = ANY (ARRAY['finance'::text, 'opme'::text, 'nursing'::text])))
 // Table: user_roles
 //   Policy "user_roles_select_own" (SELECT, PERMISSIVE) roles={public}
 //     USING: (auth.uid() = user_id)

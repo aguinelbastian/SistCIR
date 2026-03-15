@@ -40,11 +40,11 @@ export function FilterBar({
             <SelectValue placeholder="Selecione o status" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">[empty]</SelectItem>
-            <SelectItem value="requested">requested</SelectItem>
-            <SelectItem value="budget_approved">budget_approved</SelectItem>
-            <SelectItem value="materials_separated">materials_separated</SelectItem>
-            <SelectItem value="nursing_confirmed">nursing_confirmed</SelectItem>
+            <SelectItem value="all">Todos</SelectItem>
+            <SelectItem value="requested">Solicitada</SelectItem>
+            <SelectItem value="budget_approved">Orçamento Aprovado</SelectItem>
+            <SelectItem value="materials_separated">Material Separado</SelectItem>
+            <SelectItem value="nursing_confirmed">Agendamento Confirmado</SelectItem>
           </SelectContent>
         </Select>
       </div>

@@ -57327,31 +57327,31 @@ function FilterBar({ statusFilter, setStatusFilter, dateFrom, setDateFrom, dateT
 								"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:43:13",
 								"data-prohibitions": "[]",
 								value: "all",
-								children: "[empty]"
+								children: "Todos"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
 								"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:44:13",
 								"data-prohibitions": "[]",
 								value: "requested",
-								children: "requested"
+								children: "Solicitada"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
 								"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:45:13",
 								"data-prohibitions": "[]",
 								value: "budget_approved",
-								children: "budget_approved"
+								children: "Orçamento Aprovado"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
 								"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:46:13",
 								"data-prohibitions": "[]",
 								value: "materials_separated",
-								children: "materials_separated"
+								children: "Material Separado"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
 								"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:47:13",
 								"data-prohibitions": "[]",
 								value: "nursing_confirmed",
-								children: "nursing_confirmed"
+								children: "Agendamento Confirmado"
 							})
 						]
 					})]
@@ -59294,4 +59294,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowserRouter, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-CwIH49QV.js.map
+//# sourceMappingURL=index-nv3yz1FG.js.map
