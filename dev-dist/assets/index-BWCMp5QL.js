@@ -19107,6 +19107,23 @@ var Circle = createLucideIcon("circle", [["circle", {
 	r: "10",
 	key: "1mglay"
 }]]);
+var Database = createLucideIcon("database", [
+	["ellipse", {
+		cx: "12",
+		cy: "5",
+		rx: "9",
+		ry: "3",
+		key: "msslwz"
+	}],
+	["path", {
+		d: "M3 5V19A9 3 0 0 0 21 19V5",
+		key: "1wlel7"
+	}],
+	["path", {
+		d: "M3 12A9 3 0 0 0 21 12",
+		key: "mv7ke4"
+	}]
+]);
 var Ellipsis = createLucideIcon("ellipsis", [
 	["circle", {
 		cx: "12",
@@ -19190,6 +19207,24 @@ var Plus = createLucideIcon("plus", [["path", {
 	d: "M12 5v14",
 	key: "s699le"
 }]]);
+var RefreshCw = createLucideIcon("refresh-cw", [
+	["path", {
+		d: "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8",
+		key: "v9h5vc"
+	}],
+	["path", {
+		d: "M21 3v5h-5",
+		key: "1q7to0"
+	}],
+	["path", {
+		d: "M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16",
+		key: "3uifl3"
+	}],
+	["path", {
+		d: "M8 16H3v5",
+		key: "1cv678"
+	}]
+]);
 var Search = createLucideIcon("search", [["path", {
 	d: "m21 21-4.34-4.34",
 	key: "14j7rj"
@@ -42730,11 +42765,42 @@ var MOCK_DATA$1 = [
 	}
 ];
 async function fetchProceduresList() {
+	const supabaseUrl = "https://iumxxwtcohabjgynxciv.supabase.co";
+	const supabaseKey = "sb_publishable_rpn1x8iULoS87ahKIpY9EQ_4DbqCiu9";
+	try {
+		const response = await fetch(`${supabaseUrl}/rest/v1/rpc/procedures_list`, {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+				apikey: supabaseKey,
+				Authorization: `Bearer ${supabaseKey}`
+			}
+		});
+		if (response.ok) return await response.json();
+	} catch (e) {
+		console.error("Failed to fetch from Supabase, falling back to mock data", e);
+	}
 	return new Promise((resolve) => setTimeout(() => resolve(MOCK_DATA$1), 800));
 }
 //#endregion
 //#region src/data-sources/insert_surgical_request.ts
 async function insertSurgicalRequest(payload) {
+	const supabaseUrl = "https://iumxxwtcohabjgynxciv.supabase.co";
+	const supabaseKey = "sb_publishable_rpn1x8iULoS87ahKIpY9EQ_4DbqCiu9";
+	{
+		const response = await fetch(`${supabaseUrl}/rest/v1/surgical_requests`, {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+				apikey: supabaseKey,
+				Authorization: `Bearer ${supabaseKey}`,
+				Prefer: "return=representation"
+			},
+			body: JSON.stringify(payload)
+		});
+		if (!response.ok) throw new Error(`Failed to insert surgical request: ${response.statusText}`);
+		return await response.json();
+	}
 	return new Promise((resolve) => setTimeout(() => {
 		console.log("Mock inserting surgical request:", payload);
 		resolve([{
@@ -43374,6 +43440,21 @@ var MOCK_DATA = [
 	}
 ];
 async function fetchSurgicalRequestsList() {
+	const supabaseUrl = "https://iumxxwtcohabjgynxciv.supabase.co";
+	const supabaseKey = "sb_publishable_rpn1x8iULoS87ahKIpY9EQ_4DbqCiu9";
+	try {
+		const response = await fetch(`${supabaseUrl}/rest/v1/rpc/surgical_requests_list`, {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+				apikey: supabaseKey,
+				Authorization: `Bearer ${supabaseKey}`
+			}
+		});
+		if (response.ok) return await response.json();
+	} catch (e) {
+		console.error("Failed to fetch from Supabase, falling back to mock data", e);
+	}
 	return new Promise((resolve) => setTimeout(() => resolve(MOCK_DATA), 800));
 }
 //#endregion
@@ -44446,45 +44527,84 @@ var BreadcrumbEllipsis = ({ className, ...props }) => /* @__PURE__ */ (0, import
 });
 BreadcrumbEllipsis.displayName = "BreadcrumbElipssis";
 //#endregion
+//#region src/hooks/useSupabaseConnection.ts
+function useSupabaseConnection() {
+	const [status, setStatus] = (0, import_react.useState)("testing");
+	const testConnection = (0, import_react.useCallback)(async (showToast = false) => {
+		setStatus("testing");
+		const url = "https://iumxxwtcohabjgynxciv.supabase.co";
+		const key = "sb_publishable_rpn1x8iULoS87ahKIpY9EQ_4DbqCiu9";
+		try {
+			if ((await fetch(`${url}/rest/v1/`, {
+				method: "GET",
+				headers: {
+					apikey: key,
+					Authorization: `Bearer ${key}`
+				}
+			})).ok) {
+				setStatus("connected");
+				if (showToast) toast.success("Conectado ao SistCIR_DB com sucesso!");
+				return true;
+			} else {
+				setStatus("error");
+				if (showToast) toast.error("Falha ao autenticar no banco de dados. Verifique as chaves.");
+				return false;
+			}
+		} catch (err) {
+			setStatus("error");
+			if (showToast) toast.error("Erro de rede ao conectar ao banco de dados SistCIR_DB.");
+			return false;
+		}
+	}, []);
+	(0, import_react.useEffect)(() => {
+		testConnection();
+	}, [testConnection]);
+	return {
+		status,
+		testConnection
+	};
+}
+//#endregion
 //#region src/components/layout/AppHeader.tsx
 function AppHeader() {
+	const { status, testConnection } = useSupabaseConnection();
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-		"data-uid": "src/components/layout/AppHeader.tsx:16:5",
-		"data-prohibitions": "[]",
+		"data-uid": "src/components/layout/AppHeader.tsx:21:5",
+		"data-prohibitions": "[editContent]",
 		className: "sticky top-0 z-10 flex h-16 w-full items-center gap-4 border-b bg-white/80 px-4 backdrop-blur-md shadow-subtle sm:px-6",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarTrigger, {
-				"data-uid": "src/components/layout/AppHeader.tsx:17:7",
+				"data-uid": "src/components/layout/AppHeader.tsx:22:7",
 				"data-prohibitions": "[editContent]",
 				className: "text-slate-500 hover:text-slate-900"
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Breadcrumb, {
-				"data-uid": "src/components/layout/AppHeader.tsx:19:7",
+				"data-uid": "src/components/layout/AppHeader.tsx:24:7",
 				"data-prohibitions": "[]",
 				className: "hidden sm:block",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(BreadcrumbList, {
-					"data-uid": "src/components/layout/AppHeader.tsx:20:9",
+					"data-uid": "src/components/layout/AppHeader.tsx:25:9",
 					"data-prohibitions": "[]",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BreadcrumbItem, {
-							"data-uid": "src/components/layout/AppHeader.tsx:21:11",
+							"data-uid": "src/components/layout/AppHeader.tsx:26:11",
 							"data-prohibitions": "[]",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BreadcrumbLink, {
-								"data-uid": "src/components/layout/AppHeader.tsx:22:13",
+								"data-uid": "src/components/layout/AppHeader.tsx:27:13",
 								"data-prohibitions": "[]",
 								href: "#",
 								children: "Dashboard"
 							})
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BreadcrumbSeparator, {
-							"data-uid": "src/components/layout/AppHeader.tsx:24:11",
+							"data-uid": "src/components/layout/AppHeader.tsx:29:11",
 							"data-prohibitions": "[editContent]"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BreadcrumbItem, {
-							"data-uid": "src/components/layout/AppHeader.tsx:25:11",
+							"data-uid": "src/components/layout/AppHeader.tsx:30:11",
 							"data-prohibitions": "[]",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BreadcrumbPage, {
-								"data-uid": "src/components/layout/AppHeader.tsx:26:13",
+								"data-uid": "src/components/layout/AppHeader.tsx:31:13",
 								"data-prohibitions": "[]",
 								className: "font-medium text-slate-900",
 								children: "Procedimentos"
@@ -44494,41 +44614,118 @@ function AppHeader() {
 				})
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				"data-uid": "src/components/layout/AppHeader.tsx:31:7",
-				"data-prohibitions": "[]",
+				"data-uid": "src/components/layout/AppHeader.tsx:36:7",
+				"data-prohibitions": "[editContent]",
 				className: "flex flex-1 items-center justify-end gap-4",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					"data-uid": "src/components/layout/AppHeader.tsx:32:9",
-					"data-prohibitions": "[]",
-					className: "relative w-full max-w-sm hidden md:block",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, {
-						"data-uid": "src/components/layout/AppHeader.tsx:33:11",
-						"data-prohibitions": "[editContent]",
-						className: "absolute left-2.5 top-2.5 h-4 w-4 text-slate-400"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-						"data-uid": "src/components/layout/AppHeader.tsx:34:11",
-						"data-prohibitions": "[editContent]",
-						type: "search",
-						placeholder: "Busca global...",
-						className: "w-full bg-slate-50 pl-9 rounded-full border-transparent focus-visible:bg-white focus-visible:border-primary/50"
-					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
-					"data-uid": "src/components/layout/AppHeader.tsx:40:9",
-					"data-prohibitions": "[]",
-					variant: "ghost",
-					size: "icon",
-					className: "text-slate-500 rounded-full hover:bg-slate-100",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, {
-						"data-uid": "src/components/layout/AppHeader.tsx:45:11",
-						"data-prohibitions": "[editContent]",
-						className: "h-5 w-5"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						"data-uid": "src/components/layout/AppHeader.tsx:46:11",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						"data-uid": "src/components/layout/AppHeader.tsx:37:9",
 						"data-prohibitions": "[]",
-						className: "sr-only",
-						children: "Notificações"
-					})]
-				})]
+						className: "relative w-full max-w-sm hidden md:block",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, {
+							"data-uid": "src/components/layout/AppHeader.tsx:38:11",
+							"data-prohibitions": "[editContent]",
+							className: "absolute left-2.5 top-2.5 h-4 w-4 text-slate-400"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
+							"data-uid": "src/components/layout/AppHeader.tsx:39:11",
+							"data-prohibitions": "[editContent]",
+							type: "search",
+							placeholder: "Busca global...",
+							className: "w-full bg-slate-50 pl-9 rounded-full border-transparent focus-visible:bg-white focus-visible:border-primary/50"
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Tooltip, {
+						"data-uid": "src/components/layout/AppHeader.tsx:46:9",
+						"data-prohibitions": "[editContent]",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TooltipTrigger, {
+							"data-uid": "src/components/layout/AppHeader.tsx:47:11",
+							"data-prohibitions": "[editContent]",
+							asChild: true,
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
+								"data-uid": "src/components/layout/AppHeader.tsx:48:13",
+								"data-prohibitions": "[editContent]",
+								variant: "ghost",
+								size: "sm",
+								onClick: () => testConnection(true),
+								className: cn$1("gap-2 px-2 hidden sm:flex transition-colors", status === "connected" ? "text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50" : status === "error" ? "text-rose-600 hover:text-rose-700 hover:bg-rose-50" : "text-slate-500"),
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Database, {
+										"data-uid": "src/components/layout/AppHeader.tsx:61:15",
+										"data-prohibitions": "[editContent]",
+										className: "h-4 w-4"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										"data-uid": "src/components/layout/AppHeader.tsx:62:15",
+										"data-prohibitions": "[]",
+										className: "text-xs font-medium",
+										children: "SistCIR_DB"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										"data-uid": "src/components/layout/AppHeader.tsx:63:15",
+										"data-prohibitions": "[editContent]",
+										className: cn$1("h-2 w-2 rounded-full ml-1", status === "connected" ? "bg-emerald-500" : status === "error" ? "bg-rose-500" : "bg-slate-300 animate-pulse")
+									})
+								]
+							})
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TooltipContent, {
+							"data-uid": "src/components/layout/AppHeader.tsx:75:11",
+							"data-prohibitions": "[editContent]",
+							side: "bottom",
+							align: "end",
+							className: "w-64 p-3",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								"data-uid": "src/components/layout/AppHeader.tsx:76:13",
+								"data-prohibitions": "[editContent]",
+								className: "flex flex-col gap-2",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										"data-uid": "src/components/layout/AppHeader.tsx:77:15",
+										"data-prohibitions": "[]",
+										className: "font-semibold text-sm",
+										children: "Status da Conexão"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										"data-uid": "src/components/layout/AppHeader.tsx:78:15",
+										"data-prohibitions": "[editContent]",
+										className: "text-xs text-slate-500",
+										children: status === "connected" ? "Conectado com sucesso ao Supabase (SistCIR_DB)." : status === "error" ? "Falha ao conectar. Verifique as credenciais ou sua rede." : "Testando conexão..."
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
+										"data-uid": "src/components/layout/AppHeader.tsx:85:15",
+										"data-prohibitions": "[editContent]",
+										variant: "outline",
+										size: "sm",
+										className: "mt-1 h-7 text-xs w-full justify-center",
+										onClick: () => testConnection(true),
+										disabled: status === "testing",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, {
+											"data-uid": "src/components/layout/AppHeader.tsx:92:17",
+											"data-prohibitions": "[editContent]",
+											className: cn$1("h-3 w-3 mr-2", status === "testing" && "animate-spin")
+										}), "Testar Novamente"]
+									})
+								]
+							})
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
+						"data-uid": "src/components/layout/AppHeader.tsx:99:9",
+						"data-prohibitions": "[]",
+						variant: "ghost",
+						size: "icon",
+						className: "text-slate-500 rounded-full hover:bg-slate-100",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, {
+							"data-uid": "src/components/layout/AppHeader.tsx:104:11",
+							"data-prohibitions": "[editContent]",
+							className: "h-5 w-5"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							"data-uid": "src/components/layout/AppHeader.tsx:105:11",
+							"data-prohibitions": "[]",
+							className: "sr-only",
+							children: "Notificações"
+						})]
+					})
+				]
 			})
 		]
 	});
@@ -44646,4 +44843,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowserRouter, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-BAP70FIT.js.map
+//# sourceMappingURL=index-BWCMp5QL.js.map
