@@ -1,4 +1,4 @@
-import { Activity, Calendar, FileText, Home, LogOut, Settings, Users } from 'lucide-react'
+import { Activity, Calendar, FileText, LogOut, Settings, Users } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '@/hooks/use-auth'
 import {
@@ -17,11 +17,10 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import avatarAguinel from '@/assets/avatar_aguinel-ea538.jpg'
 
 const navigation = [
-  { name: 'Dashboard', href: '/', icon: Home },
-  { name: 'Solicitações', href: '/requests', icon: FileText },
-  { name: 'Agendamentos', href: '/schedule', icon: Calendar },
+  { name: 'Painel de Cirurgias', href: '/schedule', icon: Calendar },
+  { name: 'Procedimentos', href: '/procedures', icon: Activity },
   { name: 'Equipe', href: '/team', icon: Users },
-  { name: 'Relatórios', href: '/reports', icon: Activity },
+  { name: 'Relatórios', href: '/reports', icon: FileText },
 ]
 
 export function AppSidebar() {
@@ -52,9 +51,7 @@ export function AppSidebar() {
           <SidebarGroupContent>
             <SidebarMenu>
               {navigation.map((item) => {
-                const isActive =
-                  location.pathname === item.href ||
-                  (location.pathname === '/' && item.href === '/requests')
+                const isActive = location.pathname === item.href
                 return (
                   <SidebarMenuItem key={item.name}>
                     <SidebarMenuButton asChild isActive={isActive} tooltip={item.name}>

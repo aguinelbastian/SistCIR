@@ -93,7 +93,7 @@ export function SurgicalRequestsTable({
           {requests.map((request) => (
             <TableRow
               key={request.id}
-              className="hover:bg-muted/20 transition-colors cursor-pointer"
+              className="hover:bg-muted/20 transition-colors cursor-pointer group"
               onClick={() => onRowClick(request)}
             >
               <TableCell className="font-medium text-foreground">
@@ -110,68 +110,80 @@ export function SurgicalRequestsTable({
               </TableCell>
               <TableCell className="text-right">
                 <div className="flex justify-end gap-2 items-center min-h-[40px]">
-                  {isFinance && request.status === 'requested' && (
-                    <Button
-                      size="sm"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        onQuickAction(request.id, 'budget_approved')
-                      }}
-                      disabled={actionLoadingId === request.id}
-                      className="bg-amber-600 hover:bg-amber-700 text-white shadow-sm transition-all"
-                    >
-                      {actionLoadingId === request.id ? (
-                        <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
-                      ) : (
-                        <FileCheck className="h-4 w-4 mr-1.5" />
-                      )}
-                      Aprovar
-                    </Button>
-                  )}
-                  {isOpme && request.status === 'budget_approved' && (
-                    <Button
-                      size="sm"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        onQuickAction(request.id, 'materials_separated')
-                      }}
-                      disabled={actionLoadingId === request.id}
-                      className="bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-all"
-                    >
-                      {actionLoadingId === request.id ? (
-                        <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
-                      ) : (
-                        <Package className="h-4 w-4 mr-1.5" />
-                      )}
-                      Separar OPME
-                    </Button>
-                  )}
-                  {isNursing && request.status === 'materials_separated' && (
-                    <Button
-                      size="sm"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        onQuickAction(request.id, 'nursing_confirmed')
-                      }}
-                      disabled={actionLoadingId === request.id}
-                      className="bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-all"
-                    >
-                      {actionLoadingId === request.id ? (
-                        <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
-                      ) : (
-                        <Check className="h-4 w-4 mr-1.5" />
-                      )}
-                      Confirmar
-                    </Button>
-                  )}
-                  {!(
-                    (isFinance && request.status === 'requested') ||
-                    (isOpme && request.status === 'budget_approved') ||
-                    (isNursing && request.status === 'materials_separated')
-                  ) && (
-                    <span className="text-xs font-medium text-muted-foreground/60 px-3 py-1 bg-muted/20 rounded-md">
-                      Nenhuma ação pendente
+                  {request.status === 'nursing_confirmed' ? (
+                    <span className="inline-flex items-center text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
+                      <Check className="w-3.5 h-3.5 mr-1" />
+                      Concluído
                     </span>
+                  ) : (
+                    <>
+                      {isFinance && request.status === 'requested' && (
+                        <Button
+                          size="sm"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            onQuickAction(request.id, 'budget_approved')
+                          }}
+                          disabled={actionLoadingId === request.id}
+                          className="bg-amber-600 hover:bg-amber-700 text-white shadow-sm transition-all"
+                        >
+                          {actionLoadingId === request.id ? (
+                            <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
+                          ) : (
+                            <FileCheck className="h-4 w-4 mr-1.5" />
+                          )}
+                          <span className="hidden sm:inline">Aprovar Orçamento</span>
+                          <span className="sm:hidden">Aprovar</span>
+                        </Button>
+                      )}
+                      {isOpme && request.status === 'budget_approved' && (
+                        <Button
+                          size="sm"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            onQuickAction(request.id, 'materials_separated')
+                          }}
+                          disabled={actionLoadingId === request.id}
+                          className="bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-all"
+                        >
+                          {actionLoadingId === request.id ? (
+                            <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
+                          ) : (
+                            <Package className="h-4 w-4 mr-1.5" />
+                          )}
+                          <span className="hidden sm:inline">Separar Material</span>
+                          <span className="sm:hidden">Separar</span>
+                        </Button>
+                      )}
+                      {isNursing && request.status === 'materials_separated' && (
+                        <Button
+                          size="sm"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            onQuickAction(request.id, 'nursing_confirmed')
+                          }}
+                          disabled={actionLoadingId === request.id}
+                          className="bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-all"
+                        >
+                          {actionLoadingId === request.id ? (
+                            <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
+                          ) : (
+                            <Check className="h-4 w-4 mr-1.5" />
+                          )}
+                          <span className="hidden sm:inline">Confirmar Enfermagem</span>
+                          <span className="sm:hidden">Confirmar</span>
+                        </Button>
+                      )}
+                      {!(
+                        (isFinance && request.status === 'requested') ||
+                        (isOpme && request.status === 'budget_approved') ||
+                        (isNursing && request.status === 'materials_separated')
+                      ) && (
+                        <span className="text-xs font-medium text-muted-foreground/60 px-3 py-1 bg-muted/10 rounded-md border border-transparent group-hover:border-muted-foreground/10 transition-colors">
+                          Aguardando
+                        </span>
+                      )}
+                    </>
                   )}
                 </div>
               </TableCell>

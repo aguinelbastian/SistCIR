@@ -1,9 +1,10 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider } from '@/hooks/use-auth'
 import Layout from '@/components/Layout'
 import NotFound from '@/pages/NotFound'
 import Login from '@/pages/Login'
 import SurgicalRequestDashboard from '@/pages/SurgicalRequests'
+import ProceduresPage from '@/pages/Index'
 
 function App() {
   return (
@@ -13,9 +14,12 @@ function App() {
           <Route element={<Layout />}>
             <Route path="/login" element={<Login />} />
 
-            <Route path="/" element={<SurgicalRequestDashboard />} />
-            <Route path="/requests" element={<SurgicalRequestDashboard />} />
+            {/* Consolidate redundant routes to the primary dashboard */}
+            <Route path="/" element={<Navigate to="/schedule" replace />} />
+            <Route path="/requests" element={<Navigate to="/schedule" replace />} />
+
             <Route path="/schedule" element={<SurgicalRequestDashboard />} />
+            <Route path="/procedures" element={<ProceduresPage />} />
 
             <Route path="*" element={<NotFound />} />
           </Route>
