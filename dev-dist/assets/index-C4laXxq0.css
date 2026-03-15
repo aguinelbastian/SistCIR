@@ -786,10 +786,6 @@ body{
   z-index: 1;
 }
 
-.order-last{
-  order: 9999;
-}
-
 .col-span-2{
   grid-column: span 2 / span 2;
 }
@@ -2972,11 +2968,6 @@ body{
   color: hsl(var(--sidebar-accent-foreground));
 }
 
-.hover\:text-slate-400:hover{
-  --tw-text-opacity: 1;
-  color: rgb(148 163 184 / var(--tw-text-opacity, 1));
-}
-
 .hover\:text-slate-900:hover{
   --tw-text-opacity: 1;
   color: rgb(15 23 42 / var(--tw-text-opacity, 1));
@@ -3872,16 +3863,8 @@ body{
     top: auto;
   }
 
-  .sm\:order-first{
-    order: -9999;
-  }
-
   .sm\:mt-0{
     margin-top: 0px;
-  }
-
-  .sm\:block{
-    display: block;
   }
 
   .sm\:inline{

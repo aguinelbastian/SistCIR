@@ -18,7 +18,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import { StatusBadge } from './Badges'
-import { Loader2, X } from 'lucide-react'
+import { Loader2, X, RefreshCw } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 interface ActionModalProps {
@@ -26,7 +26,7 @@ interface ActionModalProps {
   onOpenChange: (open: boolean) => void
   requestId: string | null
   surgeonId?: string | null
-  userId?: string
+  userId?: string | null
   patientName: string
   medicalRecord: string
   status: string
@@ -52,53 +52,28 @@ export function ActionModal({
 }: ActionModalProps) {
   if (!requestId) return null
 
-  const getActionState = (currentStatus: string) => {
-    if (currentStatus === 'requested')
-      return {
-        label: 'Aprovar Orçamento',
-        nextStatus: 'budget_approved',
-        disabled: false,
-        isCompleted: false,
-      }
-    if (currentStatus === 'budget_approved')
-      return {
-        label: 'Separar Material',
-        nextStatus: 'materials_separated',
-        disabled: false,
-        isCompleted: false,
-      }
-    if (currentStatus === 'materials_separated')
-      return {
-        label: 'Confirmar Agendamento',
-        nextStatus: 'nursing_confirmed',
-        disabled: false,
-        isCompleted: false,
-      }
-    if (currentStatus === 'nursing_confirmed')
-      return { label: 'Fluxo Concluído', nextStatus: '', disabled: false, isCompleted: true }
-    if (currentStatus === 'canceled')
-      return {
-        label: 'Cirurgia Cancelada',
-        nextStatus: '',
-        disabled: true,
-        isCompleted: true,
-        isCanceled: true,
-      }
+  const isCanceled =
+    status === 'canceled' || status === 'canceled_by_hospital' || status === 'canceled_by_surgeon'
+  const isCompleted = status === 'nursing_confirmed'
 
-    return { label: 'Ação Indisponível', nextStatus: '', disabled: true, isCompleted: false }
+  const showFinanceAction = status === 'requested' && userRole === 'finance'
+  const showOpmeAction = status === 'budget_approved' && userRole === 'opme'
+  const showNursingAction = status === 'materials_separated' && userRole === 'nursing'
+
+  const showCancelAction =
+    !isCanceled && !isCompleted && (userRole === 'nursing' || userId === surgeonId)
+  const showRescheduleAction =
+    (status === 'canceled_by_hospital' && userRole === 'nursing') ||
+    (status === 'canceled_by_surgeon' && userId === surgeonId)
+
+  const handleCancel = () => {
+    const nextStatus = userRole === 'nursing' ? 'canceled_by_hospital' : 'canceled_by_surgeon'
+    onUpdateStatus(requestId, nextStatus)
   }
 
-  const { label, nextStatus, disabled, isCompleted, isCanceled } = getActionState(status)
-
-  const handleAction = () => {
-    if (!disabled && nextStatus && !updateLoading) {
-      onUpdateStatus(requestId, nextStatus)
-    }
+  const handleReschedule = () => {
+    onUpdateStatus(requestId, 'materials_separated')
   }
-
-  const canCancel =
-    status !== 'canceled' &&
-    (userId === surgeonId || userRole === 'nursing' || userRole === 'admin')
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -145,41 +120,41 @@ export function ActionModal({
         </div>
 
         <DialogFooter className="sm:justify-between w-full mt-2 flex-col sm:flex-row gap-3">
-          {canCancel ? (
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button
-                  variant="destructive"
-                  type="button"
-                  disabled={updateLoading}
-                  className="w-full sm:w-auto order-last sm:order-first"
-                >
-                  <X className="w-4 h-4 mr-2" />
-                  Cancelar Cirurgia
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Cancelar Cirurgia</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    Tem certeza que deseja cancelar esta cirurgia? Esta ação notificará todos os
-                    setores e não pode ser desfeita.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Voltar</AlertDialogCancel>
-                  <AlertDialogAction
-                    onClick={() => onUpdateStatus(requestId, 'canceled')}
-                    className="bg-red-600 hover:bg-red-700 text-white"
+          <div className="flex w-full sm:w-auto">
+            {showCancelAction && (
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button
+                    variant="destructive"
+                    type="button"
+                    disabled={updateLoading}
+                    className="w-full sm:w-auto"
                   >
-                    Sim, cancelar cirurgia
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-          ) : (
-            <div className="hidden sm:block"></div>
-          )}
+                    <X className="w-4 h-4 mr-2" />
+                    Cancelar Cirurgia
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Cancelar Cirurgia</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Tem certeza que deseja cancelar esta cirurgia? Esta ação notificará todos os
+                      setores e não pode ser desfeita.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Voltar</AlertDialogCancel>
+                    <AlertDialogAction
+                      onClick={handleCancel}
+                      className="bg-red-600 hover:bg-red-700 text-white"
+                    >
+                      Sim, cancelar cirurgia
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            )}
+          </div>
 
           <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
             <Button
@@ -191,31 +166,98 @@ export function ActionModal({
             >
               Fechar
             </Button>
-            {!isCompleted ? (
+
+            {showRescheduleAction && (
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button
+                    type="button"
+                    disabled={updateLoading}
+                    className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white"
+                  >
+                    <RefreshCw className="w-4 h-4 mr-2" />
+                    Reagendar
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Reagendar Cirurgia (Fast-Track)</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Esta ação é um "Fast-Track" e pulará as etapas iniciais de aprovação, movendo
+                      a cirurgia diretamente para a separação de materiais. Deseja continuar?
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Voltar</AlertDialogCancel>
+                    <AlertDialogAction
+                      onClick={handleReschedule}
+                      className="bg-emerald-600 hover:bg-emerald-700 text-white"
+                    >
+                      Sim, reagendar
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            )}
+
+            {showFinanceAction && (
               <Button
-                id="modal_action_button"
-                disabled={disabled || updateLoading}
-                onClick={handleAction}
-                className={cn(
-                  'w-full sm:w-auto',
-                  disabled || updateLoading
-                    ? 'bg-slate-100 text-slate-400 hover:bg-slate-100 hover:text-slate-400'
-                    : '',
-                )}
+                disabled={updateLoading}
+                onClick={() => onUpdateStatus(requestId, 'budget_approved')}
+                className="w-full sm:w-auto bg-amber-600 hover:bg-amber-700 text-white"
               >
-                {updateLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {updateLoading ? 'Processando...' : label}
+                {updateLoading ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  'Aprovar Orçamento'
+                )}
               </Button>
-            ) : (
-              <div
-                className={cn(
-                  'inline-flex h-10 items-center justify-center rounded-md px-4 py-2 text-sm font-medium border w-full sm:w-auto',
-                  isCanceled
-                    ? 'bg-red-50 text-red-700 border-red-200'
-                    : 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                )}
+            )}
+
+            {showOpmeAction && (
+              <Button
+                disabled={updateLoading}
+                onClick={() => onUpdateStatus(requestId, 'materials_separated')}
+                className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white"
               >
-                {label}
+                {updateLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : 'OPME OK'}
+              </Button>
+            )}
+
+            {showNursingAction && (
+              <Button
+                disabled={updateLoading}
+                onClick={() => onUpdateStatus(requestId, 'nursing_confirmed')}
+                className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white"
+              >
+                {updateLoading ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  'Confirmar Agendamento'
+                )}
+              </Button>
+            )}
+
+            {!showFinanceAction &&
+              !showOpmeAction &&
+              !showNursingAction &&
+              !showRescheduleAction &&
+              !isCanceled &&
+              !isCompleted && (
+                <div className="inline-flex h-10 items-center justify-center rounded-md px-4 py-2 text-sm font-medium border w-full sm:w-auto bg-slate-50 text-slate-500 border-slate-200">
+                  Ação Indisponível
+                </div>
+              )}
+
+            {isCompleted && (
+              <div className="inline-flex h-10 items-center justify-center rounded-md px-4 py-2 text-sm font-medium border w-full sm:w-auto bg-emerald-50 text-emerald-700 border-emerald-200">
+                Fluxo Concluído
+              </div>
+            )}
+
+            {isCanceled && !showRescheduleAction && (
+              <div className="inline-flex h-10 items-center justify-center rounded-md px-4 py-2 text-sm font-medium border w-full sm:w-auto bg-red-50 text-red-700 border-red-200">
+                Cirurgia Cancelada
               </div>
             )}
           </div>

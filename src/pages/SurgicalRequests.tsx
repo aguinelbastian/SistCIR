@@ -15,7 +15,7 @@ import { SurgicalRequestForm } from '@/components/requests/SurgicalRequestForm'
 import { updateSurgeryStatus } from '@/data-sources/update_surgery_status'
 
 export default function SurgicalRequestDashboard() {
-  const { user, userRole } = useAuth()
+  const { user, role: userRole } = useAuth()
   const [surgical_requests_list, set_surgical_requests_list] = useState<SurgicalRequestRecord[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -51,7 +51,11 @@ export default function SurgicalRequestDashboard() {
         .order('requested_date', { ascending: true })
 
       if (filter_status) {
-        query = query.eq('status', filter_status)
+        if (filter_status === 'canceled') {
+          query = query.in('status', ['canceled', 'canceled_by_hospital', 'canceled_by_surgeon'])
+        } else {
+          query = query.eq('status', filter_status)
+        }
       }
       if (filter_date_from) {
         query = query.gte('requested_date', format(filter_date_from, 'yyyy-MM-dd'))
@@ -104,7 +108,7 @@ export default function SurgicalRequestDashboard() {
     try {
       await updateSurgeryStatus({ id, new_status: nextStatus })
       toast.success(
-        nextStatus === 'canceled'
+        nextStatus.includes('canceled')
           ? 'Cirurgia cancelada com sucesso!'
           : 'Status atualizado com sucesso!',
       )
@@ -165,6 +169,7 @@ export default function SurgicalRequestDashboard() {
         requests={surgical_requests_list}
         loading={loading}
         userRole={userRole}
+        userId={user?.id}
         onRowClick={openRequestModal}
         onQuickAction={handleQuickAction}
         actionLoadingId={actionLoadingId}

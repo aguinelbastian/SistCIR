@@ -19,6 +19,14 @@ export function StatusBadge({ status }: { status: string }) {
       label: 'Cancelada',
       color: 'bg-red-500 hover:bg-red-600 text-white',
     },
+    canceled_by_hospital: {
+      label: 'Cancelada (Hospital)',
+      color: 'bg-red-600 hover:bg-red-700 text-white',
+    },
+    canceled_by_surgeon: {
+      label: 'Cancelada (Cirurgião)',
+      color: 'bg-red-600 hover:bg-red-700 text-white',
+    },
   }
   const c = config[status] || { label: status, color: 'bg-slate-200 text-slate-800' }
   return <Badge className={`whitespace-nowrap ${c.color}`}>{c.label}</Badge>

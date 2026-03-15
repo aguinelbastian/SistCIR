@@ -24,7 +24,11 @@ serve(async (req) => {
     // ==========================================
     // FLUXO 1: CANCELAMENTO (Broadcast Geral)
     // ==========================================
-    if (status === 'canceled') {
+    if (
+      status === 'canceled' ||
+      status === 'canceled_by_hospital' ||
+      status === 'canceled_by_surgeon'
+    ) {
       console.log('Status CANCELED: Iniciando notificação em massa.')
 
       // A. E-mail para o Cirurgião
