@@ -151,7 +151,7 @@ export function SurgicalRequestsTable({
                           ) : (
                             <Package className="h-4 w-4 mr-1.5" />
                           )}
-                          <span className="hidden sm:inline">Separar Material</span>
+                          <span className="hidden sm:inline">Separar Materiais</span>
                           <span className="sm:hidden">Separar</span>
                         </Button>
                       )}

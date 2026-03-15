@@ -1170,10 +1170,6 @@ body{
   width: 100px;
 }
 
-.w-\[160px\]{
-  width: 160px;
-}
-
 .w-\[1px\]{
   width: 1px;
 }
@@ -2893,10 +2889,6 @@ body{
 
 .focus\:text-accent-foreground:focus{
   color: hsl(var(--accent-foreground));
-}
-
-.focus\:text-destructive:focus{
-  color: hsl(var(--destructive));
 }
 
 .focus\:opacity-100:focus{

@@ -1,4 +1,4 @@
-import { MoreHorizontal, Edit, Trash2, ArrowUpDown } from 'lucide-react'
+import { Edit, Trash2, ArrowUpDown } from 'lucide-react'
 import { Procedure } from '@/types/procedure'
 import { SortField, SortDirection } from '@/hooks/useFilteredProcedures'
 import { ProcedureBadge } from './ProcedureBadge'
@@ -11,12 +11,6 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
 import { Skeleton } from '@/components/ui/skeleton'
 
 interface ProcedureTableProps {
@@ -67,7 +61,7 @@ export function ProcedureTable({
                   <Skeleton className="h-6 w-20 rounded-full" />
                 </TableCell>
                 <TableCell>
-                  <Skeleton className="h-8 w-8 rounded-md" />
+                  <Skeleton className="h-8 w-24 rounded-md ml-auto" />
                 </TableCell>
               </TableRow>
             ))}
@@ -123,26 +117,21 @@ export function ProcedureTable({
                 <ProcedureBadge weight={proc.priority_weight} />
               </TableCell>
               <TableCell className="text-right">
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-slate-100">
-                      <MoreHorizontal className="h-4 w-4 text-slate-500" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-[160px]">
-                    <DropdownMenuItem onClick={() => onEdit(proc)} className="cursor-pointer">
-                      <Edit className="h-4 w-4 mr-2 text-slate-500" />
-                      Editar
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() => onDelete(proc.id)}
-                      className="cursor-pointer text-destructive focus:text-destructive"
-                    >
-                      <Trash2 className="h-4 w-4 mr-2" />
-                      Excluir
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                <div className="flex justify-end gap-2">
+                  <Button variant="outline" size="sm" onClick={() => onEdit(proc)}>
+                    <Edit className="h-4 w-4 mr-1.5" />
+                    Editar
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => onDelete(proc.id)}
+                    className="text-destructive border-red-100 hover:bg-red-50 hover:text-red-700"
+                  >
+                    <Trash2 className="h-4 w-4 mr-1.5" />
+                    Excluir
+                  </Button>
+                </div>
               </TableCell>
             </TableRow>
           ))}

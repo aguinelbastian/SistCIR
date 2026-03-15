@@ -42,7 +42,7 @@ export function ActionModal({
     if ((role === 'finance' || isAdmin) && currentStatus === 'requested')
       return { label: 'Aprovar Orçamento', nextStatus: 'budget_approved', disabled: false }
     if ((role === 'opme' || isAdmin) && currentStatus === 'budget_approved')
-      return { label: 'Separar Material', nextStatus: 'materials_separated', disabled: false }
+      return { label: 'Separar Materiais', nextStatus: 'materials_separated', disabled: false }
     if ((role === 'nursing' || isAdmin) && currentStatus === 'materials_separated')
       return { label: 'Confirmar Enfermagem', nextStatus: 'nursing_confirmed', disabled: false }
 

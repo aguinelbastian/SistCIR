@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Plus, Calendar, Stethoscope } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { Procedure } from '@/types/procedure'
+import { Procedure, ProcedureFormData } from '@/types/procedure'
 import { useProcedures } from '@/contexts/ProceduresContext'
 import { useFilteredProcedures } from '@/hooks/useFilteredProcedures'
 import { ProcedureFilters } from '@/components/procedures/ProcedureFilters'
@@ -11,6 +11,16 @@ import { ProcedureFormDialog } from '@/components/procedures/ProcedureFormDialog
 import { EmptyState } from '@/components/procedures/EmptyState'
 import { SurgicalRequestForm } from '@/components/requests/SurgicalRequestForm'
 import { Button } from '@/components/ui/button'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 
 const ProceduresPage = () => {
   const { procedures, isLoading, addProcedure, updateProcedure, deleteProcedure } = useProcedures()
@@ -30,6 +40,9 @@ const ProceduresPage = () => {
   const [requestDialogOpen, setRequestDialogOpen] = useState(false)
   const [editingProcedure, setEditingProcedure] = useState<Procedure | null>(null)
 
+  const [procedureToDelete, setProcedureToDelete] = useState<string | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
+
   const handleOpenNew = () => {
     setEditingProcedure(null)
     setDialogOpen(true)
@@ -40,18 +53,36 @@ const ProceduresPage = () => {
     setDialogOpen(true)
   }
 
-  const handleSave = (data: any) => {
+  const handleSave = async (data: ProcedureFormData) => {
     if (editingProcedure) {
-      updateProcedure(editingProcedure.id, data)
+      await updateProcedure(editingProcedure.id, data)
     } else {
-      addProcedure(data)
+      await addProcedure(data)
+    }
+  }
+
+  const confirmDelete = (id: string) => {
+    setProcedureToDelete(id)
+  }
+
+  const handleDelete = async (e: React.MouseEvent) => {
+    e.preventDefault()
+    if (!procedureToDelete) return
+    setIsDeleting(true)
+    try {
+      await deleteProcedure(procedureToDelete)
+      setProcedureToDelete(null)
+    } catch (e) {
+      // Error handled in context
+    } finally {
+      setIsDeleting(false)
     }
   }
 
   const showEmptyState = !isLoading && filteredAndSorted.length === 0
 
   return (
-    <div className="flex flex-col h-full space-y-6">
+    <div className="flex flex-col h-full space-y-6 animate-fade-in-up">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
@@ -101,14 +132,14 @@ const ProceduresPage = () => {
             sortDirection={sortDirection}
             onSort={toggleSort}
             onEdit={handleOpenEdit}
-            onDelete={deleteProcedure}
+            onDelete={confirmDelete}
           />
 
           <ProcedureCards
             procedures={filteredAndSorted}
             isLoading={isLoading}
             onEdit={handleOpenEdit}
-            onDelete={deleteProcedure}
+            onDelete={confirmDelete}
           />
         </>
       )}
@@ -121,6 +152,30 @@ const ProceduresPage = () => {
       />
 
       <SurgicalRequestForm open={requestDialogOpen} onOpenChange={setRequestDialogOpen} />
+
+      <AlertDialog
+        open={!!procedureToDelete}
+        onOpenChange={(open) => !open && !isDeleting && setProcedureToDelete(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir Procedimento</AlertDialogTitle>
+            <AlertDialogDescription>
+              Tem certeza que deseja excluir este procedimento? Esta ação não pode ser desfeita.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDelete}
+              disabled={isDeleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isDeleting ? 'Excluindo...' : 'Excluir'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }

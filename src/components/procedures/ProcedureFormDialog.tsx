@@ -1,7 +1,8 @@
-import { useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { Loader2 } from 'lucide-react'
 import { Procedure, ProcedureFormData } from '@/types/procedure'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -33,7 +34,7 @@ interface ProcedureFormDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   initialData?: Procedure | null
-  onSubmit: (data: ProcedureFormData) => void
+  onSubmit: (data: ProcedureFormData) => Promise<void> | void
 }
 
 export function ProcedureFormDialog({
@@ -43,6 +44,7 @@ export function ProcedureFormDialog({
   onSubmit,
 }: ProcedureFormDialogProps) {
   const isEditing = !!initialData
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const form = useForm<ProcedureFormData>({
     resolver: zodResolver(formSchema),
@@ -67,9 +69,16 @@ export function ProcedureFormDialog({
     }
   }, [open, initialData, form])
 
-  const handleSubmit = (values: ProcedureFormData) => {
-    onSubmit(values)
-    onOpenChange(false)
+  const handleSubmit = async (values: ProcedureFormData) => {
+    setIsSubmitting(true)
+    try {
+      await onSubmit(values)
+      onOpenChange(false)
+    } catch (e) {
+      // Handled by context toast
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -92,7 +101,7 @@ export function ProcedureFormDialog({
                 <FormItem>
                   <FormLabel>Nome do Procedimento</FormLabel>
                   <FormControl>
-                    <Input placeholder="Ex: Apendicectomia" {...field} />
+                    <Input placeholder="Ex: Apendicectomia" disabled={isSubmitting} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -106,7 +115,7 @@ export function ProcedureFormDialog({
                   <FormItem>
                     <FormLabel>Setup (min)</FormLabel>
                     <FormControl>
-                      <Input type="number" {...field} />
+                      <Input type="number" disabled={isSubmitting} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -119,7 +128,7 @@ export function ProcedureFormDialog({
                   <FormItem>
                     <FormLabel>Cirúrgico (min)</FormLabel>
                     <FormControl>
-                      <Input type="number" {...field} />
+                      <Input type="number" disabled={isSubmitting} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -133,17 +142,27 @@ export function ProcedureFormDialog({
                 <FormItem>
                   <FormLabel>Peso de Prioridade (1-10)</FormLabel>
                   <FormControl>
-                    <Input type="number" min={1} max={10} {...field} />
+                    <Input type="number" min={1} max={10} disabled={isSubmitting} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
             <DialogFooter className="pt-4">
-              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => onOpenChange(false)}
+                disabled={isSubmitting}
+              >
                 Cancelar
               </Button>
-              <Button type="submit" className="active:scale-95 transition-transform">
+              <Button
+                type="submit"
+                className="active:scale-95 transition-transform"
+                disabled={isSubmitting}
+              >
+                {isSubmitting && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
                 {isEditing ? 'Salvar Alterações' : 'Criar Procedimento'}
               </Button>
             </DialogFooter>
