@@ -70,13 +70,36 @@ export function SurgicalRequestForm({ open, onOpenChange }: Props) {
   })
 
   useEffect(() => {
-    if (open) {
+    let isMounted = true
+
+    const loadProcedures = async () => {
+      if (!open) return
+
       setIsLoading(true)
-      fetchProceduresList().then((data) => {
-        setProcedures(data)
-        setIsLoading(false)
-      })
+      try {
+        const data = await fetchProceduresList()
+        if (isMounted) {
+          setProcedures(data)
+        }
+      } catch (error) {
+        console.error('Failed to load procedures:', error)
+        if (isMounted) {
+          toast.error('Erro ao carregar lista de procedimentos')
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoading(false)
+        }
+      }
+    }
+
+    if (open) {
+      loadProcedures()
       form.reset()
+    }
+
+    return () => {
+      isMounted = false
     }
   }, [open, form])
 
@@ -112,7 +135,7 @@ export function SurgicalRequestForm({ open, onOpenChange }: Props) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>SurgicalRequestForm</DialogTitle>
+          <DialogTitle>Solicitação de Cirurgia</DialogTitle>
           <DialogDescription>
             Preencha os detalhes para solicitar uma nova cirurgia.
           </DialogDescription>
@@ -266,9 +289,9 @@ export function SurgicalRequestForm({ open, onOpenChange }: Props) {
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="1">1</SelectItem>
-                      <SelectItem value="2">2</SelectItem>
-                      <SelectItem value="3">3</SelectItem>
+                      <SelectItem value="1">1 (Baixa)</SelectItem>
+                      <SelectItem value="2">2 (Média)</SelectItem>
+                      <SelectItem value="3">3 (Alta)</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -276,12 +299,11 @@ export function SurgicalRequestForm({ open, onOpenChange }: Props) {
               )}
             />
 
-            <div className="flex justify-end pt-4">
+            <div className="flex justify-end pt-4 gap-2">
               <Button
                 type="button"
                 variant="ghost"
                 onClick={() => onOpenChange(false)}
-                className="mr-2"
                 disabled={isSubmitting}
               >
                 Cancelar
