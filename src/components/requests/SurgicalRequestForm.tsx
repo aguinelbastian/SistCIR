@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
-import { CalendarIcon } from 'lucide-react'
+import { CalendarIcon, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
@@ -35,6 +35,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Calendar } from '@/components/ui/calendar'
 import { cn } from '@/lib/utils'
 import { fetchProceduresList, ProcedureListRecord } from '@/data-sources/procedures_list'
+import { insertSurgicalRequest } from '@/data-sources/insert_surgical_request'
 
 const formSchema = z.object({
   procedure_id: z.string({ required_error: 'Selecione um procedimento' }),
@@ -56,6 +57,7 @@ interface Props {
 export function SurgicalRequestForm({ open, onOpenChange }: Props) {
   const [procedures, setProcedures] = useState<ProcedureListRecord[]>([])
   const [isLoading, setIsLoading] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -78,12 +80,32 @@ export function SurgicalRequestForm({ open, onOpenChange }: Props) {
     }
   }, [open, form])
 
-  const onSubmit = (data: FormData) => {
-    console.log('Surgical Request Form Data:', data)
-    toast.success('Cirurgia solicitada com sucesso', {
-      description: 'O paciente foi adicionado à lista de solicitações.',
-    })
-    onOpenChange(false)
+  const onSubmit = async (data: FormData) => {
+    setIsSubmitting(true)
+    try {
+      const payload = {
+        patient_name: data.patient_name,
+        medical_record: data.medical_record,
+        procedure_id: data.procedure_id,
+        surgeon_id: 'auth.uid()', // Setting to logged in user as per acceptance criteria
+        requested_date: format(data.requested_date, 'yyyy-MM-dd'),
+        slot_start_time: data.slot_start_time,
+        slot_end_time: data.slot_end_time,
+        status: 'requested',
+        priority_level: data.priority_level,
+      }
+
+      await insertSurgicalRequest(payload)
+
+      form.reset()
+      toast.success('Solicitação enviada com sucesso')
+      onOpenChange(false)
+    } catch (error) {
+      console.error('Failed to submit surgical request:', error)
+      toast.error('Ocorreu um erro ao enviar a solicitação')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -104,7 +126,11 @@ export function SurgicalRequestForm({ open, onOpenChange }: Props) {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Procedimento</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value} disabled={isLoading}>
+                  <Select
+                    onValueChange={field.onChange}
+                    value={field.value}
+                    disabled={isLoading || isSubmitting}
+                  >
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue
@@ -132,7 +158,7 @@ export function SurgicalRequestForm({ open, onOpenChange }: Props) {
                 <FormItem>
                   <FormLabel>Nome do Paciente</FormLabel>
                   <FormControl>
-                    <Input placeholder="Nome completo" {...field} />
+                    <Input placeholder="Nome completo" disabled={isSubmitting} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -146,7 +172,7 @@ export function SurgicalRequestForm({ open, onOpenChange }: Props) {
                 <FormItem>
                   <FormLabel>Prontuário</FormLabel>
                   <FormControl>
-                    <Input placeholder="Número do prontuário" {...field} />
+                    <Input placeholder="Número do prontuário" disabled={isSubmitting} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -164,6 +190,7 @@ export function SurgicalRequestForm({ open, onOpenChange }: Props) {
                       <FormControl>
                         <Button
                           variant={'outline'}
+                          disabled={isSubmitting}
                           className={cn(
                             'w-full pl-3 text-left font-normal',
                             !field.value && 'text-muted-foreground',
@@ -200,7 +227,7 @@ export function SurgicalRequestForm({ open, onOpenChange }: Props) {
                   <FormItem>
                     <FormLabel>Horário Início</FormLabel>
                     <FormControl>
-                      <Input type="time" {...field} />
+                      <Input type="time" disabled={isSubmitting} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -214,7 +241,7 @@ export function SurgicalRequestForm({ open, onOpenChange }: Props) {
                   <FormItem>
                     <FormLabel>Horário Fim</FormLabel>
                     <FormControl>
-                      <Input type="time" {...field} />
+                      <Input type="time" disabled={isSubmitting} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -228,7 +255,11 @@ export function SurgicalRequestForm({ open, onOpenChange }: Props) {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Prioridade</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
+                  <Select
+                    onValueChange={field.onChange}
+                    value={field.value}
+                    disabled={isSubmitting}
+                  >
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Selecione a prioridade" />
@@ -251,10 +282,20 @@ export function SurgicalRequestForm({ open, onOpenChange }: Props) {
                 variant="ghost"
                 onClick={() => onOpenChange(false)}
                 className="mr-2"
+                disabled={isSubmitting}
               >
                 Cancelar
               </Button>
-              <Button type="submit">Solicitar Cirurgia</Button>
+              <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Enviando...
+                  </>
+                ) : (
+                  'Solicitar Cirurgia'
+                )}
+              </Button>
             </div>
           </form>
         </Form>
