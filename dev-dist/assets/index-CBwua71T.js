@@ -57857,7 +57857,7 @@ function SurgicalRequestDashboard() {
 		set_update_error("");
 		set_modal_open(true);
 	};
-	const handleUpdateStatus = async (id, nextStatus) => {
+	const updateRequestStatus = async (id, nextStatus) => {
 		set_update_loading(true);
 		set_update_error("");
 		try {
@@ -57927,7 +57927,7 @@ function SurgicalRequestDashboard() {
 				medicalRecord: selected_request_medical_record,
 				status: selected_request_status,
 				userRole,
-				onUpdateStatus: handleUpdateStatus,
+				onUpdateStatus: updateRequestStatus,
 				updateLoading: update_loading,
 				updateError: update_error
 			})
@@ -59238,4 +59238,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowserRouter, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-CmOMo_8e.js.map
+//# sourceMappingURL=index-CBwua71T.js.map

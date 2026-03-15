@@ -71,7 +71,7 @@ export default function SurgicalRequestDashboard() {
     set_modal_open(true)
   }
 
-  const handleUpdateStatus = async (id: string, nextStatus: string) => {
+  const updateRequestStatus = async (id: string, nextStatus: string) => {
     set_update_loading(true)
     set_update_error('')
     try {
@@ -131,7 +131,7 @@ export default function SurgicalRequestDashboard() {
         medicalRecord={selected_request_medical_record}
         status={selected_request_status}
         userRole={userRole}
-        onUpdateStatus={handleUpdateStatus}
+        onUpdateStatus={updateRequestStatus}
         updateLoading={update_loading}
         updateError={update_error}
       />
