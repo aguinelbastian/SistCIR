@@ -113,4 +113,20 @@ export default function Login() {
               <div className="w-full border-t border-muted"></div>
             </div>
             <div className="relative flex justify-center text-xs uppercase font-medium tracking-wider">
-              <span className="bg-card px-3 text-muted-foreground flex
+              <span className="bg-card px-3 text-muted-foreground flex items-center gap-1">
+                É Médico?
+              </span>
+            </div>
+          </div>
+          <Button
+            variant="outline"
+            className="w-full h-11 border-primary/20 hover:bg-primary/5 text-primary"
+            asChild
+          >
+            <Link to="/register">Cadastrar Novo Cirurgião</Link>
+          </Button>
+        </div>
+      </Card>
+    </div>
+  )
+}
