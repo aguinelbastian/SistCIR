@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Plus, Calendar } from 'lucide-react'
+import { Plus, Calendar, Stethoscope } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Procedure } from '@/types/procedure'
 import { useProcedures } from '@/contexts/ProceduresContext'
@@ -9,6 +9,7 @@ import { ProcedureTable } from '@/components/procedures/ProcedureTable'
 import { ProcedureCards } from '@/components/procedures/ProcedureCards'
 import { ProcedureFormDialog } from '@/components/procedures/ProcedureFormDialog'
 import { EmptyState } from '@/components/procedures/EmptyState'
+import { SurgicalRequestForm } from '@/components/requests/SurgicalRequestForm'
 import { Button } from '@/components/ui/button'
 
 const ProceduresPage = () => {
@@ -26,6 +27,7 @@ const ProceduresPage = () => {
   } = useFilteredProcedures(procedures)
 
   const [dialogOpen, setDialogOpen] = useState(false)
+  const [requestDialogOpen, setRequestDialogOpen] = useState(false)
   const [editingProcedure, setEditingProcedure] = useState<Procedure | null>(null)
 
   const handleOpenNew = () => {
@@ -60,6 +62,12 @@ const ProceduresPage = () => {
           </p>
         </div>
         <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+          <Button
+            onClick={() => setRequestDialogOpen(true)}
+            className="w-full sm:w-auto shadow-sm bg-blue-600 hover:bg-blue-700 text-white active:scale-95 transition-transform"
+          >
+            <Stethoscope className="mr-2 h-4 w-4" /> Solicitar Cirurgia
+          </Button>
           <Link to="/requests" className="w-full sm:w-auto">
             <Button variant="outline" className="w-full bg-white shadow-sm hover:bg-slate-50">
               <Calendar className="mr-2 h-4 w-4" /> Solicitações
@@ -67,6 +75,7 @@ const ProceduresPage = () => {
           </Link>
           <Button
             onClick={handleOpenNew}
+            variant="outline"
             className="active:scale-95 transition-transform w-full sm:w-auto shadow-sm"
           >
             <Plus className="mr-2 h-4 w-4" /> Novo Procedimento
@@ -110,6 +119,8 @@ const ProceduresPage = () => {
         initialData={editingProcedure}
         onSubmit={handleSave}
       />
+
+      <SurgicalRequestForm open={requestDialogOpen} onOpenChange={setRequestDialogOpen} />
     </div>
   )
 }
