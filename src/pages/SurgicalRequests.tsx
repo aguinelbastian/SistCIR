@@ -12,7 +12,7 @@ import { ActionModal } from '@/components/SurgicalRequests/ActionModal'
 
 export default function SurgicalRequestDashboard() {
   const { userRole } = useAuth()
-  const [requests, setRequests] = useState<SurgicalRequestRecord[]>([])
+  const [surgical_requests_list, set_surgical_requests_list] = useState<SurgicalRequestRecord[]>([])
   const [loading, setLoading] = useState(true)
 
   // Filter States
@@ -31,7 +31,7 @@ export default function SurgicalRequestDashboard() {
   const [update_loading, set_update_loading] = useState(false)
   const [update_error, set_update_error] = useState('')
 
-  const fetchRequests = useCallback(async () => {
+  const applyFilters = useCallback(async () => {
     setLoading(true)
     let query = supabase
       .from('surgical_requests')
@@ -53,14 +53,14 @@ export default function SurgicalRequestDashboard() {
     if (error) {
       toast.error('Erro ao buscar dados', { description: error.message })
     } else {
-      setRequests((data as any) || [])
+      set_surgical_requests_list((data as any) || [])
     }
     setLoading(false)
   }, [filter_status, filter_date_from, filter_date_to])
 
   useEffect(() => {
-    fetchRequests()
-  }, [fetchRequests])
+    applyFilters()
+  }, [applyFilters])
 
   const openRequestModal = (req: SurgicalRequestRecord) => {
     set_selected_request_id(req.id)
@@ -84,7 +84,7 @@ export default function SurgicalRequestDashboard() {
 
       toast.success('Status atualizado com sucesso!')
       set_modal_open(false)
-      fetchRequests()
+      applyFilters()
     } catch (err: any) {
       set_update_error(err.message || 'Ocorreu um erro ao atualizar a solicitação.')
       toast.error('Ação não permitida', { description: err.message })
@@ -114,10 +114,14 @@ export default function SurgicalRequestDashboard() {
         setDateFrom={set_filter_date_from}
         dateTo={filter_date_to}
         setDateTo={set_filter_date_to}
-        onFilter={fetchRequests}
+        onFilter={applyFilters}
       />
 
-      <SurgicalRequestsTable requests={requests} loading={loading} onRowClick={openRequestModal} />
+      <SurgicalRequestsTable
+        requests={surgical_requests_list}
+        loading={loading}
+        onRowClick={openRequestModal}
+      />
 
       <ActionModal
         open={modal_open}
