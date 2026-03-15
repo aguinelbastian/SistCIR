@@ -44,7 +44,7 @@ export function FilterBar({
             <SelectItem value="requested">Solicitada</SelectItem>
             <SelectItem value="budget_approved">Orçamento Aprovado</SelectItem>
             <SelectItem value="materials_separated">Material Separado</SelectItem>
-            <SelectItem value="nursing_confirmed">Agendamento Confirmado</SelectItem>
+            <SelectItem value="nursing_confirmed">Cirurgia Agendada</SelectItem>
             <SelectItem value="canceled">Cancelada</SelectItem>
           </SelectContent>
         </Select>

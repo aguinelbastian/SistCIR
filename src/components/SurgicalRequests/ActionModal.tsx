@@ -60,8 +60,8 @@ export function ActionModal({
   const showOpmeAction = status === 'budget_approved' && userRole === 'opme'
   const showNursingAction = status === 'materials_separated' && userRole === 'nursing'
 
-  const showCancelAction =
-    !isCanceled && !isCompleted && (userRole === 'nursing' || userId === surgeonId)
+  const showCancelAction = !isCanceled && (userRole === 'nursing' || userId === surgeonId)
+
   const showRescheduleAction =
     (status === 'canceled_by_hospital' && userRole === 'nursing') ||
     (status === 'canceled_by_surgeon' && userId === surgeonId)
@@ -251,7 +251,7 @@ export function ActionModal({
 
             {isCompleted && (
               <div className="inline-flex h-10 items-center justify-center rounded-md px-4 py-2 text-sm font-medium border w-full sm:w-auto bg-emerald-50 text-emerald-700 border-emerald-200">
-                Fluxo Concluído
+                Cirurgia Agendada
               </div>
             )}
 

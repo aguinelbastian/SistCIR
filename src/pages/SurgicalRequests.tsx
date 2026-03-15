@@ -107,11 +107,18 @@ export default function SurgicalRequestDashboard() {
     set_update_error('')
     try {
       await updateSurgeryStatus({ id, new_status: nextStatus })
-      toast.success(
-        nextStatus.includes('canceled')
-          ? 'Cirurgia cancelada com sucesso!'
-          : 'Status atualizado com sucesso!',
-      )
+
+      let message = 'Status atualizado com sucesso!'
+      if (nextStatus.includes('canceled')) {
+        message = 'Cirurgia cancelada com sucesso!'
+      } else if (
+        nextStatus === 'materials_separated' &&
+        selected_request_status.includes('canceled')
+      ) {
+        message = 'Cirurgia reagendada com sucesso!'
+      }
+
+      toast.success(message)
       set_modal_open(false)
       await applyFilters(false)
     } catch (err: any) {

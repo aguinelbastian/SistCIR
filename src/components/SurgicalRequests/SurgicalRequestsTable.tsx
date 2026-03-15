@@ -122,7 +122,7 @@ export function SurgicalRequestsTable({
                     ) : request.status === 'nursing_confirmed' ? (
                       <span className="inline-flex items-center text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
                         <Check className="w-3.5 h-3.5 mr-1" />
-                        Concluído
+                        Agendada
                       </span>
                     ) : (
                       <>

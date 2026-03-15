@@ -170,6 +170,8 @@ export type Database = {
         | 'materials_separated'
         | 'nursing_confirmed'
         | 'canceled'
+        | 'canceled_by_hospital'
+        | 'canceled_by_surgeon'
     }
     CompositeTypes: {
       [_ in never]: never
@@ -301,6 +303,8 @@ export const Constants = {
         'materials_separated',
         'nursing_confirmed',
         'canceled',
+        'canceled_by_hospital',
+        'canceled_by_surgeon',
       ],
     },
   },

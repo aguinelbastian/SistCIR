@@ -49308,7 +49308,7 @@ function FilterBar({ statusFilter, setStatusFilter, dateFrom, setDateFrom, dateT
 								"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:47:13",
 								"data-prohibitions": "[]",
 								value: "nursing_confirmed",
-								children: "Agendamento Confirmado"
+								children: "Cirurgia Agendada"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
 								"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:48:13",
@@ -49483,7 +49483,7 @@ function StatusBadge({ status }) {
 			color: "bg-amber-500 hover:bg-amber-600 text-white"
 		},
 		nursing_confirmed: {
-			label: "Enfermagem Confirmada",
+			label: "Cirurgia Agendada",
 			color: "bg-emerald-500 hover:bg-emerald-600 text-white"
 		},
 		canceled: {
@@ -49679,7 +49679,7 @@ function SurgicalRequestsTable({ requests, loading, userRole, userId, onRowClick
 											"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:124:25",
 											"data-prohibitions": "[editContent]",
 											className: "w-3.5 h-3.5 mr-1"
-										}), "Concluído"]
+										}), "Agendada"]
 									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 										request.status === "requested" && userRole === "finance" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
 											"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:130:27",
@@ -50102,7 +50102,7 @@ function ActionModal({ open, onOpenChange, requestId, surgeonId, userId, patient
 	const showFinanceAction = status === "requested" && userRole === "finance";
 	const showOpmeAction = status === "budget_approved" && userRole === "opme";
 	const showNursingAction = status === "materials_separated" && userRole === "nursing";
-	const showCancelAction = !isCanceled && !isCompleted && (userRole === "nursing" || userId === surgeonId);
+	const showCancelAction = !isCanceled && (userRole === "nursing" || userId === surgeonId);
 	const showRescheduleAction = status === "canceled_by_hospital" && userRole === "nursing" || status === "canceled_by_surgeon" && userId === surgeonId;
 	const handleCancel = () => {
 		onUpdateStatus(requestId, userRole === "nursing" ? "canceled_by_hospital" : "canceled_by_surgeon");
@@ -50374,7 +50374,7 @@ function ActionModal({ open, onOpenChange, requestId, surgeonId, userId, patient
 								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:253:15",
 								"data-prohibitions": "[]",
 								className: "inline-flex h-10 items-center justify-center rounded-md px-4 py-2 text-sm font-medium border w-full sm:w-auto bg-emerald-50 text-emerald-700 border-emerald-200",
-								children: "Fluxo Concluído"
+								children: "Cirurgia Agendada"
 							}),
 							isCanceled && !showRescheduleAction && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:259:15",
@@ -56741,7 +56741,10 @@ function SurgicalRequestDashboard() {
 				id,
 				new_status: nextStatus
 			});
-			toast.success(nextStatus.includes("canceled") ? "Cirurgia cancelada com sucesso!" : "Status atualizado com sucesso!");
+			let message = "Status atualizado com sucesso!";
+			if (nextStatus.includes("canceled")) message = "Cirurgia cancelada com sucesso!";
+			else if (nextStatus === "materials_separated" && selected_request_status.includes("canceled")) message = "Cirurgia reagendada com sucesso!";
+			toast.success(message);
 			set_modal_open(false);
 			await applyFilters(false);
 		} catch (err) {
@@ -56768,47 +56771,47 @@ function SurgicalRequestDashboard() {
 		}
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		"data-uid": "src/pages/SurgicalRequests.tsx:140:5",
+		"data-uid": "src/pages/SurgicalRequests.tsx:147:5",
 		"data-prohibitions": "[editContent]",
 		className: "flex flex-col h-full animate-fade-in-up",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				"data-uid": "src/pages/SurgicalRequests.tsx:141:7",
+				"data-uid": "src/pages/SurgicalRequests.tsx:148:7",
 				"data-prohibitions": "[editContent]",
 				className: "mb-6 flex flex-col md:flex-row md:items-start justify-between gap-4",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					"data-uid": "src/pages/SurgicalRequests.tsx:142:9",
+					"data-uid": "src/pages/SurgicalRequests.tsx:149:9",
 					"data-prohibitions": "[editContent]",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-						"data-uid": "src/pages/SurgicalRequests.tsx:143:11",
+						"data-uid": "src/pages/SurgicalRequests.tsx:150:11",
 						"data-prohibitions": "[]",
 						className: "text-2xl font-bold tracking-tight text-slate-900",
 						children: "Painel de Cirurgias"
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-						"data-uid": "src/pages/SurgicalRequests.tsx:144:11",
+						"data-uid": "src/pages/SurgicalRequests.tsx:151:11",
 						"data-prohibitions": "[editContent]",
 						className: "text-sm text-slate-500 mt-1",
 						children: ["Acompanhamento e gestão das solicitações cirúrgicas.", userRole && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-							"data-uid": "src/pages/SurgicalRequests.tsx:147:15",
+							"data-uid": "src/pages/SurgicalRequests.tsx:154:15",
 							"data-prohibitions": "[editContent]",
 							className: "ml-1 font-medium text-slate-700 bg-slate-100 px-2 py-0.5 rounded-full capitalize",
 							children: ["Acesso: ", userRole]
 						})]
 					})]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
-					"data-uid": "src/pages/SurgicalRequests.tsx:153:9",
+					"data-uid": "src/pages/SurgicalRequests.tsx:160:9",
 					"data-prohibitions": "[]",
 					onClick: () => setIsFormOpen(true),
 					className: "w-full md:w-auto",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, {
-						"data-uid": "src/pages/SurgicalRequests.tsx:154:11",
+						"data-uid": "src/pages/SurgicalRequests.tsx:161:11",
 						"data-prohibitions": "[editContent]",
 						className: "w-4 h-4 mr-2"
 					}), " Agendar Cirurgia"]
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FilterBar, {
-				"data-uid": "src/pages/SurgicalRequests.tsx:158:7",
+				"data-uid": "src/pages/SurgicalRequests.tsx:165:7",
 				"data-prohibitions": "[editContent]",
 				statusFilter: filter_status,
 				setStatusFilter: set_filter_status,
@@ -56819,7 +56822,7 @@ function SurgicalRequestDashboard() {
 				onFilter: () => applyFilters(true)
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SurgicalRequestsTable, {
-				"data-uid": "src/pages/SurgicalRequests.tsx:168:7",
+				"data-uid": "src/pages/SurgicalRequests.tsx:175:7",
 				"data-prohibitions": "[editContent]",
 				requests: surgical_requests_list,
 				loading,
@@ -56830,7 +56833,7 @@ function SurgicalRequestDashboard() {
 				actionLoadingId
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ActionModal, {
-				"data-uid": "src/pages/SurgicalRequests.tsx:178:7",
+				"data-uid": "src/pages/SurgicalRequests.tsx:185:7",
 				"data-prohibitions": "[editContent]",
 				open: modal_open,
 				onOpenChange: set_modal_open,
@@ -56846,7 +56849,7 @@ function SurgicalRequestDashboard() {
 				updateError: update_error
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SurgicalRequestForm, {
-				"data-uid": "src/pages/SurgicalRequests.tsx:193:7",
+				"data-uid": "src/pages/SurgicalRequests.tsx:200:7",
 				"data-prohibitions": "[editContent]",
 				open: isFormOpen,
 				onOpenChange: setIsFormOpen,
@@ -58634,4 +58637,4 @@ function App() {
 }));
 //#endregion
 
-//# sourceMappingURL=index-PsyvSWYK.js.map
+//# sourceMappingURL=index-0ivwyTXL.js.map

@@ -12,7 +12,7 @@ export function StatusBadge({ status }: { status: string }) {
       color: 'bg-amber-500 hover:bg-amber-600 text-white',
     },
     nursing_confirmed: {
-      label: 'Enfermagem Confirmada',
+      label: 'Cirurgia Agendada',
       color: 'bg-emerald-500 hover:bg-emerald-600 text-white',
     },
     canceled: {
