@@ -1,72 +1,106 @@
+import { Activity, Calendar, FileText, Home, LogOut, Settings, Users } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
-import { LayoutDashboard, Activity, Calendar, Settings, HeartPulse } from 'lucide-react'
+import { useAuth } from '@/hooks/use-auth'
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar'
-import { cn } from '@/lib/utils'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import avatarAguinel from '@/assets/avatar_aguinel-ea538.jpg'
+
+const navigation = [
+  { name: 'Dashboard', href: '/', icon: Home },
+  { name: 'Solicitações', href: '/requests', icon: FileText },
+  { name: 'Agendamentos', href: '/schedule', icon: Calendar },
+  { name: 'Equipe', href: '/team', icon: Users },
+  { name: 'Relatórios', href: '/reports', icon: Activity },
+]
 
 export function AppSidebar() {
   const location = useLocation()
+  const { user, role, signOut } = useAuth()
 
-  const navItems = [
-    { title: 'Painel', icon: LayoutDashboard, path: '#' },
-    { title: 'Procedimentos', icon: Activity, path: '/' },
-    { title: 'Agendamento', icon: Calendar, path: '#' },
-    { title: 'Configurações', icon: Settings, path: '#' },
-  ]
+  const handleSignOut = async () => {
+    await signOut()
+  }
+
+  const isAguinel = user?.email === 'aguinel@admin.com'
+  const displayName = isAguinel ? 'Aguinel' : user?.user_metadata?.full_name || user?.email
+  const displayAvatar = isAguinel ? avatarAguinel : user?.user_metadata?.avatar_url
 
   return (
-    <Sidebar className="border-r shadow-sm bg-white/80 backdrop-blur-md">
-      <SidebarHeader className="h-16 px-4 flex items-center justify-start border-b border-sidebar-border/50">
-        <Link to="/" className="flex items-center gap-2 font-semibold text-primary">
-          <HeartPulse className="h-6 w-6" />
-          <span className="text-lg">SurgiManage</span>
+    <Sidebar>
+      <SidebarHeader className="border-b px-4 py-4 h-16 flex items-center">
+        <Link to="/" className="flex items-center gap-2 font-bold text-xl text-primary">
+          <Activity className="h-6 w-6" />
+          <span>CirurgiaFlow</span>
         </Link>
       </SidebarHeader>
-      <SidebarContent className="py-4">
-        <SidebarMenu>
-          {navItems.map((item) => {
-            const isActive = location.pathname === item.path
-            return (
-              <SidebarMenuItem key={item.title}>
-                <SidebarMenuButton
-                  asChild
-                  isActive={isActive}
-                  className={cn(
-                    'mx-2 rounded-md transition-all',
-                    isActive
-                      ? 'bg-primary/10 text-primary font-medium'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
-                  )}
-                >
-                  <Link to={item.path}>
-                    <item.icon className="h-4 w-4" />
-                    <span>{item.title}</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            )
-          })}
-        </SidebarMenu>
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupLabel className="text-xs uppercase tracking-wider text-muted-foreground">
+            Menu Principal
+          </SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {navigation.map((item) => {
+                const isActive =
+                  location.pathname === item.href ||
+                  (location.pathname === '/' && item.href === '/requests')
+                return (
+                  <SidebarMenuItem key={item.name}>
+                    <SidebarMenuButton asChild isActive={isActive} tooltip={item.name}>
+                      <Link to={item.href}>
+                        <item.icon className="h-4 w-4" />
+                        <span>{item.name}</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                )
+              })}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="p-4 border-t border-sidebar-border/50">
-        <div className="flex items-center gap-3">
-          <img
-            src="https://img.usecurling.com/ppl/thumbnail?gender=female&seed=1"
-            alt="User"
-            className="w-8 h-8 rounded-full bg-slate-200"
-          />
-          <div className="flex flex-col">
-            <span className="text-sm font-medium text-slate-700">Dra. Silva</span>
-            <span className="text-xs text-slate-500">Administração</span>
+      <SidebarFooter className="border-t p-4 bg-muted/20">
+        {user ? (
+          <div className="flex flex-col gap-4">
+            <div className="flex items-center gap-3">
+              <Avatar className="h-10 w-10 border shadow-sm">
+                {displayAvatar && (
+                  <AvatarImage src={displayAvatar} alt={displayName} className="object-cover" />
+                )}
+                <AvatarFallback>{displayName?.charAt(0)?.toUpperCase() || 'U'}</AvatarFallback>
+              </Avatar>
+              <div className="flex flex-col overflow-hidden">
+                <span className="truncate text-sm font-semibold">{displayName}</span>
+                <span className="truncate text-xs text-muted-foreground capitalize">
+                  {role || 'User'}
+                </span>
+              </div>
+            </div>
+            <SidebarMenuButton
+              onClick={handleSignOut}
+              className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50 font-medium"
+            >
+              <LogOut className="h-4 w-4 mr-2" />
+              <span>Sair do sistema</span>
+            </SidebarMenuButton>
           </div>
-        </div>
+        ) : (
+          <div className="flex items-center gap-2 text-muted-foreground p-2">
+            <Settings className="h-4 w-4" />
+            <span className="text-sm">Acessando...</span>
+          </div>
+        )}
       </SidebarFooter>
     </Sidebar>
   )
