@@ -338,6 +338,8 @@ export const Constants = {
 // Table: surgical_requests
 //   Policy "surgical_requests_delete_policy" (DELETE, PERMISSIVE) roles={authenticated}
 //     USING: (auth.uid() = surgeon_id)
+//   Policy "surgical_requests_insert_policy" (INSERT, PERMISSIVE) roles={authenticated}
+//     WITH CHECK: ((surgeon_id = auth.uid()) OR (EXISTS ( SELECT 1    FROM user_roles   WHERE ((user_roles.user_id = auth.uid()) AND (user_roles.role = 'admin'::text)))))
 //   Policy "surgical_requests_select_policy" (SELECT, PERMISSIVE) roles={authenticated}
 //     USING: true
 //   Policy "surgical_requests_update_policy" (UPDATE, PERMISSIVE) roles={authenticated}

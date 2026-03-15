@@ -5,6 +5,7 @@ import NotFound from '@/pages/NotFound'
 import Login from '@/pages/Login'
 import SurgicalRequestDashboard from '@/pages/SurgicalRequests'
 import ProceduresPage from '@/pages/Index'
+import { ProceduresProvider } from '@/contexts/ProceduresContext'
 
 function App() {
   return (
@@ -19,7 +20,14 @@ function App() {
             <Route path="/requests" element={<Navigate to="/schedule" replace />} />
 
             <Route path="/schedule" element={<SurgicalRequestDashboard />} />
-            <Route path="/procedures" element={<ProceduresPage />} />
+            <Route
+              path="/procedures"
+              element={
+                <ProceduresProvider>
+                  <ProceduresPage />
+                </ProceduresProvider>
+              }
+            />
 
             <Route path="*" element={<NotFound />} />
           </Route>

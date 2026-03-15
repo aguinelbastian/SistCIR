@@ -56311,7 +56311,81 @@ function SurgicalRequestDashboard() {
 }
 //#endregion
 //#region src/contexts/ProceduresContext.tsx
+var initialMockData = [
+	{
+		id: "1",
+		name: "Apendicectomia",
+		setup_time_minutes: 15,
+		surgical_time_minutes: 45,
+		priority_weight: 8
+	},
+	{
+		id: "2",
+		name: "Cirurgia de Catarata",
+		setup_time_minutes: 10,
+		surgical_time_minutes: 20,
+		priority_weight: 4
+	},
+	{
+		id: "3",
+		name: "Artroplastia de Joelho",
+		setup_time_minutes: 30,
+		surgical_time_minutes: 120,
+		priority_weight: 6
+	},
+	{
+		id: "4",
+		name: "Colecistectomia Laparoscópica",
+		setup_time_minutes: 20,
+		surgical_time_minutes: 60,
+		priority_weight: 7
+	},
+	{
+		id: "5",
+		name: "Retirada de Cisto",
+		setup_time_minutes: 10,
+		surgical_time_minutes: 15,
+		priority_weight: 2
+	}
+];
 var ProceduresContext = (0, import_react.createContext)(void 0);
+function ProceduresProvider({ children }) {
+	const [procedures, setProcedures] = (0, import_react.useState)([]);
+	const [isLoading, setIsLoading] = (0, import_react.useState)(true);
+	(0, import_react.useEffect)(() => {
+		const timer = setTimeout(() => {
+			setProcedures(initialMockData.sort((a, b) => a.name.localeCompare(b.name)));
+			setIsLoading(false);
+		}, 800);
+		return () => clearTimeout(timer);
+	}, []);
+	const addProcedure = (data) => {
+		const newProcedure = {
+			...data,
+			id: Math.random().toString(36).substring(7)
+		};
+		setProcedures((prev) => [...prev, newProcedure]);
+		toast.success("Procedimento adicionado", { description: "O procedimento foi registrado com sucesso." });
+	};
+	const updateProcedure = (id, data) => {
+		setProcedures((prev) => prev.map((p) => p.id === id ? {
+			...p,
+			...data
+		} : p));
+		toast.success("Procedimento atualizado", { description: "As alterações foram salvas." });
+	};
+	const deleteProcedure = (id) => {
+		setProcedures((prev) => prev.filter((p) => p.id !== id));
+		toast.success("Procedimento excluído", { description: "O registro foi removido permanentemente." });
+	};
+	return import_react.createElement(ProceduresContext.Provider, { value: {
+		procedures,
+		isLoading,
+		addProcedure,
+		updateProcedure,
+		deleteProcedure
+	} }, children);
+}
 function useProcedures() {
 	const context = (0, import_react.useContext)(ProceduresContext);
 	if (!context) throw new Error("useProcedures must be used within a ProceduresProvider");
@@ -58587,77 +58661,81 @@ var ProceduresPage = () => {
 //#region src/App.tsx
 function App() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AuthProvider, {
-		"data-uid": "src/App.tsx:11:5",
+		"data-uid": "src/App.tsx:12:5",
 		"data-prohibitions": "[editContent]",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowserRouter, {
-			"data-uid": "src/App.tsx:12:7",
+			"data-uid": "src/App.tsx:13:7",
 			"data-prohibitions": "[editContent]",
 			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Routes, {
-				"data-uid": "src/App.tsx:13:9",
+				"data-uid": "src/App.tsx:14:9",
 				"data-prohibitions": "[editContent]",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Route, {
-					"data-uid": "src/App.tsx:14:11",
+					"data-uid": "src/App.tsx:15:11",
 					"data-prohibitions": "[editContent]",
 					element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Layout, {
-						"data-uid": "src/App.tsx:14:27",
+						"data-uid": "src/App.tsx:15:27",
 						"data-prohibitions": "[editContent]"
 					}),
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-							"data-uid": "src/App.tsx:15:13",
+							"data-uid": "src/App.tsx:16:13",
 							"data-prohibitions": "[editContent]",
 							path: "/login",
 							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Login, {
-								"data-uid": "src/App.tsx:15:43",
+								"data-uid": "src/App.tsx:16:43",
 								"data-prohibitions": "[editContent]"
-							})
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-							"data-uid": "src/App.tsx:18:13",
-							"data-prohibitions": "[editContent]",
-							path: "/",
-							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Navigate, {
-								"data-uid": "src/App.tsx:18:38",
-								"data-prohibitions": "[editContent]",
-								to: "/schedule",
-								replace: true
 							})
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
 							"data-uid": "src/App.tsx:19:13",
 							"data-prohibitions": "[editContent]",
-							path: "/requests",
+							path: "/",
 							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Navigate, {
-								"data-uid": "src/App.tsx:19:46",
+								"data-uid": "src/App.tsx:19:38",
 								"data-prohibitions": "[editContent]",
 								to: "/schedule",
 								replace: true
 							})
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-							"data-uid": "src/App.tsx:21:13",
+							"data-uid": "src/App.tsx:20:13",
 							"data-prohibitions": "[editContent]",
-							path: "/schedule",
-							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SurgicalRequestDashboard, {
-								"data-uid": "src/App.tsx:21:46",
-								"data-prohibitions": "[editContent]"
+							path: "/requests",
+							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Navigate, {
+								"data-uid": "src/App.tsx:20:46",
+								"data-prohibitions": "[editContent]",
+								to: "/schedule",
+								replace: true
 							})
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
 							"data-uid": "src/App.tsx:22:13",
 							"data-prohibitions": "[editContent]",
-							path: "/procedures",
-							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ProceduresPage, {
-								"data-uid": "src/App.tsx:22:48",
+							path: "/schedule",
+							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SurgicalRequestDashboard, {
+								"data-uid": "src/App.tsx:22:46",
 								"data-prohibitions": "[editContent]"
 							})
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-							"data-uid": "src/App.tsx:24:13",
+							"data-uid": "src/App.tsx:23:13",
+							"data-prohibitions": "[editContent]",
+							path: "/procedures",
+							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ProceduresProvider, {
+								"data-uid": "src/App.tsx:26:17",
+								"data-prohibitions": "[]",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ProceduresPage, {
+									"data-uid": "src/App.tsx:27:19",
+									"data-prohibitions": "[editContent]"
+								})
+							})
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
+							"data-uid": "src/App.tsx:32:13",
 							"data-prohibitions": "[editContent]",
 							path: "*",
 							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(NotFound, {
-								"data-uid": "src/App.tsx:24:38",
+								"data-uid": "src/App.tsx:32:38",
 								"data-prohibitions": "[editContent]"
 							})
 						})
@@ -58675,4 +58753,4 @@ function App() {
 }));
 //#endregion
 
-//# sourceMappingURL=index-DuKjyxac.js.map
+//# sourceMappingURL=index-B3s-2WKw.js.map
