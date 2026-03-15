@@ -32,8 +32,8 @@ serve(async (req) => {
       throw new Error('Não autorizado. Token inválido.')
     }
 
-    // Recebe os dados do frontend (SKIP)
-    const { targetUserId, newEmail, newPassword, isActive } = await req.json()
+    // Recebe os dados do frontend
+    const { targetUserId, newEmail, newPassword, isActive, role, photoUrl } = await req.json()
 
     if (!targetUserId) {
       throw new Error('ID do usuário alvo é obrigatório.')
@@ -49,6 +49,14 @@ serve(async (req) => {
       updateAuthData.password = newPassword
     }
 
+    if (role) {
+      const { data: existingUser } = await supabaseAdmin.auth.admin.getUserById(targetUserId)
+      updateAuthData.user_metadata = {
+        ...(existingUser?.user?.user_metadata || {}),
+        user_role: role,
+      }
+    }
+
     // Executa a atualização de credenciais (se houver)
     let updatedUserEmail = ''
     if (Object.keys(updateAuthData).length > 0) {
@@ -60,6 +68,23 @@ serve(async (req) => {
       // Se não atualizou credenciais, busca o email atual para o caso de envio de notificação
       const { data: userData } = await supabaseAdmin.auth.admin.getUserById(targetUserId)
       updatedUserEmail = userData?.user?.email || ''
+    }
+
+    // Atualiza a tabela user_roles se o papel mudou
+    if (role) {
+      const { error: roleErr } = await supabaseAdmin
+        .from('user_roles')
+        .upsert({ user_id: targetUserId, role }, { onConflict: 'user_id' })
+      if (roleErr) throw roleErr
+    }
+
+    // Atualiza a foto do perfil se necessário
+    if (photoUrl) {
+      const { error: profileErr } = await supabaseAdmin
+        .from('profiles')
+        .update({ photo_url: photoUrl })
+        .eq('id', targetUserId)
+      if (profileErr) throw profileErr
     }
 
     // 2. Disparo de E-mail de Ativação (Onboarding)
@@ -102,7 +127,7 @@ serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       status: 200,
     })
-  } catch (error) {
+  } catch (error: any) {
     console.error('Erro na Edge Function:', error.message)
     return new Response(JSON.stringify({ error: error.message }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

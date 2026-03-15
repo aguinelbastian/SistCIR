@@ -84,6 +84,29 @@ export function EditUserModal({ user, open, onOpenChange, onSuccess }: EditUserM
         photoUrl = publicUrlData.publicUrl
       }
 
+      const payload: any = {
+        targetUserId: user.id,
+      }
+
+      if (newEmail.trim() !== user.email) {
+        payload.newEmail = newEmail.trim()
+      }
+
+      if (newRole !== user.role) {
+        payload.role = newRole
+      }
+
+      if (photoUrl !== user.photo_url) {
+        payload.photoUrl = photoUrl
+      }
+
+      if (Object.keys(payload).length === 1) {
+        // Only targetUserId present, nothing changed
+        onOpenChange(false)
+        setIsLoading(false)
+        return
+      }
+
       const res = await fetch(
         'https://iumxxwtcohabjgynxciv.supabase.co/functions/v1/admin-manage-users',
         {
@@ -92,12 +115,7 @@ export function EditUserModal({ user, open, onOpenChange, onSuccess }: EditUserM
             'Content-Type': 'application/json',
             Authorization: `Bearer ${token}`,
           },
-          body: JSON.stringify({
-            targetUserId: user.id,
-            newEmail: newEmail.trim(),
-            newRole: newRole,
-            photoUrl: photoUrl !== user.photo_url ? photoUrl : undefined,
-          }),
+          body: JSON.stringify(payload),
         },
       )
 
@@ -107,7 +125,7 @@ export function EditUserModal({ user, open, onOpenChange, onSuccess }: EditUserM
         throw new Error(data.error || 'Erro ao processar a atualização do usuário.')
       }
 
-      toast.success('Perfil atualizado com sucesso!')
+      toast.success('Função e perfil atualizados com sucesso!')
       onSuccess()
       onOpenChange(false)
     } catch (error: any) {

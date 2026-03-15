@@ -58383,22 +58383,26 @@ function EditUserModal({ user, open, onOpenChange, onSuccess }) {
 				const { data: publicUrlData } = supabase.storage.from("avatars").getPublicUrl(fileName);
 				photoUrl = publicUrlData.publicUrl;
 			}
+			const payload = { targetUserId: user.id };
+			if (newEmail.trim() !== user.email) payload.newEmail = newEmail.trim();
+			if (newRole !== user.role) payload.role = newRole;
+			if (photoUrl !== user.photo_url) payload.photoUrl = photoUrl;
+			if (Object.keys(payload).length === 1) {
+				onOpenChange(false);
+				setIsLoading(false);
+				return;
+			}
 			const res = await fetch("https://iumxxwtcohabjgynxciv.supabase.co/functions/v1/admin-manage-users", {
 				method: "POST",
 				headers: {
 					"Content-Type": "application/json",
 					Authorization: `Bearer ${token}`
 				},
-				body: JSON.stringify({
-					targetUserId: user.id,
-					newEmail: newEmail.trim(),
-					newRole,
-					photoUrl: photoUrl !== user.photo_url ? photoUrl : void 0
-				})
+				body: JSON.stringify(payload)
 			});
 			const data = await res.json();
 			if (!res.ok) throw new Error(data.error || "Erro ao processar a atualização do usuário.");
-			toast.success("Perfil atualizado com sucesso!");
+			toast.success("Função e perfil atualizados com sucesso!");
 			onSuccess();
 			onOpenChange(false);
 		} catch (error) {
@@ -58409,24 +58413,24 @@ function EditUserModal({ user, open, onOpenChange, onSuccess }) {
 	};
 	const hasChanges = newEmail !== user?.email || newRole !== (user?.role || void 0) || photoFile !== null;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, {
-		"data-uid": "src/components/users/EditUserModal.tsx:124:5",
+		"data-uid": "src/components/users/EditUserModal.tsx:142:5",
 		"data-prohibitions": "[editContent]",
 		open,
 		onOpenChange,
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogContent, {
-			"data-uid": "src/components/users/EditUserModal.tsx:125:7",
+			"data-uid": "src/components/users/EditUserModal.tsx:143:7",
 			"data-prohibitions": "[editContent]",
 			className: "sm:max-w-[425px] max-h-[90vh] overflow-y-auto",
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogHeader, {
-					"data-uid": "src/components/users/EditUserModal.tsx:126:9",
+					"data-uid": "src/components/users/EditUserModal.tsx:144:9",
 					"data-prohibitions": "[editContent]",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogTitle, {
-						"data-uid": "src/components/users/EditUserModal.tsx:127:11",
+						"data-uid": "src/components/users/EditUserModal.tsx:145:11",
 						"data-prohibitions": "[]",
 						children: "Editar Perfil do Usuário"
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogDescription, {
-						"data-uid": "src/components/users/EditUserModal.tsx:128:11",
+						"data-uid": "src/components/users/EditUserModal.tsx:146:11",
 						"data-prohibitions": "[editContent]",
 						children: [
 							"Atualize os dados de identificação e acesso de ",
@@ -58436,34 +58440,34 @@ function EditUserModal({ user, open, onOpenChange, onSuccess }) {
 					})]
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					"data-uid": "src/components/users/EditUserModal.tsx:132:9",
+					"data-uid": "src/components/users/EditUserModal.tsx:150:9",
 					"data-prohibitions": "[editContent]",
 					className: "grid gap-4 py-4",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/components/users/EditUserModal.tsx:133:11",
+							"data-uid": "src/components/users/EditUserModal.tsx:151:11",
 							"data-prohibitions": "[editContent]",
 							className: "flex flex-col items-center justify-center space-y-3 mb-2",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Avatar, {
-								"data-uid": "src/components/users/EditUserModal.tsx:134:13",
+								"data-uid": "src/components/users/EditUserModal.tsx:152:13",
 								"data-prohibitions": "[editContent]",
 								className: "w-20 h-20 border-2 border-muted shadow-sm",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AvatarImage, {
-									"data-uid": "src/components/users/EditUserModal.tsx:135:15",
+									"data-uid": "src/components/users/EditUserModal.tsx:153:15",
 									"data-prohibitions": "[editContent]",
 									src: photoPreview || "",
 									className: "object-cover"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AvatarFallback, {
-									"data-uid": "src/components/users/EditUserModal.tsx:136:15",
+									"data-uid": "src/components/users/EditUserModal.tsx:154:15",
 									"data-prohibitions": "[editContent]",
 									className: "bg-slate-100 text-slate-400",
 									children: user?.name ? user.name.charAt(0).toUpperCase() : "U"
 								})]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								"data-uid": "src/components/users/EditUserModal.tsx:140:13",
+								"data-uid": "src/components/users/EditUserModal.tsx:158:13",
 								"data-prohibitions": "[editContent]",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-									"data-uid": "src/components/users/EditUserModal.tsx:141:15",
+									"data-uid": "src/components/users/EditUserModal.tsx:159:15",
 									"data-prohibitions": "[editContent]",
 									type: "file",
 									id: "edit_photo",
@@ -58471,12 +58475,12 @@ function EditUserModal({ user, open, onOpenChange, onSuccess }) {
 									className: "hidden",
 									onChange: handlePhotoChange
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Label$2, {
-									"data-uid": "src/components/users/EditUserModal.tsx:148:15",
+									"data-uid": "src/components/users/EditUserModal.tsx:166:15",
 									"data-prohibitions": "[editContent]",
 									htmlFor: "edit_photo",
 									className: "cursor-pointer inline-flex items-center justify-center gap-2 rounded-md text-xs font-medium border bg-transparent hover:bg-accent h-8 px-3",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, {
-										"data-uid": "src/components/users/EditUserModal.tsx:152:17",
+										"data-uid": "src/components/users/EditUserModal.tsx:170:17",
 										"data-prohibitions": "[editContent]",
 										className: "w-3 h-3"
 									}), photoPreview ? "Trocar Foto" : "Adicionar Foto"]
@@ -58484,16 +58488,16 @@ function EditUserModal({ user, open, onOpenChange, onSuccess }) {
 							})]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/components/users/EditUserModal.tsx:158:11",
+							"data-uid": "src/components/users/EditUserModal.tsx:176:11",
 							"data-prohibitions": "[]",
 							className: "grid gap-2",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$2, {
-								"data-uid": "src/components/users/EditUserModal.tsx:159:13",
+								"data-uid": "src/components/users/EditUserModal.tsx:177:13",
 								"data-prohibitions": "[]",
 								htmlFor: "email",
 								children: "E-mail de Acesso"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-								"data-uid": "src/components/users/EditUserModal.tsx:160:13",
+								"data-uid": "src/components/users/EditUserModal.tsx:178:13",
 								"data-prohibitions": "[editContent]",
 								id: "email",
 								type: "email",
@@ -58503,64 +58507,64 @@ function EditUserModal({ user, open, onOpenChange, onSuccess }) {
 							})]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/components/users/EditUserModal.tsx:168:11",
+							"data-uid": "src/components/users/EditUserModal.tsx:186:11",
 							"data-prohibitions": "[]",
 							className: "grid gap-2",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$2, {
-								"data-uid": "src/components/users/EditUserModal.tsx:169:13",
+								"data-uid": "src/components/users/EditUserModal.tsx:187:13",
 								"data-prohibitions": "[]",
 								htmlFor: "role",
 								children: "Função (Role)"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Select$1, {
-								"data-uid": "src/components/users/EditUserModal.tsx:170:13",
+								"data-uid": "src/components/users/EditUserModal.tsx:188:13",
 								"data-prohibitions": "[]",
 								value: newRole,
 								onValueChange: setNewRole,
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectTrigger, {
-									"data-uid": "src/components/users/EditUserModal.tsx:171:15",
+									"data-uid": "src/components/users/EditUserModal.tsx:189:15",
 									"data-prohibitions": "[]",
 									id: "role",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectValue, {
-										"data-uid": "src/components/users/EditUserModal.tsx:172:17",
+										"data-uid": "src/components/users/EditUserModal.tsx:190:17",
 										"data-prohibitions": "[editContent]",
 										placeholder: "Selecione uma função"
 									})
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(SelectContent, {
-									"data-uid": "src/components/users/EditUserModal.tsx:174:15",
+									"data-uid": "src/components/users/EditUserModal.tsx:192:15",
 									"data-prohibitions": "[]",
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
-											"data-uid": "src/components/users/EditUserModal.tsx:175:17",
+											"data-uid": "src/components/users/EditUserModal.tsx:193:17",
 											"data-prohibitions": "[]",
 											value: "surgeon",
 											children: "Cirurgião (surgeon)"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
-											"data-uid": "src/components/users/EditUserModal.tsx:176:17",
+											"data-uid": "src/components/users/EditUserModal.tsx:194:17",
 											"data-prohibitions": "[]",
 											value: "finance",
 											children: "Financeiro (finance)"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
-											"data-uid": "src/components/users/EditUserModal.tsx:177:17",
+											"data-uid": "src/components/users/EditUserModal.tsx:195:17",
 											"data-prohibitions": "[]",
 											value: "opme",
 											children: "OPME (opme)"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
-											"data-uid": "src/components/users/EditUserModal.tsx:178:17",
+											"data-uid": "src/components/users/EditUserModal.tsx:196:17",
 											"data-prohibitions": "[]",
 											value: "nursing",
 											children: "Enfermagem (nursing)"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
-											"data-uid": "src/components/users/EditUserModal.tsx:179:17",
+											"data-uid": "src/components/users/EditUserModal.tsx:197:17",
 											"data-prohibitions": "[]",
 											value: "admin",
 											children: "Administrador (admin)"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
-											"data-uid": "src/components/users/EditUserModal.tsx:180:17",
+											"data-uid": "src/components/users/EditUserModal.tsx:198:17",
 											"data-prohibitions": "[]",
 											value: "superusuario",
 											children: "Superusuário (superusuario)"
@@ -58572,15 +58576,15 @@ function EditUserModal({ user, open, onOpenChange, onSuccess }) {
 					]
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogFooter, {
-					"data-uid": "src/components/users/EditUserModal.tsx:185:9",
+					"data-uid": "src/components/users/EditUserModal.tsx:203:9",
 					"data-prohibitions": "[editContent]",
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
-						"data-uid": "src/components/users/EditUserModal.tsx:186:11",
+						"data-uid": "src/components/users/EditUserModal.tsx:204:11",
 						"data-prohibitions": "[editContent]",
 						onClick: handleSave,
 						disabled: isLoading || !hasChanges,
 						children: [isLoading && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, {
-							"data-uid": "src/components/users/EditUserModal.tsx:187:27",
+							"data-uid": "src/components/users/EditUserModal.tsx:205:27",
 							"data-prohibitions": "[editContent]",
 							className: "mr-2 h-4 w-4 animate-spin"
 						}), "Salvar Alterações"]
@@ -60879,4 +60883,4 @@ function App() {
 }));
 //#endregion
 
-//# sourceMappingURL=index-BIUBP-Mh.js.map
+//# sourceMappingURL=index-CB01sgYw.js.map
