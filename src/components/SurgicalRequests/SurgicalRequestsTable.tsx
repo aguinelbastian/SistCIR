@@ -11,7 +11,17 @@ import {
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { StatusBadge, PriorityBadge } from './Badges'
-import { SurgicalRequestRecord } from './ActionModal'
+
+export interface SurgicalRequestRecord {
+  id: string
+  patient_name: string
+  medical_record: string
+  status: string
+  requested_date: string
+  slot_start_time: string
+  priority_level: number
+  procedures: { name: string } | null
+}
 
 interface SurgicalRequestsTableProps {
   requests: SurgicalRequestRecord[]

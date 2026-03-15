@@ -1774,6 +1774,11 @@ body{
   background-color: hsl(var(--primary) / 0.1);
 }
 
+.bg-red-50{
+  --tw-bg-opacity: 1;
+  background-color: rgb(254 242 242 / var(--tw-bg-opacity, 1));
+}
+
 .bg-rose-500{
   --tw-bg-opacity: 1;
   background-color: rgb(244 63 94 / var(--tw-bg-opacity, 1));
@@ -2186,6 +2191,11 @@ body{
 
 .text-primary-foreground{
   color: hsl(var(--primary-foreground));
+}
+
+.text-red-600{
+  --tw-text-opacity: 1;
+  color: rgb(220 38 38 / var(--tw-text-opacity, 1));
 }
 
 .text-rose-600{

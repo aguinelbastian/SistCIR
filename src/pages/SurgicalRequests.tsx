@@ -4,22 +4,32 @@ import { toast } from 'sonner'
 import { supabase } from '@/lib/supabase/client'
 import { useAuth } from '@/hooks/use-auth'
 import { FilterBar } from '@/components/SurgicalRequests/FilterBar'
-import { SurgicalRequestsTable } from '@/components/SurgicalRequests/SurgicalRequestsTable'
-import { ActionModal, SurgicalRequestRecord } from '@/components/SurgicalRequests/ActionModal'
+import {
+  SurgicalRequestsTable,
+  SurgicalRequestRecord,
+} from '@/components/SurgicalRequests/SurgicalRequestsTable'
+import { ActionModal } from '@/components/SurgicalRequests/ActionModal'
 
-export default function SurgicalRequestsPage() {
+export default function SurgicalRequestDashboard() {
   const { userRole } = useAuth()
   const [requests, setRequests] = useState<SurgicalRequestRecord[]>([])
   const [loading, setLoading] = useState(true)
 
-  // Filters
-  const [statusFilter, setStatusFilter] = useState('all')
-  const [dateFrom, setDateFrom] = useState<Date>()
-  const [dateTo, setDateTo] = useState<Date>()
+  // Filter States
+  const [filter_status, set_filter_status] = useState<string | null>(null)
+  const [filter_date_from, set_filter_date_from] = useState<Date | null>(null)
+  const [filter_date_to, set_filter_date_to] = useState<Date | null>(null)
 
-  // Modal State
-  const [modalOpen, setModalOpen] = useState(false)
-  const [selectedRequest, setSelectedRequest] = useState<SurgicalRequestRecord | null>(null)
+  // Selection & Modal States
+  const [modal_open, set_modal_open] = useState(false)
+  const [selected_request_id, set_selected_request_id] = useState<string | null>(null)
+  const [selected_request_patient_name, set_selected_request_patient_name] = useState('')
+  const [selected_request_medical_record, set_selected_request_medical_record] = useState('')
+  const [selected_request_status, set_selected_request_status] = useState('')
+
+  // Action Feedback States
+  const [update_loading, set_update_loading] = useState(false)
+  const [update_error, set_update_error] = useState('')
 
   const fetchRequests = useCallback(async () => {
     setLoading(true)
@@ -28,14 +38,14 @@ export default function SurgicalRequestsPage() {
       .select('*, procedures(name)')
       .order('requested_date', { ascending: true })
 
-    if (statusFilter && statusFilter !== 'all') {
-      query = query.eq('status', statusFilter)
+    if (filter_status) {
+      query = query.eq('status', filter_status)
     }
-    if (dateFrom) {
-      query = query.gte('requested_date', format(dateFrom, 'yyyy-MM-dd'))
+    if (filter_date_from) {
+      query = query.gte('requested_date', format(filter_date_from, 'yyyy-MM-dd'))
     }
-    if (dateTo) {
-      query = query.lte('requested_date', format(dateTo, 'yyyy-MM-dd'))
+    if (filter_date_to) {
+      query = query.lte('requested_date', format(filter_date_to, 'yyyy-MM-dd'))
     }
 
     const { data, error } = await query
@@ -46,29 +56,40 @@ export default function SurgicalRequestsPage() {
       setRequests((data as any) || [])
     }
     setLoading(false)
-  }, [statusFilter, dateFrom, dateTo])
+  }, [filter_status, filter_date_from, filter_date_to])
 
   useEffect(() => {
     fetchRequests()
   }, [fetchRequests])
 
   const handleActionClick = (req: SurgicalRequestRecord) => {
-    setSelectedRequest(req)
-    setModalOpen(true)
+    set_selected_request_id(req.id)
+    set_selected_request_patient_name(req.patient_name)
+    set_selected_request_medical_record(req.medical_record)
+    set_selected_request_status(req.status || '')
+    set_update_error('')
+    set_modal_open(true)
   }
 
   const handleUpdateStatus = async (id: string, nextStatus: string) => {
-    setModalOpen(false)
-    const { error } = await supabase
-      .from('surgical_requests')
-      .update({ status: nextStatus as any })
-      .eq('id', id)
+    set_update_loading(true)
+    set_update_error('')
+    try {
+      const { error } = await supabase
+        .from('surgical_requests')
+        .update({ status: nextStatus as any })
+        .eq('id', id)
 
-    if (error) {
-      toast.error('Ação não permitida', { description: error.message })
-    } else {
+      if (error) throw error
+
       toast.success('Status atualizado com sucesso!')
+      set_modal_open(false)
       fetchRequests()
+    } catch (err: any) {
+      set_update_error(err.message || 'Ocorreu um erro ao atualizar a solicitação.')
+      toast.error('Ação não permitida', { description: err.message })
+    } finally {
+      set_update_loading(false)
     }
   }
 
@@ -87,12 +108,12 @@ export default function SurgicalRequestsPage() {
       </div>
 
       <FilterBar
-        statusFilter={statusFilter}
-        setStatusFilter={setStatusFilter}
-        dateFrom={dateFrom}
-        setDateFrom={setDateFrom}
-        dateTo={dateTo}
-        setDateTo={setDateTo}
+        statusFilter={filter_status}
+        setStatusFilter={set_filter_status}
+        dateFrom={filter_date_from}
+        setDateFrom={set_filter_date_from}
+        dateTo={filter_date_to}
+        setDateTo={set_filter_date_to}
         onFilter={fetchRequests}
       />
 
@@ -103,11 +124,16 @@ export default function SurgicalRequestsPage() {
       />
 
       <ActionModal
-        open={modalOpen}
-        onOpenChange={setModalOpen}
-        request={selectedRequest}
+        open={modal_open}
+        onOpenChange={set_modal_open}
+        requestId={selected_request_id}
+        patientName={selected_request_patient_name}
+        medicalRecord={selected_request_medical_record}
+        status={selected_request_status}
         userRole={userRole}
         onUpdateStatus={handleUpdateStatus}
+        updateLoading={update_loading}
+        updateError={update_error}
       />
     </div>
   )

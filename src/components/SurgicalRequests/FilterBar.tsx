@@ -10,12 +10,12 @@ import { DatePicker } from '@/components/ui/date-picker'
 import { Filter } from 'lucide-react'
 
 interface FilterBarProps {
-  statusFilter: string
-  setStatusFilter: (val: string) => void
-  dateFrom?: Date
-  setDateFrom: (d?: Date) => void
-  dateTo?: Date
-  setDateTo: (d?: Date) => void
+  statusFilter: string | null
+  setStatusFilter: (val: string | null) => void
+  dateFrom: Date | null
+  setDateFrom: (d: Date | null) => void
+  dateTo: Date | null
+  setDateTo: (d: Date | null) => void
   onFilter: () => void
 }
 
@@ -32,7 +32,10 @@ export function FilterBar({
     <div className="bg-white border rounded-lg p-4 shadow-sm mb-6 flex flex-col md:flex-row gap-4 items-end">
       <div className="w-full md:w-64">
         <label className="text-xs font-semibold text-slate-500 mb-1.5 block">Status</label>
-        <Select value={statusFilter} onValueChange={setStatusFilter}>
+        <Select
+          value={statusFilter || 'all'}
+          onValueChange={(val) => setStatusFilter(val === 'all' ? null : val)}
+        >
           <SelectTrigger>
             <SelectValue placeholder="Selecione o status" />
           </SelectTrigger>
@@ -50,8 +53,8 @@ export function FilterBar({
         <label className="text-xs font-semibold text-slate-500 mb-1.5 block">Data Início</label>
         <DatePicker
           id="filter_date_from"
-          date={dateFrom}
-          setDate={setDateFrom}
+          date={dateFrom || undefined}
+          setDate={(d) => setDateFrom(d || null)}
           placeholder="Selecionar..."
         />
       </div>
@@ -60,8 +63,8 @@ export function FilterBar({
         <label className="text-xs font-semibold text-slate-500 mb-1.5 block">Data Fim</label>
         <DatePicker
           id="filter_date_to"
-          date={dateTo}
-          setDate={setDateTo}
+          date={dateTo || undefined}
+          setDate={(d) => setDateTo(d || null)}
           placeholder="Selecionar..."
         />
       </div>
