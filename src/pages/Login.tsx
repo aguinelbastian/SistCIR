@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useAuth } from '@/hooks/use-auth'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -13,14 +14,6 @@ import {
 } from '@/components/ui/card'
 import { Activity, Lock, Mail, Users } from 'lucide-react'
 import { toast } from 'sonner'
-
-const testUsers = [
-  { role: 'Admin', email: 'aguinel@admin.com', label: 'Aguinel (Admin)' },
-  { role: 'Finance', email: 'financeiro@cirurgiaflow.com', label: 'Financeiro' },
-  { role: 'OPME', email: 'opme@cirurgiaflow.com', label: 'OPME' },
-  { role: 'Nursing', email: 'enfermagem@cirurgiaflow.com', label: 'Enfermagem' },
-  { role: 'Surgeon', email: 'cirurgiao@cirurgiaflow.com', label: 'Cirurgião' },
-]
 
 export default function Login() {
   const [email, setEmail] = useState('')
@@ -41,20 +34,6 @@ export default function Login() {
 
     if (error) {
       toast.error('Credenciais inválidas ou conta não encontrada.')
-    } else {
-      toast.success('Acesso liberado. Bem-vindo!')
-    }
-  }
-
-  const handleQuickLogin = async (testEmail: string) => {
-    setEmail(testEmail)
-    setPassword('password123') // Default mock password for seed users
-    setIsLoading(true)
-    const { error } = await signIn(testEmail, 'password123')
-    setIsLoading(false)
-
-    if (error) {
-      toast.error('Credenciais inválidas para o usuário de teste.')
     } else {
       toast.success('Acesso liberado. Bem-vindo!')
     }
@@ -124,32 +103,24 @@ export default function Login() {
           </CardFooter>
         </form>
 
-        <div className="px-6 pb-6 pt-2">
-          <div className="relative mb-6">
+        <div className="px-6 pb-6 pt-2 text-center">
+          <div className="relative mb-6 mt-2">
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-muted"></div>
             </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-card px-2 text-muted-foreground flex items-center gap-1">
-                <Users className="w-3 h-3" /> Usuários de Teste
+            <div className="relative flex justify-center text-xs uppercase font-medium tracking-wider">
+              <span className="bg-card px-3 text-muted-foreground flex items-center gap-1">
+                É Médico?
               </span>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {testUsers.map((u) => (
-              <Button
-                key={u.email}
-                type="button"
-                variant="outline"
-                size="sm"
-                className="text-xs h-8 text-slate-600 hover:text-slate-900 bg-slate-50 hover:bg-slate-100"
-                onClick={() => handleQuickLogin(u.email)}
-                disabled={isLoading}
-              >
-                {u.label}
-              </Button>
-            ))}
-          </div>
+          <Button
+            variant="outline"
+            className="w-full h-11 border-primary/20 hover:bg-primary/5 text-primary"
+            asChild
+          >
+            <Link to="/register">Cadastrar Novo Cirurgião</Link>
+          </Button>
         </div>
       </Card>
     </div>

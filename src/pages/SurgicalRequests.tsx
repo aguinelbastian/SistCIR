@@ -33,6 +33,7 @@ export default function SurgicalRequestDashboard() {
   const [selected_request_surgeon_id, set_selected_request_surgeon_id] = useState<string | null>(
     null,
   )
+  const [selected_request_surgeon_name, set_selected_request_surgeon_name] = useState('')
   const [selected_request_patient_name, set_selected_request_patient_name] = useState('')
   const [selected_request_medical_record, set_selected_request_medical_record] = useState('')
   const [selected_request_status, set_selected_request_status] = useState('')
@@ -47,7 +48,7 @@ export default function SurgicalRequestDashboard() {
       if (showLoading) setLoading(true)
       let query = supabase
         .from('surgical_requests')
-        .select('*, procedures(name)')
+        .select('*, procedures(name), profiles!fk_surgeon_profile(name, email)')
         .order('requested_date', { ascending: true })
 
       if (filter_status) {
@@ -97,6 +98,7 @@ export default function SurgicalRequestDashboard() {
     set_selected_request_medical_record(req.medical_record)
     set_selected_request_status(req.status || '')
     set_selected_request_surgeon_id(req.surgeon_id || null)
+    set_selected_request_surgeon_name(req.profiles?.name || req.profiles?.email || 'Não informado')
     set_update_error('')
     set_modal_open(true)
   }
@@ -187,6 +189,7 @@ export default function SurgicalRequestDashboard() {
         onOpenChange={set_modal_open}
         requestId={selected_request_id}
         surgeonId={selected_request_surgeon_id}
+        surgeonName={selected_request_surgeon_name}
         userId={user?.id}
         patientName={selected_request_patient_name}
         medicalRecord={selected_request_medical_record}

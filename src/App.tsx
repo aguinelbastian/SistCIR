@@ -3,6 +3,7 @@ import { AuthProvider } from '@/hooks/use-auth'
 import Layout from '@/components/Layout'
 import NotFound from '@/pages/NotFound'
 import Login from '@/pages/Login'
+import Register from '@/pages/Register'
 import WaitingApproval from '@/pages/WaitingApproval'
 import SurgicalRequestDashboard from '@/pages/SurgicalRequests'
 import ProceduresPage from '@/pages/Index'
@@ -16,6 +17,7 @@ function App() {
         <Routes>
           <Route element={<Layout />}>
             <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
             <Route path="/waiting-approval" element={<WaitingApproval />} />
 
             {/* Consolidate redundant routes to the primary dashboard */}

@@ -18,6 +18,7 @@ export interface SurgicalRequestRecord {
   procedure_id?: string
   procedures?: { name: string }
   surgeon_id?: string
+  profiles?: { name: string; email: string }
   requested_date?: string
   status: string
   created_at?: string
@@ -82,6 +83,7 @@ export function SurgicalRequestsTable({
           <TableRow className="bg-muted/30">
             <TableHead className="font-semibold text-foreground">Paciente</TableHead>
             <TableHead className="font-semibold text-foreground">Procedimento</TableHead>
+            <TableHead className="font-semibold text-foreground">Cirurgião</TableHead>
             <TableHead className="font-semibold text-foreground">Data Prevista</TableHead>
             <TableHead className="font-semibold text-foreground">Status</TableHead>
             <TableHead className="text-right font-semibold text-foreground">Ações</TableHead>
@@ -105,6 +107,9 @@ export function SurgicalRequestsTable({
                 </TableCell>
                 <TableCell className="text-muted-foreground">
                   {request.procedures?.name || 'Não informado'}
+                </TableCell>
+                <TableCell className="text-muted-foreground font-medium">
+                  {request.profiles?.name || request.profiles?.email || 'Não informado'}
                 </TableCell>
                 <TableCell className="text-muted-foreground">
                   {formatLocalDate(request.requested_date)}

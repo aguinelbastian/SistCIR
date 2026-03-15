@@ -31373,6 +31373,13 @@ var Activity = createLucideIcon("activity", [["path", {
 	d: "M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2",
 	key: "169zse"
 }]]);
+var ArrowLeft = createLucideIcon("arrow-left", [["path", {
+	d: "m12 19-7-7 7-7",
+	key: "1l729n"
+}], ["path", {
+	d: "M19 12H5",
+	key: "x3x0zl"
+}]]);
 var ArrowUpDown = createLucideIcon("arrow-up-down", [
 	["path", {
 		d: "m21 16-4 4-4-4",
@@ -31671,6 +31678,20 @@ var Trash2 = createLucideIcon("trash-2", [
 	["path", {
 		d: "M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2",
 		key: "e791ji"
+	}]
+]);
+var Upload = createLucideIcon("upload", [
+	["path", {
+		d: "M12 3v12",
+		key: "1x0j5s"
+	}],
+	["path", {
+		d: "m17 8-5-5-5 5",
+		key: "7q97r8"
+	}],
+	["path", {
+		d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4",
+		key: "ih7n3h"
 	}]
 ]);
 var Users$1 = createLucideIcon("users", [
@@ -40084,33 +40105,6 @@ var CardFooter = import_react.forwardRef(({ className, ...props }, ref) => /* @_
 CardFooter.displayName = "CardFooter";
 //#endregion
 //#region src/pages/Login.tsx
-var testUsers = [
-	{
-		role: "Admin",
-		email: "aguinel@admin.com",
-		label: "Aguinel (Admin)"
-	},
-	{
-		role: "Finance",
-		email: "financeiro@cirurgiaflow.com",
-		label: "Financeiro"
-	},
-	{
-		role: "OPME",
-		email: "opme@cirurgiaflow.com",
-		label: "OPME"
-	},
-	{
-		role: "Nursing",
-		email: "enfermagem@cirurgiaflow.com",
-		label: "Enfermagem"
-	},
-	{
-		role: "Surgeon",
-		email: "cirurgiao@cirurgiaflow.com",
-		label: "Cirurgião"
-	}
-];
 function Login() {
 	const [email, setEmail] = (0, import_react.useState)("");
 	const [password, setPassword] = (0, import_react.useState)("");
@@ -40128,48 +40122,39 @@ function Login() {
 		if (error) toast.error("Credenciais inválidas ou conta não encontrada.");
 		else toast.success("Acesso liberado. Bem-vindo!");
 	};
-	const handleQuickLogin = async (testEmail) => {
-		setEmail(testEmail);
-		setPassword("password123");
-		setIsLoading(true);
-		const { error } = await signIn(testEmail, "password123");
-		setIsLoading(false);
-		if (error) toast.error("Credenciais inválidas para o usuário de teste.");
-		else toast.success("Acesso liberado. Bem-vindo!");
-	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		"data-uid": "src/pages/Login.tsx:64:5",
+		"data-uid": "src/pages/Login.tsx:43:5",
 		"data-prohibitions": "[editContent]",
 		className: "flex min-h-screen w-full items-center justify-center bg-gradient-to-br from-background to-muted p-4",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Card, {
-			"data-uid": "src/pages/Login.tsx:65:7",
+			"data-uid": "src/pages/Login.tsx:44:7",
 			"data-prohibitions": "[editContent]",
 			className: "w-full max-w-md shadow-2xl border-primary/10 animate-fade-in-up duration-500",
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardHeader, {
-					"data-uid": "src/pages/Login.tsx:66:9",
+					"data-uid": "src/pages/Login.tsx:45:9",
 					"data-prohibitions": "[]",
 					className: "space-y-4 text-center pb-8",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						"data-uid": "src/pages/Login.tsx:67:11",
+						"data-uid": "src/pages/Login.tsx:46:11",
 						"data-prohibitions": "[]",
 						className: "mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 shadow-inner",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Activity, {
-							"data-uid": "src/pages/Login.tsx:68:13",
+							"data-uid": "src/pages/Login.tsx:47:13",
 							"data-prohibitions": "[editContent]",
 							className: "h-8 w-8 text-primary"
 						})
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						"data-uid": "src/pages/Login.tsx:70:11",
+						"data-uid": "src/pages/Login.tsx:49:11",
 						"data-prohibitions": "[]",
 						className: "space-y-2",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardTitle, {
-							"data-uid": "src/pages/Login.tsx:71:13",
+							"data-uid": "src/pages/Login.tsx:50:13",
 							"data-prohibitions": "[]",
 							className: "text-3xl font-bold tracking-tight",
 							children: "CirurgiaFlow"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardDescription, {
-							"data-uid": "src/pages/Login.tsx:72:13",
+							"data-uid": "src/pages/Login.tsx:51:13",
 							"data-prohibitions": "[]",
 							className: "text-base",
 							children: "Painel de gestão de solicitações cirúrgicas"
@@ -40177,33 +40162,33 @@ function Login() {
 					})]
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-					"data-uid": "src/pages/Login.tsx:77:9",
+					"data-uid": "src/pages/Login.tsx:56:9",
 					"data-prohibitions": "[editContent]",
 					onSubmit: handleLogin,
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardContent, {
-						"data-uid": "src/pages/Login.tsx:78:11",
+						"data-uid": "src/pages/Login.tsx:57:11",
 						"data-prohibitions": "[]",
 						className: "space-y-6",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/pages/Login.tsx:79:13",
+							"data-uid": "src/pages/Login.tsx:58:13",
 							"data-prohibitions": "[]",
 							className: "space-y-2.5",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
-								"data-uid": "src/pages/Login.tsx:80:15",
+								"data-uid": "src/pages/Login.tsx:59:15",
 								"data-prohibitions": "[]",
 								htmlFor: "email",
 								className: "font-medium",
 								children: "E-mail de Acesso"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								"data-uid": "src/pages/Login.tsx:83:15",
+								"data-uid": "src/pages/Login.tsx:62:15",
 								"data-prohibitions": "[]",
 								className: "relative",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mail, {
-									"data-uid": "src/pages/Login.tsx:84:17",
+									"data-uid": "src/pages/Login.tsx:63:17",
 									"data-prohibitions": "[editContent]",
 									className: "absolute left-3 top-3 h-4 w-4 text-muted-foreground"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-									"data-uid": "src/pages/Login.tsx:85:17",
+									"data-uid": "src/pages/Login.tsx:64:17",
 									"data-prohibitions": "[editContent]",
 									id: "email",
 									type: "email",
@@ -40215,30 +40200,30 @@ function Login() {
 								})]
 							})]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/pages/Login.tsx:96:13",
+							"data-uid": "src/pages/Login.tsx:75:13",
 							"data-prohibitions": "[]",
 							className: "space-y-2.5",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								"data-uid": "src/pages/Login.tsx:97:15",
+								"data-uid": "src/pages/Login.tsx:76:15",
 								"data-prohibitions": "[]",
 								className: "flex items-center justify-between",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
-									"data-uid": "src/pages/Login.tsx:98:17",
+									"data-uid": "src/pages/Login.tsx:77:17",
 									"data-prohibitions": "[]",
 									htmlFor: "password",
 									className: "font-medium",
 									children: "Senha"
 								})
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								"data-uid": "src/pages/Login.tsx:102:15",
+								"data-uid": "src/pages/Login.tsx:81:15",
 								"data-prohibitions": "[]",
 								className: "relative",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, {
-									"data-uid": "src/pages/Login.tsx:103:17",
+									"data-uid": "src/pages/Login.tsx:82:17",
 									"data-prohibitions": "[editContent]",
 									className: "absolute left-3 top-3 h-4 w-4 text-muted-foreground"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-									"data-uid": "src/pages/Login.tsx:104:17",
+									"data-uid": "src/pages/Login.tsx:83:17",
 									"data-prohibitions": "[editContent]",
 									id: "password",
 									type: "password",
@@ -40251,11 +40236,11 @@ function Login() {
 							})]
 						})]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardFooter, {
-						"data-uid": "src/pages/Login.tsx:116:11",
+						"data-uid": "src/pages/Login.tsx:95:11",
 						"data-prohibitions": "[editContent]",
 						className: "pt-2 flex-col gap-4",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
-							"data-uid": "src/pages/Login.tsx:117:13",
+							"data-uid": "src/pages/Login.tsx:96:13",
 							"data-prohibitions": "[editContent]",
 							className: "w-full h-11 text-base font-semibold shadow-md hover:shadow-lg transition-all",
 							type: "submit",
@@ -40265,55 +40250,402 @@ function Login() {
 					})]
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					"data-uid": "src/pages/Login.tsx:127:9",
-					"data-prohibitions": "[editContent]",
-					className: "px-6 pb-6 pt-2",
+					"data-uid": "src/pages/Login.tsx:106:9",
+					"data-prohibitions": "[]",
+					className: "px-6 pb-6 pt-2 text-center",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						"data-uid": "src/pages/Login.tsx:128:11",
+						"data-uid": "src/pages/Login.tsx:107:11",
 						"data-prohibitions": "[]",
-						className: "relative mb-6",
+						className: "relative mb-6 mt-2",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							"data-uid": "src/pages/Login.tsx:129:13",
+							"data-uid": "src/pages/Login.tsx:108:13",
 							"data-prohibitions": "[]",
 							className: "absolute inset-0 flex items-center",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								"data-uid": "src/pages/Login.tsx:130:15",
+								"data-uid": "src/pages/Login.tsx:109:15",
 								"data-prohibitions": "[]",
 								className: "w-full border-t border-muted"
 							})
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							"data-uid": "src/pages/Login.tsx:132:13",
+							"data-uid": "src/pages/Login.tsx:111:13",
 							"data-prohibitions": "[]",
-							className: "relative flex justify-center text-xs uppercase",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								"data-uid": "src/pages/Login.tsx:133:15",
+							className: "relative flex justify-center text-xs uppercase font-medium tracking-wider",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								"data-uid": "src/pages/Login.tsx:112:15",
 								"data-prohibitions": "[]",
-								className: "bg-card px-2 text-muted-foreground flex items-center gap-1",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Users$1, {
-									"data-uid": "src/pages/Login.tsx:134:17",
-									"data-prohibitions": "[editContent]",
-									className: "w-3 h-3"
-								}), " Usuários de Teste"]
+								className: "bg-card px-3 text-muted-foreground flex items-center gap-1",
+								children: "É Médico?"
 							})
 						})]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						"data-uid": "src/pages/Login.tsx:138:11",
-						"data-prohibitions": "[editContent]",
-						className: "grid grid-cols-2 gap-2 sm:grid-cols-3",
-						children: testUsers.map((u) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
-							"data-uid": "src/pages/Login.tsx:140:15",
-							"data-prohibitions": "[editContent]",
-							type: "button",
-							variant: "outline",
-							size: "sm",
-							className: "text-xs h-8 text-slate-600 hover:text-slate-900 bg-slate-50 hover:bg-slate-100",
-							onClick: () => handleQuickLogin(u.email),
-							disabled: isLoading,
-							children: u.label
-						}, u.email))
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
+						"data-uid": "src/pages/Login.tsx:117:11",
+						"data-prohibitions": "[]",
+						variant: "outline",
+						className: "w-full h-11 border-primary/20 hover:bg-primary/5 text-primary",
+						asChild: true,
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link, {
+							"data-uid": "src/pages/Login.tsx:122:13",
+							"data-prohibitions": "[]",
+							to: "/register",
+							children: "Cadastrar Novo Cirurgião"
+						})
 					})]
 				})
 			]
+		})
+	});
+}
+//#endregion
+//#region src/pages/Register.tsx
+function Register() {
+	const navigate = useNavigate();
+	const [isLoading, setIsLoading] = (0, import_react.useState)(false);
+	const [formData, setFormData] = (0, import_react.useState)({
+		name: "",
+		crm: "",
+		email: "",
+		phone: "",
+		city: "",
+		password: ""
+	});
+	const [photoFile, setPhotoFile] = (0, import_react.useState)(null);
+	const [photoPreview, setPhotoPreview] = (0, import_react.useState)(null);
+	const handleChange = (e) => {
+		setFormData((prev) => ({
+			...prev,
+			[e.target.id]: e.target.value
+		}));
+	};
+	const handlePhotoChange = (e) => {
+		if (e.target.files && e.target.files[0]) {
+			const file = e.target.files[0];
+			setPhotoFile(file);
+			setPhotoPreview(URL.createObjectURL(file));
+		}
+	};
+	const handleSubmit = async (e) => {
+		e.preventDefault();
+		setIsLoading(true);
+		try {
+			let photo_url = null;
+			if (photoFile) {
+				const fileExt = photoFile.name.split(".").pop();
+				const fileName = `${Math.random().toString(36).substring(2)}_${Date.now()}.${fileExt}`;
+				const { data: uploadData, error: uploadError } = await supabase.storage.from("avatars").upload(fileName, photoFile);
+				if (uploadError) throw new Error("Erro ao enviar a foto. " + uploadError.message);
+				const { data: publicUrlData } = supabase.storage.from("avatars").getPublicUrl(fileName);
+				photo_url = publicUrlData.publicUrl;
+			}
+			const { data, error } = await supabase.auth.signUp({
+				email: formData.email,
+				password: formData.password,
+				options: { data: {
+					full_name: formData.name,
+					crm: formData.crm,
+					phone: formData.phone,
+					city: formData.city,
+					photo_url,
+					user_role: "surgeon"
+				} }
+			});
+			if (error) throw error;
+			toast.success("Cadastro realizado com sucesso!", { description: "Sua conta foi criada e está aguardando aprovação do administrador." });
+			navigate("/login");
+		} catch (error) {
+			toast.error("Erro no cadastro", { description: error.message });
+		} finally {
+			setIsLoading(false);
+		}
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		"data-uid": "src/pages/Register.tsx:89:5",
+		"data-prohibitions": "[editContent]",
+		className: "flex min-h-screen w-full items-center justify-center bg-gradient-to-br from-background to-muted p-4 py-8",
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Card, {
+			"data-uid": "src/pages/Register.tsx:90:7",
+			"data-prohibitions": "[editContent]",
+			className: "w-full max-w-xl shadow-2xl border-primary/10 animate-fade-in-up duration-500 relative",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardHeader, {
+				"data-uid": "src/pages/Register.tsx:91:9",
+				"data-prohibitions": "[]",
+				className: "space-y-4 text-center pb-6",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						"data-uid": "src/pages/Register.tsx:92:11",
+						"data-prohibitions": "[]",
+						className: "absolute top-4 left-4",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
+							"data-uid": "src/pages/Register.tsx:93:13",
+							"data-prohibitions": "[]",
+							variant: "ghost",
+							size: "icon",
+							asChild: true,
+							className: "rounded-full",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link, {
+								"data-uid": "src/pages/Register.tsx:94:15",
+								"data-prohibitions": "[]",
+								to: "/login",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowLeft, {
+									"data-uid": "src/pages/Register.tsx:95:17",
+									"data-prohibitions": "[editContent]",
+									className: "w-5 h-5 text-muted-foreground"
+								})
+							})
+						})
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						"data-uid": "src/pages/Register.tsx:99:11",
+						"data-prohibitions": "[]",
+						className: "mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 shadow-inner mt-2",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Activity, {
+							"data-uid": "src/pages/Register.tsx:100:13",
+							"data-prohibitions": "[editContent]",
+							className: "h-8 w-8 text-primary"
+						})
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						"data-uid": "src/pages/Register.tsx:102:11",
+						"data-prohibitions": "[]",
+						className: "space-y-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardTitle, {
+							"data-uid": "src/pages/Register.tsx:103:13",
+							"data-prohibitions": "[]",
+							className: "text-2xl font-bold tracking-tight",
+							children: "Cadastro de Cirurgião"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardDescription, {
+							"data-uid": "src/pages/Register.tsx:106:13",
+							"data-prohibitions": "[]",
+							className: "text-base",
+							children: "Preencha seus dados para solicitar acesso à plataforma"
+						})]
+					})
+				]
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("form", {
+				"data-uid": "src/pages/Register.tsx:111:9",
+				"data-prohibitions": "[editContent]",
+				onSubmit: handleSubmit,
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardContent, {
+					"data-uid": "src/pages/Register.tsx:112:11",
+					"data-prohibitions": "[editContent]",
+					className: "space-y-5",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							"data-uid": "src/pages/Register.tsx:113:13",
+							"data-prohibitions": "[editContent]",
+							className: "flex flex-col items-center justify-center space-y-3 mb-6",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Avatar, {
+								"data-uid": "src/pages/Register.tsx:114:15",
+								"data-prohibitions": "[]",
+								className: "w-24 h-24 border-2 border-muted shadow-sm",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AvatarImage, {
+									"data-uid": "src/pages/Register.tsx:115:17",
+									"data-prohibitions": "[editContent]",
+									src: photoPreview || "",
+									className: "object-cover"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AvatarFallback, {
+									"data-uid": "src/pages/Register.tsx:116:17",
+									"data-prohibitions": "[]",
+									className: "bg-slate-100 text-slate-400",
+									children: "Foto"
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								"data-uid": "src/pages/Register.tsx:118:15",
+								"data-prohibitions": "[editContent]",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
+									"data-uid": "src/pages/Register.tsx:119:17",
+									"data-prohibitions": "[editContent]",
+									type: "file",
+									id: "photo",
+									accept: "image/*",
+									className: "hidden",
+									onChange: handlePhotoChange
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Label$1, {
+									"data-uid": "src/pages/Register.tsx:126:17",
+									"data-prohibitions": "[editContent]",
+									htmlFor: "photo",
+									className: "cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-transparent hover:bg-accent hover:text-accent-foreground h-9 px-3",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, {
+										"data-uid": "src/pages/Register.tsx:130:19",
+										"data-prohibitions": "[editContent]",
+										className: "w-4 h-4"
+									}), photoPreview ? "Trocar Foto" : "Enviar Foto"]
+								})]
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							"data-uid": "src/pages/Register.tsx:136:13",
+							"data-prohibitions": "[]",
+							className: "grid grid-cols-1 md:grid-cols-2 gap-4",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								"data-uid": "src/pages/Register.tsx:137:15",
+								"data-prohibitions": "[]",
+								className: "space-y-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Label$1, {
+									"data-uid": "src/pages/Register.tsx:138:17",
+									"data-prohibitions": "[]",
+									htmlFor: "name",
+									children: ["Nome Completo ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										"data-uid": "src/pages/Register.tsx:139:33",
+										"data-prohibitions": "[]",
+										className: "text-red-500",
+										children: "*"
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
+									"data-uid": "src/pages/Register.tsx:141:17",
+									"data-prohibitions": "[editContent]",
+									id: "name",
+									required: true,
+									placeholder: "Dr. João Silva",
+									value: formData.name,
+									onChange: handleChange
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								"data-uid": "src/pages/Register.tsx:149:15",
+								"data-prohibitions": "[]",
+								className: "space-y-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Label$1, {
+									"data-uid": "src/pages/Register.tsx:150:17",
+									"data-prohibitions": "[]",
+									htmlFor: "crm",
+									children: ["CRM ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										"data-uid": "src/pages/Register.tsx:151:23",
+										"data-prohibitions": "[]",
+										className: "text-red-500",
+										children: "*"
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
+									"data-uid": "src/pages/Register.tsx:153:17",
+									"data-prohibitions": "[editContent]",
+									id: "crm",
+									required: true,
+									placeholder: "123456-SP",
+									value: formData.crm,
+									onChange: handleChange
+								})]
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							"data-uid": "src/pages/Register.tsx:163:13",
+							"data-prohibitions": "[]",
+							className: "grid grid-cols-1 md:grid-cols-2 gap-4",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								"data-uid": "src/pages/Register.tsx:164:15",
+								"data-prohibitions": "[]",
+								className: "space-y-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Label$1, {
+									"data-uid": "src/pages/Register.tsx:165:17",
+									"data-prohibitions": "[]",
+									htmlFor: "email",
+									children: ["E-mail ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										"data-uid": "src/pages/Register.tsx:166:26",
+										"data-prohibitions": "[]",
+										className: "text-red-500",
+										children: "*"
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
+									"data-uid": "src/pages/Register.tsx:168:17",
+									"data-prohibitions": "[editContent]",
+									id: "email",
+									type: "email",
+									required: true,
+									placeholder: "medico@exemplo.com",
+									value: formData.email,
+									onChange: handleChange
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								"data-uid": "src/pages/Register.tsx:177:15",
+								"data-prohibitions": "[]",
+								className: "space-y-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Label$1, {
+									"data-uid": "src/pages/Register.tsx:178:17",
+									"data-prohibitions": "[]",
+									htmlFor: "phone",
+									children: ["Número do Celular ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										"data-uid": "src/pages/Register.tsx:179:37",
+										"data-prohibitions": "[]",
+										className: "text-red-500",
+										children: "*"
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
+									"data-uid": "src/pages/Register.tsx:181:17",
+									"data-prohibitions": "[editContent]",
+									id: "phone",
+									required: true,
+									placeholder: "(11) 99999-9999",
+									value: formData.phone,
+									onChange: handleChange
+								})]
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							"data-uid": "src/pages/Register.tsx:191:13",
+							"data-prohibitions": "[]",
+							className: "grid grid-cols-1 md:grid-cols-2 gap-4",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								"data-uid": "src/pages/Register.tsx:192:15",
+								"data-prohibitions": "[]",
+								className: "space-y-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Label$1, {
+									"data-uid": "src/pages/Register.tsx:193:17",
+									"data-prohibitions": "[]",
+									htmlFor: "city",
+									children: ["Cidade onde reside ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										"data-uid": "src/pages/Register.tsx:194:38",
+										"data-prohibitions": "[]",
+										className: "text-red-500",
+										children: "*"
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
+									"data-uid": "src/pages/Register.tsx:196:17",
+									"data-prohibitions": "[editContent]",
+									id: "city",
+									required: true,
+									placeholder: "São Paulo",
+									value: formData.city,
+									onChange: handleChange
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								"data-uid": "src/pages/Register.tsx:204:15",
+								"data-prohibitions": "[]",
+								className: "space-y-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Label$1, {
+									"data-uid": "src/pages/Register.tsx:205:17",
+									"data-prohibitions": "[]",
+									htmlFor: "password",
+									children: ["Senha ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										"data-uid": "src/pages/Register.tsx:206:25",
+										"data-prohibitions": "[]",
+										className: "text-red-500",
+										children: "*"
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
+									"data-uid": "src/pages/Register.tsx:208:17",
+									"data-prohibitions": "[editContent]",
+									id: "password",
+									type: "password",
+									required: true,
+									placeholder: "••••••••",
+									value: formData.password,
+									onChange: handleChange,
+									minLength: 6
+								})]
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
+							"data-uid": "src/pages/Register.tsx:220:13",
+							"data-prohibitions": "[editContent]",
+							className: "w-full h-11 text-base font-semibold shadow-md hover:shadow-lg transition-all mt-6",
+							type: "submit",
+							disabled: isLoading,
+							children: isLoading ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, {
+								"data-uid": "src/pages/Register.tsx:227:19",
+								"data-prohibitions": "[editContent]",
+								className: "w-5 h-5 mr-2 animate-spin"
+							}), " Registrando..."] }) : "Solicitar Cadastro"
+						})
+					]
+				})
+			})]
 		})
 	});
 }
@@ -49519,50 +49851,50 @@ function SurgicalRequestsTable({ requests, loading, userRole, userId, onRowClick
 		return new Date(dateStr).toLocaleDateString("pt-BR");
 	};
 	if (loading) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:56:7",
+		"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:57:7",
 		"data-prohibitions": "[]",
 		className: "space-y-4 p-4 border rounded-md bg-card shadow-sm",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, {
-				"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:57:9",
+				"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:58:9",
 				"data-prohibitions": "[editContent]",
 				className: "h-10 w-full"
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, {
-				"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:58:9",
+				"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:59:9",
 				"data-prohibitions": "[editContent]",
 				className: "h-16 w-full"
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, {
-				"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:59:9",
+				"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:60:9",
 				"data-prohibitions": "[editContent]",
 				className: "h-16 w-full"
 			})
 		]
 	});
 	if (requests.length === 0) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:66:7",
+		"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:67:7",
 		"data-prohibitions": "[]",
 		className: "flex flex-col items-center justify-center p-12 text-center border rounded-lg bg-card shadow-sm",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:67:9",
+				"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:68:9",
 				"data-prohibitions": "[]",
 				className: "bg-muted p-4 rounded-full mb-4",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Clock, {
-					"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:68:11",
+					"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:69:11",
 					"data-prohibitions": "[editContent]",
 					className: "h-8 w-8 text-muted-foreground"
 				})
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-				"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:70:9",
+				"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:71:9",
 				"data-prohibitions": "[]",
 				className: "text-xl font-semibold",
 				children: "Nenhuma solicitação encontrada"
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:71:9",
+				"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:72:9",
 				"data-prohibitions": "[]",
 				className: "text-muted-foreground mt-2 max-w-sm mx-auto",
 				children: "No momento não existem solicitações cirúrgicas pendentes para os filtros aplicados."
@@ -49570,46 +49902,52 @@ function SurgicalRequestsTable({ requests, loading, userRole, userId, onRowClick
 		]
 	});
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:79:5",
+		"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:80:5",
 		"data-prohibitions": "[editContent]",
 		className: "rounded-md border bg-card shadow-sm overflow-hidden",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Table, {
-			"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:80:7",
+			"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:81:7",
 			"data-prohibitions": "[editContent]",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHeader, {
-				"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:81:9",
+				"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:82:9",
 				"data-prohibitions": "[]",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableRow, {
-					"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:82:11",
+					"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:83:11",
 					"data-prohibitions": "[]",
 					className: "bg-muted/30",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:83:13",
+							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:84:13",
 							"data-prohibitions": "[]",
 							className: "font-semibold text-foreground",
 							children: "Paciente"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:84:13",
+							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:85:13",
 							"data-prohibitions": "[]",
 							className: "font-semibold text-foreground",
 							children: "Procedimento"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:85:13",
+							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:86:13",
+							"data-prohibitions": "[]",
+							className: "font-semibold text-foreground",
+							children: "Cirurgião"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
+							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:87:13",
 							"data-prohibitions": "[]",
 							className: "font-semibold text-foreground",
 							children: "Data Prevista"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:86:13",
+							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:88:13",
 							"data-prohibitions": "[]",
 							className: "font-semibold text-foreground",
 							children: "Status"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:87:13",
+							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:89:13",
 							"data-prohibitions": "[]",
 							className: "text-right font-semibold text-foreground",
 							children: "Ações"
@@ -49617,72 +49955,78 @@ function SurgicalRequestsTable({ requests, loading, userRole, userId, onRowClick
 					]
 				})
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableBody, {
-				"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:90:9",
+				"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:92:9",
 				"data-prohibitions": "[editContent]",
 				children: requests.map((request) => {
 					const isCanceled = request.status === "canceled" || request.status === "canceled_by_hospital" || request.status === "canceled_by_surgeon";
 					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableRow, {
-						"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:98:15",
+						"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:100:15",
 						"data-prohibitions": "[editContent]",
 						className: "hover:bg-muted/20 transition-colors cursor-pointer group",
 						onClick: () => onRowClick(request),
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-								"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:103:17",
+								"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:105:17",
 								"data-prohibitions": "[editContent]",
 								className: "font-medium text-foreground",
 								children: request.patient_name || "Não informado"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-								"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:106:17",
+								"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:108:17",
 								"data-prohibitions": "[editContent]",
 								className: "text-muted-foreground",
 								children: request.procedures?.name || "Não informado"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-								"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:109:17",
+								"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:111:17",
+								"data-prohibitions": "[editContent]",
+								className: "text-muted-foreground font-medium",
+								children: request.profiles?.name || request.profiles?.email || "Não informado"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
+								"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:114:17",
 								"data-prohibitions": "[editContent]",
 								className: "text-muted-foreground",
 								children: formatLocalDate(request.requested_date)
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-								"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:112:17",
+								"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:117:17",
 								"data-prohibitions": "[]",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusBadge, {
-									"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:113:19",
+									"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:118:19",
 									"data-prohibitions": "[editContent]",
 									status: request.status
 								})
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-								"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:115:17",
+								"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:120:17",
 								"data-prohibitions": "[editContent]",
 								className: "text-right",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:116:19",
+									"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:121:19",
 									"data-prohibitions": "[editContent]",
 									className: "flex justify-end gap-2 items-center min-h-[40px]",
 									children: isCanceled ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:118:23",
+										"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:123:23",
 										"data-prohibitions": "[]",
 										className: "inline-flex items-center text-xs font-medium text-red-700 bg-red-50 px-2.5 py-1 rounded-md border border-red-200",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, {
-											"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:119:25",
+											"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:124:25",
 											"data-prohibitions": "[editContent]",
 											className: "w-3.5 h-3.5 mr-1"
 										}), "Cancelada"]
 									}) : request.status === "nursing_confirmed" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:123:23",
+										"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:128:23",
 										"data-prohibitions": "[]",
 										className: "inline-flex items-center text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, {
-											"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:124:25",
+											"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:129:25",
 											"data-prohibitions": "[editContent]",
 											className: "w-3.5 h-3.5 mr-1"
 										}), "Agendada"]
 									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 										request.status === "requested" && userRole === "finance" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
-											"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:130:27",
+											"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:135:27",
 											"data-prohibitions": "[editContent]",
 											size: "sm",
 											onClick: (e) => {
@@ -49693,22 +50037,22 @@ function SurgicalRequestsTable({ requests, loading, userRole, userId, onRowClick
 											className: "bg-amber-600 hover:bg-amber-700 text-white shadow-sm transition-all",
 											children: [
 												actionLoadingId === request.id ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, {
-													"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:140:31",
+													"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:145:31",
 													"data-prohibitions": "[editContent]",
 													className: "h-4 w-4 mr-1.5 animate-spin"
 												}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileCheck, {
-													"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:142:31",
+													"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:147:31",
 													"data-prohibitions": "[editContent]",
 													className: "h-4 w-4 mr-1.5"
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:144:29",
+													"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:149:29",
 													"data-prohibitions": "[]",
 													className: "hidden sm:inline",
 													children: "Aprovar Orçamento"
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:145:29",
+													"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:150:29",
 													"data-prohibitions": "[]",
 													className: "sm:hidden",
 													children: "Aprovar"
@@ -49716,7 +50060,7 @@ function SurgicalRequestsTable({ requests, loading, userRole, userId, onRowClick
 											]
 										}),
 										request.status === "budget_approved" && userRole === "opme" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
-											"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:149:27",
+											"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:154:27",
 											"data-prohibitions": "[editContent]",
 											size: "sm",
 											onClick: (e) => {
@@ -49727,22 +50071,22 @@ function SurgicalRequestsTable({ requests, loading, userRole, userId, onRowClick
 											className: "bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-all",
 											children: [
 												actionLoadingId === request.id ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, {
-													"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:159:31",
+													"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:164:31",
 													"data-prohibitions": "[editContent]",
 													className: "h-4 w-4 mr-1.5 animate-spin"
 												}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Package, {
-													"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:161:31",
+													"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:166:31",
 													"data-prohibitions": "[editContent]",
 													className: "h-4 w-4 mr-1.5"
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:163:29",
+													"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:168:29",
 													"data-prohibitions": "[]",
 													className: "hidden sm:inline",
 													children: "OPME OK"
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:164:29",
+													"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:169:29",
 													"data-prohibitions": "[]",
 													className: "sm:hidden",
 													children: "OPME"
@@ -49750,7 +50094,7 @@ function SurgicalRequestsTable({ requests, loading, userRole, userId, onRowClick
 											]
 										}),
 										request.status === "materials_separated" && userRole === "nursing" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
-											"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:168:27",
+											"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:173:27",
 											"data-prohibitions": "[editContent]",
 											size: "sm",
 											onClick: (e) => {
@@ -49761,22 +50105,22 @@ function SurgicalRequestsTable({ requests, loading, userRole, userId, onRowClick
 											className: "bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-all",
 											children: [
 												actionLoadingId === request.id ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, {
-													"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:178:31",
+													"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:183:31",
 													"data-prohibitions": "[editContent]",
 													className: "h-4 w-4 mr-1.5 animate-spin"
 												}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, {
-													"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:180:31",
+													"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:185:31",
 													"data-prohibitions": "[editContent]",
 													className: "h-4 w-4 mr-1.5"
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:182:29",
+													"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:187:29",
 													"data-prohibitions": "[]",
 													className: "hidden sm:inline",
 													children: "Confirmar Agendamento"
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:183:29",
+													"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:188:29",
 													"data-prohibitions": "[]",
 													className: "sm:hidden",
 													children: "Confirmar"
@@ -49784,7 +50128,7 @@ function SurgicalRequestsTable({ requests, loading, userRole, userId, onRowClick
 											]
 										}),
 										!(request.status === "requested" && userRole === "finance") && !(request.status === "budget_approved" && userRole === "opme") && !(request.status === "materials_separated" && userRole === "nursing") && !isCanceled && request.status !== "nursing_confirmed" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:191:29",
+											"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:196:29",
 											"data-prohibitions": "[]",
 											className: "text-xs font-medium text-muted-foreground/60 px-3 py-1 bg-muted/10 rounded-md border border-transparent group-hover:border-muted-foreground/10 transition-colors",
 											children: "Aguardando"
@@ -50095,7 +50439,7 @@ var AlertDialogCancel = import_react.forwardRef(({ className, ...props }, ref) =
 AlertDialogCancel.displayName = Cancel.displayName;
 //#endregion
 //#region src/components/SurgicalRequests/ActionModal.tsx
-function ActionModal({ open, onOpenChange, requestId, surgeonId, userId, patientName, medicalRecord, status, userRole, onUpdateStatus, updateLoading, updateError }) {
+function ActionModal({ open, onOpenChange, requestId, surgeonId, surgeonName, userId, patientName, medicalRecord, status, userRole, onUpdateStatus, updateLoading, updateError }) {
 	if (!requestId) return null;
 	const isCanceled = status === "canceled" || status === "canceled_by_hospital" || status === "canceled_by_surgeon";
 	const isCompleted = status === "nursing_confirmed";
@@ -50111,46 +50455,46 @@ function ActionModal({ open, onOpenChange, requestId, surgeonId, userId, patient
 		onUpdateStatus(requestId, "materials_separated");
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, {
-		"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:79:5",
+		"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:81:5",
 		"data-prohibitions": "[editContent]",
 		open,
 		onOpenChange,
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogContent, {
-			"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:80:7",
+			"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:82:7",
 			"data-prohibitions": "[editContent]",
 			className: "sm:max-w-md",
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogHeader, {
-					"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:81:9",
+					"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:83:9",
 					"data-prohibitions": "[]",
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogTitle, {
-						"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:82:11",
+						"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:84:11",
 						"data-prohibitions": "[]",
 						children: "Gerenciar Solicitação"
 					})
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:85:9",
+					"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:87:9",
 					"data-prohibitions": "[editContent]",
 					className: "space-y-4 py-4",
 					children: [
 						updateError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:87:13",
+							"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:89:13",
 							"data-prohibitions": "[editContent]",
 							className: "bg-red-50 text-red-600 p-3 rounded-md text-sm border border-red-100",
 							children: updateError
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:92:11",
+							"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:94:11",
 							"data-prohibitions": "[editContent]",
 							className: "grid grid-cols-3 gap-2 border-b pb-3",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:93:13",
+								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:95:13",
 								"data-prohibitions": "[]",
 								className: "text-sm font-semibold text-slate-500",
 								children: "Paciente:"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:94:13",
+								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:96:13",
 								"data-prohibitions": "[editContent]",
 								id: "modal_patient_name",
 								className: "col-span-2 text-sm text-slate-900 font-medium",
@@ -50158,16 +50502,16 @@ function ActionModal({ open, onOpenChange, requestId, surgeonId, userId, patient
 							})]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:99:11",
+							"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:101:11",
 							"data-prohibitions": "[editContent]",
 							className: "grid grid-cols-3 gap-2 border-b pb-3",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:100:13",
+								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:102:13",
 								"data-prohibitions": "[]",
 								className: "text-sm font-semibold text-slate-500",
 								children: "Prontuário:"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:101:13",
+								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:103:13",
 								"data-prohibitions": "[editContent]",
 								id: "modal_medical_record",
 								className: "col-span-2 text-sm text-slate-900 font-medium",
@@ -50175,26 +50519,42 @@ function ActionModal({ open, onOpenChange, requestId, surgeonId, userId, patient
 							})]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:109:11",
+							"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:111:11",
 							"data-prohibitions": "[editContent]",
 							className: "grid grid-cols-3 gap-2 border-b pb-3",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:110:13",
+								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:112:13",
+								"data-prohibitions": "[]",
+								className: "text-sm font-semibold text-slate-500",
+								children: "Cirurgião:"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:113:13",
+								"data-prohibitions": "[editContent]",
+								className: "col-span-2 text-sm text-slate-900 font-medium",
+								children: surgeonName || "Não informado"
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:118:11",
+							"data-prohibitions": "[editContent]",
+							className: "grid grid-cols-3 gap-2 border-b pb-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:119:13",
 								"data-prohibitions": "[]",
 								className: "text-sm font-semibold text-slate-500 flex items-center",
 								children: "Status Atual:"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:113:13",
+								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:122:13",
 								"data-prohibitions": "[editContent]",
 								className: "col-span-2 flex items-center",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:114:15",
+									"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:123:15",
 									"data-prohibitions": "[editContent]",
 									id: "modal_status",
 									className: "hidden",
 									children: status
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusBadge, {
-									"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:117:15",
+									"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:126:15",
 									"data-prohibitions": "[editContent]",
 									status
 								})]
@@ -50203,57 +50563,57 @@ function ActionModal({ open, onOpenChange, requestId, surgeonId, userId, patient
 					]
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogFooter, {
-					"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:122:9",
+					"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:131:9",
 					"data-prohibitions": "[editContent]",
 					className: "sm:justify-between w-full mt-2 flex-col sm:flex-row gap-3",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:123:11",
+						"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:132:11",
 						"data-prohibitions": "[editContent]",
 						className: "flex w-full sm:w-auto",
 						children: showCancelAction && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(AlertDialog, {
-							"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:125:15",
+							"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:134:15",
 							"data-prohibitions": "[]",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlertDialogTrigger, {
-								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:126:17",
+								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:135:17",
 								"data-prohibitions": "[]",
 								asChild: true,
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
-									"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:127:19",
+									"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:136:19",
 									"data-prohibitions": "[]",
 									variant: "destructive",
 									type: "button",
 									disabled: updateLoading,
 									className: "w-full sm:w-auto",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, {
-										"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:133:21",
+										"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:142:21",
 										"data-prohibitions": "[editContent]",
 										className: "w-4 h-4 mr-2"
 									}), "Cancelar Cirurgia"]
 								})
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(AlertDialogContent, {
-								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:137:17",
+								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:146:17",
 								"data-prohibitions": "[]",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(AlertDialogHeader, {
-									"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:138:19",
+									"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:147:19",
 									"data-prohibitions": "[]",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlertDialogTitle, {
-										"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:139:21",
+										"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:148:21",
 										"data-prohibitions": "[]",
 										children: "Cancelar Cirurgia"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlertDialogDescription, {
-										"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:140:21",
+										"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:149:21",
 										"data-prohibitions": "[]",
 										children: "Tem certeza que deseja cancelar esta cirurgia? Esta ação notificará todos os setores e não pode ser desfeita."
 									})]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(AlertDialogFooter, {
-									"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:145:19",
+									"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:154:19",
 									"data-prohibitions": "[]",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlertDialogCancel, {
-										"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:146:21",
+										"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:155:21",
 										"data-prohibitions": "[]",
 										children: "Voltar"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlertDialogAction, {
-										"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:147:21",
+										"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:156:21",
 										"data-prohibitions": "[]",
 										onClick: handleCancel,
 										className: "bg-red-600 hover:bg-red-700 text-white",
@@ -50263,12 +50623,12 @@ function ActionModal({ open, onOpenChange, requestId, surgeonId, userId, patient
 							})]
 						})
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:159:11",
+						"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:168:11",
 						"data-prohibitions": "[editContent]",
 						className: "flex flex-col sm:flex-row gap-2 w-full sm:w-auto",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
-								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:160:13",
+								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:169:13",
 								"data-prohibitions": "[]",
 								id: "modal_close_button",
 								variant: "outline",
@@ -50278,48 +50638,48 @@ function ActionModal({ open, onOpenChange, requestId, surgeonId, userId, patient
 								children: "Fechar"
 							}),
 							showRescheduleAction && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(AlertDialog, {
-								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:171:15",
+								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:180:15",
 								"data-prohibitions": "[]",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlertDialogTrigger, {
-									"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:172:17",
+									"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:181:17",
 									"data-prohibitions": "[]",
 									asChild: true,
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
-										"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:173:19",
+										"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:182:19",
 										"data-prohibitions": "[]",
 										type: "button",
 										disabled: updateLoading,
 										className: "w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, {
-											"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:178:21",
+											"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:187:21",
 											"data-prohibitions": "[editContent]",
 											className: "w-4 h-4 mr-2"
 										}), "Reagendar"]
 									})
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(AlertDialogContent, {
-									"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:182:17",
+									"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:191:17",
 									"data-prohibitions": "[]",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(AlertDialogHeader, {
-										"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:183:19",
+										"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:192:19",
 										"data-prohibitions": "[]",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlertDialogTitle, {
-											"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:184:21",
+											"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:193:21",
 											"data-prohibitions": "[]",
 											children: "Reagendar Cirurgia (Fast-Track)"
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlertDialogDescription, {
-											"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:185:21",
+											"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:194:21",
 											"data-prohibitions": "[]",
 											children: "Esta ação é um \"Fast-Track\" e pulará as etapas iniciais de aprovação, movendo a cirurgia diretamente para a separação de materiais. Deseja continuar?"
 										})]
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(AlertDialogFooter, {
-										"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:190:19",
+										"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:199:19",
 										"data-prohibitions": "[]",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlertDialogCancel, {
-											"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:191:21",
+											"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:200:21",
 											"data-prohibitions": "[]",
 											children: "Voltar"
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlertDialogAction, {
-											"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:192:21",
+											"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:201:21",
 											"data-prohibitions": "[]",
 											onClick: handleReschedule,
 											className: "bg-emerald-600 hover:bg-emerald-700 text-white",
@@ -50329,55 +50689,55 @@ function ActionModal({ open, onOpenChange, requestId, surgeonId, userId, patient
 								})]
 							}),
 							showFinanceAction && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
-								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:204:15",
+								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:213:15",
 								"data-prohibitions": "[editContent]",
 								disabled: updateLoading,
 								onClick: () => onUpdateStatus(requestId, "budget_approved"),
 								className: "w-full sm:w-auto bg-amber-600 hover:bg-amber-700 text-white",
 								children: updateLoading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, {
-									"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:210:19",
+									"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:219:19",
 									"data-prohibitions": "[editContent]",
 									className: "mr-2 h-4 w-4 animate-spin"
 								}) : "Aprovar Orçamento"
 							}),
 							showOpmeAction && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
-								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:218:15",
+								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:227:15",
 								"data-prohibitions": "[editContent]",
 								disabled: updateLoading,
 								onClick: () => onUpdateStatus(requestId, "materials_separated"),
 								className: "w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white",
 								children: updateLoading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, {
-									"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:223:34",
+									"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:232:34",
 									"data-prohibitions": "[editContent]",
 									className: "mr-2 h-4 w-4 animate-spin"
 								}) : "OPME OK"
 							}),
 							showNursingAction && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
-								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:228:15",
+								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:237:15",
 								"data-prohibitions": "[editContent]",
 								disabled: updateLoading,
 								onClick: () => onUpdateStatus(requestId, "nursing_confirmed"),
 								className: "w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white",
 								children: updateLoading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, {
-									"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:234:19",
+									"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:243:19",
 									"data-prohibitions": "[editContent]",
 									className: "mr-2 h-4 w-4 animate-spin"
 								}) : "Confirmar Agendamento"
 							}),
 							!showFinanceAction && !showOpmeAction && !showNursingAction && !showRescheduleAction && !isCanceled && !isCompleted && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:247:17",
+								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:256:17",
 								"data-prohibitions": "[]",
 								className: "inline-flex h-10 items-center justify-center rounded-md px-4 py-2 text-sm font-medium border w-full sm:w-auto bg-slate-50 text-slate-500 border-slate-200",
 								children: "Ação Indisponível"
 							}),
 							isCompleted && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:253:15",
+								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:262:15",
 								"data-prohibitions": "[]",
 								className: "inline-flex h-10 items-center justify-center rounded-md px-4 py-2 text-sm font-medium border w-full sm:w-auto bg-emerald-50 text-emerald-700 border-emerald-200",
 								children: "Cirurgia Agendada"
 							}),
 							isCanceled && !showRescheduleAction && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:259:15",
+								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:268:15",
 								"data-prohibitions": "[]",
 								className: "inline-flex h-10 items-center justify-center rounded-md px-4 py-2 text-sm font-medium border w-full sm:w-auto bg-red-50 text-red-700 border-red-200",
 								children: "Cirurgia Cancelada"
@@ -56684,6 +57044,7 @@ function SurgicalRequestDashboard() {
 	const [modal_open, set_modal_open] = (0, import_react.useState)(false);
 	const [selected_request_id, set_selected_request_id] = (0, import_react.useState)(null);
 	const [selected_request_surgeon_id, set_selected_request_surgeon_id] = (0, import_react.useState)(null);
+	const [selected_request_surgeon_name, set_selected_request_surgeon_name] = (0, import_react.useState)("");
 	const [selected_request_patient_name, set_selected_request_patient_name] = (0, import_react.useState)("");
 	const [selected_request_medical_record, set_selected_request_medical_record] = (0, import_react.useState)("");
 	const [selected_request_status, set_selected_request_status] = (0, import_react.useState)("");
@@ -56692,7 +57053,7 @@ function SurgicalRequestDashboard() {
 	const [actionLoadingId, setActionLoadingId] = (0, import_react.useState)(null);
 	const applyFilters = (0, import_react.useCallback)(async (showLoading = true) => {
 		if (showLoading) setLoading(true);
-		let query = supabase.from("surgical_requests").select("*, procedures(name)").order("requested_date", { ascending: true });
+		let query = supabase.from("surgical_requests").select("*, procedures(name), profiles!fk_surgeon_profile(name, email)").order("requested_date", { ascending: true });
 		if (filter_status) if (filter_status === "canceled") query = query.in("status", [
 			"canceled",
 			"canceled_by_hospital",
@@ -56729,6 +57090,7 @@ function SurgicalRequestDashboard() {
 		set_selected_request_medical_record(req.medical_record);
 		set_selected_request_status(req.status || "");
 		set_selected_request_surgeon_id(req.surgeon_id || null);
+		set_selected_request_surgeon_name(req.profiles?.name || req.profiles?.email || "Não informado");
 		set_update_error("");
 		set_modal_open(true);
 	};
@@ -56771,47 +57133,47 @@ function SurgicalRequestDashboard() {
 		}
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		"data-uid": "src/pages/SurgicalRequests.tsx:147:5",
+		"data-uid": "src/pages/SurgicalRequests.tsx:149:5",
 		"data-prohibitions": "[editContent]",
 		className: "flex flex-col h-full animate-fade-in-up",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				"data-uid": "src/pages/SurgicalRequests.tsx:148:7",
+				"data-uid": "src/pages/SurgicalRequests.tsx:150:7",
 				"data-prohibitions": "[editContent]",
 				className: "mb-6 flex flex-col md:flex-row md:items-start justify-between gap-4",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					"data-uid": "src/pages/SurgicalRequests.tsx:149:9",
+					"data-uid": "src/pages/SurgicalRequests.tsx:151:9",
 					"data-prohibitions": "[editContent]",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-						"data-uid": "src/pages/SurgicalRequests.tsx:150:11",
+						"data-uid": "src/pages/SurgicalRequests.tsx:152:11",
 						"data-prohibitions": "[]",
 						className: "text-2xl font-bold tracking-tight text-slate-900",
 						children: "Painel de Cirurgias"
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-						"data-uid": "src/pages/SurgicalRequests.tsx:151:11",
+						"data-uid": "src/pages/SurgicalRequests.tsx:153:11",
 						"data-prohibitions": "[editContent]",
 						className: "text-sm text-slate-500 mt-1",
 						children: ["Acompanhamento e gestão das solicitações cirúrgicas.", userRole && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-							"data-uid": "src/pages/SurgicalRequests.tsx:154:15",
+							"data-uid": "src/pages/SurgicalRequests.tsx:156:15",
 							"data-prohibitions": "[editContent]",
 							className: "ml-1 font-medium text-slate-700 bg-slate-100 px-2 py-0.5 rounded-full capitalize",
 							children: ["Acesso: ", userRole]
 						})]
 					})]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
-					"data-uid": "src/pages/SurgicalRequests.tsx:160:9",
+					"data-uid": "src/pages/SurgicalRequests.tsx:162:9",
 					"data-prohibitions": "[]",
 					onClick: () => setIsFormOpen(true),
 					className: "w-full md:w-auto",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, {
-						"data-uid": "src/pages/SurgicalRequests.tsx:161:11",
+						"data-uid": "src/pages/SurgicalRequests.tsx:163:11",
 						"data-prohibitions": "[editContent]",
 						className: "w-4 h-4 mr-2"
 					}), " Agendar Cirurgia"]
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FilterBar, {
-				"data-uid": "src/pages/SurgicalRequests.tsx:165:7",
+				"data-uid": "src/pages/SurgicalRequests.tsx:167:7",
 				"data-prohibitions": "[editContent]",
 				statusFilter: filter_status,
 				setStatusFilter: set_filter_status,
@@ -56822,7 +57184,7 @@ function SurgicalRequestDashboard() {
 				onFilter: () => applyFilters(true)
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SurgicalRequestsTable, {
-				"data-uid": "src/pages/SurgicalRequests.tsx:175:7",
+				"data-uid": "src/pages/SurgicalRequests.tsx:177:7",
 				"data-prohibitions": "[editContent]",
 				requests: surgical_requests_list,
 				loading,
@@ -56833,12 +57195,13 @@ function SurgicalRequestDashboard() {
 				actionLoadingId
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ActionModal, {
-				"data-uid": "src/pages/SurgicalRequests.tsx:185:7",
+				"data-uid": "src/pages/SurgicalRequests.tsx:187:7",
 				"data-prohibitions": "[editContent]",
 				open: modal_open,
 				onOpenChange: set_modal_open,
 				requestId: selected_request_id,
 				surgeonId: selected_request_surgeon_id,
+				surgeonName: selected_request_surgeon_name,
 				userId: user?.id,
 				patientName: selected_request_patient_name,
 				medicalRecord: selected_request_medical_record,
@@ -56849,7 +57212,7 @@ function SurgicalRequestDashboard() {
 				updateError: update_error
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SurgicalRequestForm, {
-				"data-uid": "src/pages/SurgicalRequests.tsx:200:7",
+				"data-uid": "src/pages/SurgicalRequests.tsx:203:7",
 				"data-prohibitions": "[editContent]",
 				open: isFormOpen,
 				onOpenChange: setIsFormOpen,
@@ -58281,13 +58644,302 @@ function EditUserModal({ user, open, onOpenChange, onSuccess }) {
 	});
 }
 //#endregion
+//#region src/components/users/AddUserModal.tsx
+function AddUserModal({ open, onOpenChange, onSuccess }) {
+	const [name, setName] = (0, import_react.useState)("");
+	const [email, setEmail] = (0, import_react.useState)("");
+	const [role, setRole] = (0, import_react.useState)("nursing");
+	const [password, setPassword] = (0, import_react.useState)("");
+	const [photoFile, setPhotoFile] = (0, import_react.useState)(null);
+	const [photoPreview, setPhotoPreview] = (0, import_react.useState)(null);
+	const [isLoading, setIsLoading] = (0, import_react.useState)(false);
+	const resetForm = () => {
+		setName("");
+		setEmail("");
+		setRole("nursing");
+		setPassword("");
+		setPhotoFile(null);
+		setPhotoPreview(null);
+	};
+	const handlePhotoChange = (e) => {
+		if (e.target.files && e.target.files[0]) {
+			const file = e.target.files[0];
+			setPhotoFile(file);
+			setPhotoPreview(URL.createObjectURL(file));
+		}
+	};
+	const handleSave = async () => {
+		if (!email || !password || !name) {
+			toast.error("Preencha os campos obrigatórios (Nome, E-mail e Senha).");
+			return;
+		}
+		setIsLoading(true);
+		try {
+			const { data: sessionData } = await supabase.auth.getSession();
+			const token = sessionData.session?.access_token;
+			if (!token) throw new Error("Sessão inválida.");
+			let photo_url = null;
+			if (photoFile) {
+				const fileExt = photoFile.name.split(".").pop();
+				const fileName = `${Math.random().toString(36).substring(2)}_${Date.now()}.${fileExt}`;
+				const { error: uploadError } = await supabase.storage.from("avatars").upload(fileName, photoFile);
+				if (uploadError) throw new Error("Erro ao fazer upload da foto.");
+				const { data: publicUrlData } = supabase.storage.from("avatars").getPublicUrl(fileName);
+				photo_url = publicUrlData.publicUrl;
+			}
+			const res = await fetch("https://iumxxwtcohabjgynxciv.supabase.co/functions/v1/create-users", {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+					Authorization: `Bearer ${token}`
+				},
+				body: JSON.stringify({
+					name,
+					email,
+					password,
+					role,
+					photo_url
+				})
+			});
+			const data = await res.json();
+			if (!res.ok || Array.isArray(data) && data[0]?.error || data.error) throw new Error(data.error || data[0] && data[0].error || "Erro ao criar usuário.");
+			toast.success("Usuário criado com sucesso!");
+			resetForm();
+			onSuccess();
+			onOpenChange(false);
+		} catch (error) {
+			toast.error("Falha na criação", { description: error.message });
+		} finally {
+			setIsLoading(false);
+		}
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, {
+		"data-uid": "src/components/users/AddUserModal.tsx:120:5",
+		"data-prohibitions": "[editContent]",
+		open,
+		onOpenChange: (val) => {
+			if (!val) resetForm();
+			onOpenChange(val);
+		},
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogContent, {
+			"data-uid": "src/components/users/AddUserModal.tsx:127:7",
+			"data-prohibitions": "[editContent]",
+			className: "sm:max-w-[425px] max-h-[90vh] overflow-y-auto",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogHeader, {
+					"data-uid": "src/components/users/AddUserModal.tsx:128:9",
+					"data-prohibitions": "[]",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogTitle, {
+						"data-uid": "src/components/users/AddUserModal.tsx:129:11",
+						"data-prohibitions": "[]",
+						children: "Adicionar Novo Usuário"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogDescription, {
+						"data-uid": "src/components/users/AddUserModal.tsx:130:11",
+						"data-prohibitions": "[]",
+						children: "Crie um novo acesso administrativo ou operacional. Não exige CRM."
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					"data-uid": "src/components/users/AddUserModal.tsx:134:9",
+					"data-prohibitions": "[editContent]",
+					className: "grid gap-4 py-4",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							"data-uid": "src/components/users/AddUserModal.tsx:135:11",
+							"data-prohibitions": "[editContent]",
+							className: "flex flex-col items-center justify-center space-y-3 mb-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Avatar, {
+								"data-uid": "src/components/users/AddUserModal.tsx:136:13",
+								"data-prohibitions": "[]",
+								className: "w-20 h-20 border-2 border-muted shadow-sm",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AvatarImage, {
+									"data-uid": "src/components/users/AddUserModal.tsx:137:15",
+									"data-prohibitions": "[editContent]",
+									src: photoPreview || "",
+									className: "object-cover"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AvatarFallback, {
+									"data-uid": "src/components/users/AddUserModal.tsx:138:15",
+									"data-prohibitions": "[]",
+									className: "bg-slate-100 text-slate-400",
+									children: "Foto"
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								"data-uid": "src/components/users/AddUserModal.tsx:140:13",
+								"data-prohibitions": "[editContent]",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
+									"data-uid": "src/components/users/AddUserModal.tsx:141:15",
+									"data-prohibitions": "[editContent]",
+									type: "file",
+									id: "admin_photo",
+									accept: "image/*",
+									className: "hidden",
+									onChange: handlePhotoChange
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Label$1, {
+									"data-uid": "src/components/users/AddUserModal.tsx:148:15",
+									"data-prohibitions": "[editContent]",
+									htmlFor: "admin_photo",
+									className: "cursor-pointer inline-flex items-center justify-center gap-2 rounded-md text-xs font-medium border bg-transparent hover:bg-accent h-8 px-3",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, {
+										"data-uid": "src/components/users/AddUserModal.tsx:152:17",
+										"data-prohibitions": "[editContent]",
+										className: "w-3 h-3"
+									}), photoPreview ? "Trocar Foto" : "Adicionar Foto"]
+								})]
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							"data-uid": "src/components/users/AddUserModal.tsx:158:11",
+							"data-prohibitions": "[]",
+							className: "grid gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
+								"data-uid": "src/components/users/AddUserModal.tsx:159:13",
+								"data-prohibitions": "[]",
+								htmlFor: "name",
+								children: "Nome Completo"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
+								"data-uid": "src/components/users/AddUserModal.tsx:160:13",
+								"data-prohibitions": "[editContent]",
+								id: "name",
+								value: name,
+								onChange: (e) => setName(e.target.value),
+								placeholder: "Nome do colaborador"
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							"data-uid": "src/components/users/AddUserModal.tsx:167:11",
+							"data-prohibitions": "[]",
+							className: "grid gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
+								"data-uid": "src/components/users/AddUserModal.tsx:168:13",
+								"data-prohibitions": "[]",
+								htmlFor: "email",
+								children: "E-mail de Acesso"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
+								"data-uid": "src/components/users/AddUserModal.tsx:169:13",
+								"data-prohibitions": "[editContent]",
+								id: "email",
+								type: "email",
+								value: email,
+								onChange: (e) => setEmail(e.target.value),
+								placeholder: "exemplo@cirurgiaflow.com"
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							"data-uid": "src/components/users/AddUserModal.tsx:177:11",
+							"data-prohibitions": "[]",
+							className: "grid gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
+								"data-uid": "src/components/users/AddUserModal.tsx:178:13",
+								"data-prohibitions": "[]",
+								htmlFor: "password",
+								children: "Senha Inicial"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
+								"data-uid": "src/components/users/AddUserModal.tsx:179:13",
+								"data-prohibitions": "[editContent]",
+								id: "password",
+								type: "password",
+								value: password,
+								onChange: (e) => setPassword(e.target.value),
+								placeholder: "••••••••"
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							"data-uid": "src/components/users/AddUserModal.tsx:187:11",
+							"data-prohibitions": "[]",
+							className: "grid gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Label$1, {
+								"data-uid": "src/components/users/AddUserModal.tsx:188:13",
+								"data-prohibitions": "[]",
+								htmlFor: "role",
+								children: "Função (Role)"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Select$1, {
+								"data-uid": "src/components/users/AddUserModal.tsx:189:13",
+								"data-prohibitions": "[]",
+								value: role,
+								onValueChange: setRole,
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectTrigger, {
+									"data-uid": "src/components/users/AddUserModal.tsx:190:15",
+									"data-prohibitions": "[]",
+									id: "role",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectValue, {
+										"data-uid": "src/components/users/AddUserModal.tsx:191:17",
+										"data-prohibitions": "[editContent]",
+										placeholder: "Selecione uma função"
+									})
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(SelectContent, {
+									"data-uid": "src/components/users/AddUserModal.tsx:193:15",
+									"data-prohibitions": "[]",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
+											"data-uid": "src/components/users/AddUserModal.tsx:194:17",
+											"data-prohibitions": "[]",
+											value: "surgeon",
+											children: "Cirurgião (surgeon)"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
+											"data-uid": "src/components/users/AddUserModal.tsx:195:17",
+											"data-prohibitions": "[]",
+											value: "finance",
+											children: "Financeiro (finance)"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
+											"data-uid": "src/components/users/AddUserModal.tsx:196:17",
+											"data-prohibitions": "[]",
+											value: "opme",
+											children: "OPME (opme)"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
+											"data-uid": "src/components/users/AddUserModal.tsx:197:17",
+											"data-prohibitions": "[]",
+											value: "nursing",
+											children: "Enfermagem (nursing)"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
+											"data-uid": "src/components/users/AddUserModal.tsx:198:17",
+											"data-prohibitions": "[]",
+											value: "admin",
+											children: "Administrador (admin)"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
+											"data-uid": "src/components/users/AddUserModal.tsx:199:17",
+											"data-prohibitions": "[]",
+											value: "superusuario",
+											children: "Superusuário (superusuario)"
+										})
+									]
+								})]
+							})]
+						})
+					]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogFooter, {
+					"data-uid": "src/components/users/AddUserModal.tsx:204:9",
+					"data-prohibitions": "[editContent]",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
+						"data-uid": "src/components/users/AddUserModal.tsx:205:11",
+						"data-prohibitions": "[editContent]",
+						onClick: handleSave,
+						disabled: isLoading,
+						children: [isLoading && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, {
+							"data-uid": "src/components/users/AddUserModal.tsx:206:27",
+							"data-prohibitions": "[editContent]",
+							className: "mr-2 h-4 w-4 animate-spin"
+						}), "Criar Usuário"]
+					})
+				})
+			]
+		})
+	});
+}
+//#endregion
 //#region src/pages/Users.tsx
 function Users() {
 	const { role } = useAuth();
 	const [users, setUsers] = (0, import_react.useState)([]);
 	const [loading, setLoading] = (0, import_react.useState)(true);
 	const [selectedUser, setSelectedUser] = (0, import_react.useState)(null);
-	const [modalOpen, setModalOpen] = (0, import_react.useState)(false);
+	const [editModalOpen, setEditModalOpen] = (0, import_react.useState)(false);
+	const [addModalOpen, setAddModalOpen] = (0, import_react.useState)(false);
 	const [searchTerm, setSearchTerm] = (0, import_react.useState)("");
 	const fetchUsers = async () => {
 		setLoading(true);
@@ -58301,7 +58953,8 @@ function Users() {
 				name: p.name,
 				email: p.email,
 				role: rolesMap.get(p.id) || null,
-				isActive: p.is_active ?? false
+				isActive: p.is_active ?? false,
+				photo_url: p.photo_url
 			})));
 		} catch (error) {
 			console.error("Error fetching users:", error);
@@ -58313,23 +58966,23 @@ function Users() {
 		if (role === "admin" || role === "superusuario") fetchUsers();
 	}, [role]);
 	if (role !== "admin" && role !== "superusuario") return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		"data-uid": "src/pages/Users.tsx:70:7",
+		"data-uid": "src/pages/Users.tsx:76:7",
 		"data-prohibitions": "[]",
 		className: "flex h-[80vh] flex-col items-center justify-center text-muted-foreground animate-fade-in-up",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldAlert, {
-				"data-uid": "src/pages/Users.tsx:71:9",
+				"data-uid": "src/pages/Users.tsx:77:9",
 				"data-prohibitions": "[editContent]",
 				className: "h-12 w-12 text-muted-foreground/50 mb-4"
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-				"data-uid": "src/pages/Users.tsx:72:9",
+				"data-uid": "src/pages/Users.tsx:78:9",
 				"data-prohibitions": "[]",
 				className: "text-xl font-semibold text-slate-800",
 				children: "Acesso Restrito"
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				"data-uid": "src/pages/Users.tsx:73:9",
+				"data-uid": "src/pages/Users.tsx:79:9",
 				"data-prohibitions": "[]",
 				className: "mt-2 text-sm text-center max-w-md",
 				children: "Esta página é dedicada à gestão de usuários e só pode ser acessada por administradores do sistema."
@@ -58341,100 +58994,115 @@ function Users() {
 		return (user.name?.toLowerCase() || "").includes(term) || user.email.toLowerCase().includes(term);
 	});
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		"data-uid": "src/pages/Users.tsx:89:5",
+		"data-uid": "src/pages/Users.tsx:95:5",
 		"data-prohibitions": "[editContent]",
 		className: "flex flex-col h-full animate-fade-in-up space-y-6",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				"data-uid": "src/pages/Users.tsx:90:7",
+				"data-uid": "src/pages/Users.tsx:96:7",
 				"data-prohibitions": "[]",
 				className: "flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					"data-uid": "src/pages/Users.tsx:91:9",
+					"data-uid": "src/pages/Users.tsx:97:9",
 					"data-prohibitions": "[]",
 					className: "flex items-center gap-3",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						"data-uid": "src/pages/Users.tsx:92:11",
+						"data-uid": "src/pages/Users.tsx:98:11",
 						"data-prohibitions": "[]",
 						className: "p-2 bg-primary/10 rounded-lg text-primary",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Users$1, {
-							"data-uid": "src/pages/Users.tsx:93:13",
+							"data-uid": "src/pages/Users.tsx:99:13",
 							"data-prohibitions": "[editContent]",
 							className: "w-6 h-6"
 						})
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						"data-uid": "src/pages/Users.tsx:95:11",
+						"data-uid": "src/pages/Users.tsx:101:11",
 						"data-prohibitions": "[]",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-							"data-uid": "src/pages/Users.tsx:96:13",
+							"data-uid": "src/pages/Users.tsx:102:13",
 							"data-prohibitions": "[]",
 							className: "text-2xl font-bold tracking-tight text-slate-900",
 							children: "Gestão de Usuários"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							"data-uid": "src/pages/Users.tsx:97:13",
+							"data-uid": "src/pages/Users.tsx:103:13",
 							"data-prohibitions": "[]",
 							className: "text-sm text-slate-500 mt-1",
 							children: "Visualize todos os participantes do sistema e gerencie seus acessos."
 						})]
 					})]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					"data-uid": "src/pages/Users.tsx:102:9",
+					"data-uid": "src/pages/Users.tsx:108:9",
 					"data-prohibitions": "[]",
-					className: "relative w-full sm:w-72",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, {
-						"data-uid": "src/pages/Users.tsx:103:11",
-						"data-prohibitions": "[editContent]",
-						className: "absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-						"data-uid": "src/pages/Users.tsx:104:11",
-						"data-prohibitions": "[editContent]",
-						type: "search",
-						placeholder: "Buscar por nome ou e-mail...",
-						className: "pl-9 bg-white",
-						value: searchTerm,
-						onChange: (e) => setSearchTerm(e.target.value)
+					className: "flex flex-col sm:flex-row gap-3 w-full sm:w-auto",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						"data-uid": "src/pages/Users.tsx:109:11",
+						"data-prohibitions": "[]",
+						className: "relative w-full sm:w-64",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, {
+							"data-uid": "src/pages/Users.tsx:110:13",
+							"data-prohibitions": "[editContent]",
+							className: "absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
+							"data-uid": "src/pages/Users.tsx:111:13",
+							"data-prohibitions": "[editContent]",
+							type: "search",
+							placeholder: "Buscar usuário...",
+							className: "pl-9 bg-white",
+							value: searchTerm,
+							onChange: (e) => setSearchTerm(e.target.value)
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
+						"data-uid": "src/pages/Users.tsx:119:11",
+						"data-prohibitions": "[]",
+						onClick: () => setAddModalOpen(true),
+						className: "w-full sm:w-auto",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, {
+							"data-uid": "src/pages/Users.tsx:120:13",
+							"data-prohibitions": "[editContent]",
+							className: "w-4 h-4 mr-2"
+						}), "Adicionar Usuário"]
 					})]
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Card, {
-				"data-uid": "src/pages/Users.tsx:114:7",
+				"data-uid": "src/pages/Users.tsx:126:7",
 				"data-prohibitions": "[editContent]",
-				className: "shadow-sm border-slate-200",
+				className: "shadow-sm border-slate-200 overflow-hidden",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardContent, {
-					"data-uid": "src/pages/Users.tsx:115:9",
+					"data-uid": "src/pages/Users.tsx:127:9",
 					"data-prohibitions": "[editContent]",
 					className: "p-0",
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Table, {
-						"data-uid": "src/pages/Users.tsx:116:11",
+						"data-uid": "src/pages/Users.tsx:128:11",
 						"data-prohibitions": "[editContent]",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHeader, {
-							"data-uid": "src/pages/Users.tsx:117:13",
+							"data-uid": "src/pages/Users.tsx:129:13",
 							"data-prohibitions": "[]",
 							className: "bg-slate-50/50",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableRow, {
-								"data-uid": "src/pages/Users.tsx:118:15",
+								"data-uid": "src/pages/Users.tsx:130:15",
 								"data-prohibitions": "[]",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-										"data-uid": "src/pages/Users.tsx:119:17",
+										"data-uid": "src/pages/Users.tsx:131:17",
 										"data-prohibitions": "[]",
 										className: "font-semibold text-slate-700",
-										children: "Nome"
+										children: "Nome / Foto"
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-										"data-uid": "src/pages/Users.tsx:120:17",
+										"data-uid": "src/pages/Users.tsx:132:17",
 										"data-prohibitions": "[]",
 										className: "font-semibold text-slate-700",
 										children: "E-mail"
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-										"data-uid": "src/pages/Users.tsx:121:17",
+										"data-uid": "src/pages/Users.tsx:133:17",
 										"data-prohibitions": "[]",
 										className: "font-semibold text-slate-700",
 										children: "Role"
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-										"data-uid": "src/pages/Users.tsx:122:17",
+										"data-uid": "src/pages/Users.tsx:134:17",
 										"data-prohibitions": "[]",
 										className: "font-semibold text-slate-700 text-right",
 										children: "Status"
@@ -58442,55 +59110,79 @@ function Users() {
 								]
 							})
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableBody, {
-							"data-uid": "src/pages/Users.tsx:125:13",
+							"data-uid": "src/pages/Users.tsx:137:13",
 							"data-prohibitions": "[editContent]",
 							children: [filteredUsers.map((user) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableRow, {
-								"data-uid": "src/pages/Users.tsx:127:17",
+								"data-uid": "src/pages/Users.tsx:139:17",
 								"data-prohibitions": "[editContent]",
 								onClick: () => {
 									setSelectedUser(user);
-									setModalOpen(true);
+									setEditModalOpen(true);
 								},
 								className: "cursor-pointer transition-colors hover:bg-slate-50",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-										"data-uid": "src/pages/Users.tsx:135:19",
+										"data-uid": "src/pages/Users.tsx:147:19",
 										"data-prohibitions": "[editContent]",
 										className: "font-medium text-slate-900",
-										children: user.name || /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											"data-uid": "src/pages/Users.tsx:136:35",
-											"data-prohibitions": "[]",
-											className: "text-slate-400 italic",
-											children: "Não informado"
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											"data-uid": "src/pages/Users.tsx:148:21",
+											"data-prohibitions": "[editContent]",
+											className: "flex items-center gap-3",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Avatar, {
+												"data-uid": "src/pages/Users.tsx:149:23",
+												"data-prohibitions": "[editContent]",
+												className: "h-9 w-9 border border-slate-100 shadow-sm",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AvatarImage, {
+													"data-uid": "src/pages/Users.tsx:150:25",
+													"data-prohibitions": "[editContent]",
+													src: user.photo_url || "",
+													className: "object-cover"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AvatarFallback, {
+													"data-uid": "src/pages/Users.tsx:151:25",
+													"data-prohibitions": "[editContent]",
+													className: "bg-primary/10 text-primary text-xs font-semibold",
+													children: user.name ? user.name.charAt(0).toUpperCase() : "U"
+												})]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												"data-uid": "src/pages/Users.tsx:155:23",
+												"data-prohibitions": "[editContent]",
+												children: user.name || /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													"data-uid": "src/pages/Users.tsx:157:27",
+													"data-prohibitions": "[]",
+													className: "text-slate-400 italic font-normal",
+													children: "Não informado"
+												})
+											})]
 										})
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-										"data-uid": "src/pages/Users.tsx:138:19",
+										"data-uid": "src/pages/Users.tsx:162:19",
 										"data-prohibitions": "[editContent]",
 										className: "text-slate-600",
 										children: user.email
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-										"data-uid": "src/pages/Users.tsx:139:19",
+										"data-uid": "src/pages/Users.tsx:163:19",
 										"data-prohibitions": "[editContent]",
 										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											"data-uid": "src/pages/Users.tsx:140:21",
+											"data-uid": "src/pages/Users.tsx:164:21",
 											"data-prohibitions": "[editContent]",
 											className: "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-800 capitalize border border-slate-200",
 											children: user.role || "Sem atribuição"
 										})
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-										"data-uid": "src/pages/Users.tsx:144:19",
+										"data-uid": "src/pages/Users.tsx:168:19",
 										"data-prohibitions": "[editContent]",
 										className: "text-right",
 										children: user.isActive ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											"data-uid": "src/pages/Users.tsx:146:23",
+											"data-uid": "src/pages/Users.tsx:170:23",
 											"data-prohibitions": "[]",
 											className: "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200",
 											children: "Ativo"
 										}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											"data-uid": "src/pages/Users.tsx:150:23",
+											"data-uid": "src/pages/Users.tsx:174:23",
 											"data-prohibitions": "[]",
 											className: "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-50 text-red-700 border border-red-200",
 											children: "Inativo"
@@ -58498,10 +59190,10 @@ function Users() {
 									})
 								]
 							}, user.id)), !loading && filteredUsers.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableRow, {
-								"data-uid": "src/pages/Users.tsx:158:17",
+								"data-uid": "src/pages/Users.tsx:182:17",
 								"data-prohibitions": "[editContent]",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-									"data-uid": "src/pages/Users.tsx:159:19",
+									"data-uid": "src/pages/Users.tsx:183:19",
 									"data-prohibitions": "[editContent]",
 									colSpan: 4,
 									className: "h-32 text-center text-muted-foreground",
@@ -58513,11 +59205,18 @@ function Users() {
 				})
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(EditUserModal, {
-				"data-uid": "src/pages/Users.tsx:171:7",
+				"data-uid": "src/pages/Users.tsx:195:7",
 				"data-prohibitions": "[editContent]",
 				user: selectedUser,
-				open: modalOpen,
-				onOpenChange: setModalOpen,
+				open: editModalOpen,
+				onOpenChange: setEditModalOpen,
+				onSuccess: fetchUsers
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AddUserModal, {
+				"data-uid": "src/pages/Users.tsx:202:7",
+				"data-prohibitions": "[editContent]",
+				open: addModalOpen,
+				onOpenChange: setAddModalOpen,
 				onSuccess: fetchUsers
 			})
 		]
@@ -58527,57 +59226,55 @@ function Users() {
 //#region src/App.tsx
 function App() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AuthProvider, {
-		"data-uid": "src/App.tsx:14:5",
+		"data-uid": "src/App.tsx:15:5",
 		"data-prohibitions": "[editContent]",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowserRouter, {
-			"data-uid": "src/App.tsx:15:7",
+			"data-uid": "src/App.tsx:16:7",
 			"data-prohibitions": "[editContent]",
 			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Routes, {
-				"data-uid": "src/App.tsx:16:9",
+				"data-uid": "src/App.tsx:17:9",
 				"data-prohibitions": "[editContent]",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Route, {
-					"data-uid": "src/App.tsx:17:11",
+					"data-uid": "src/App.tsx:18:11",
 					"data-prohibitions": "[editContent]",
 					element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Layout, {
-						"data-uid": "src/App.tsx:17:27",
+						"data-uid": "src/App.tsx:18:27",
 						"data-prohibitions": "[editContent]"
 					}),
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-							"data-uid": "src/App.tsx:18:13",
+							"data-uid": "src/App.tsx:19:13",
 							"data-prohibitions": "[editContent]",
 							path: "/login",
 							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Login, {
-								"data-uid": "src/App.tsx:18:43",
+								"data-uid": "src/App.tsx:19:43",
 								"data-prohibitions": "[editContent]"
 							})
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-							"data-uid": "src/App.tsx:19:13",
+							"data-uid": "src/App.tsx:20:13",
+							"data-prohibitions": "[editContent]",
+							path: "/register",
+							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Register, {
+								"data-uid": "src/App.tsx:20:46",
+								"data-prohibitions": "[editContent]"
+							})
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
+							"data-uid": "src/App.tsx:21:13",
 							"data-prohibitions": "[editContent]",
 							path: "/waiting-approval",
 							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(WaitingApproval, {
-								"data-uid": "src/App.tsx:19:54",
+								"data-uid": "src/App.tsx:21:54",
 								"data-prohibitions": "[editContent]"
 							})
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-							"data-uid": "src/App.tsx:22:13",
+							"data-uid": "src/App.tsx:24:13",
 							"data-prohibitions": "[editContent]",
 							path: "/",
 							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Navigate, {
-								"data-uid": "src/App.tsx:22:38",
-								"data-prohibitions": "[editContent]",
-								to: "/schedule",
-								replace: true
-							})
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-							"data-uid": "src/App.tsx:23:13",
-							"data-prohibitions": "[editContent]",
-							path: "/requests",
-							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Navigate, {
-								"data-uid": "src/App.tsx:23:46",
+								"data-uid": "src/App.tsx:24:38",
 								"data-prohibitions": "[editContent]",
 								to: "/schedule",
 								replace: true
@@ -58586,40 +59283,51 @@ function App() {
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
 							"data-uid": "src/App.tsx:25:13",
 							"data-prohibitions": "[editContent]",
+							path: "/requests",
+							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Navigate, {
+								"data-uid": "src/App.tsx:25:46",
+								"data-prohibitions": "[editContent]",
+								to: "/schedule",
+								replace: true
+							})
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
+							"data-uid": "src/App.tsx:27:13",
+							"data-prohibitions": "[editContent]",
 							path: "/schedule",
 							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SurgicalRequestDashboard, {
-								"data-uid": "src/App.tsx:25:46",
+								"data-uid": "src/App.tsx:27:46",
 								"data-prohibitions": "[editContent]"
 							})
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-							"data-uid": "src/App.tsx:26:13",
+							"data-uid": "src/App.tsx:28:13",
 							"data-prohibitions": "[editContent]",
 							path: "/procedures",
 							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ProceduresProvider, {
-								"data-uid": "src/App.tsx:29:17",
+								"data-uid": "src/App.tsx:31:17",
 								"data-prohibitions": "[]",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ProceduresPage, {
-									"data-uid": "src/App.tsx:30:19",
+									"data-uid": "src/App.tsx:32:19",
 									"data-prohibitions": "[editContent]"
 								})
 							})
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-							"data-uid": "src/App.tsx:36:13",
+							"data-uid": "src/App.tsx:38:13",
 							"data-prohibitions": "[editContent]",
 							path: "/team",
 							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Users, {
-								"data-uid": "src/App.tsx:36:42",
+								"data-uid": "src/App.tsx:38:42",
 								"data-prohibitions": "[editContent]"
 							})
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-							"data-uid": "src/App.tsx:38:13",
+							"data-uid": "src/App.tsx:40:13",
 							"data-prohibitions": "[editContent]",
 							path: "*",
 							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(NotFound, {
-								"data-uid": "src/App.tsx:38:38",
+								"data-uid": "src/App.tsx:40:38",
 								"data-prohibitions": "[editContent]"
 							})
 						})
@@ -58637,4 +59345,4 @@ function App() {
 }));
 //#endregion
 
-//# sourceMappingURL=index-0ivwyTXL.js.map
+//# sourceMappingURL=index-CE-Lly0_.js.map

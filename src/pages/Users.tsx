@@ -11,8 +11,11 @@ import {
 } from '@/components/ui/table'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
 import { EditUserModal } from '@/components/users/EditUserModal'
-import { ShieldAlert, Users as UsersIcon, Search } from 'lucide-react'
+import { AddUserModal } from '@/components/users/AddUserModal'
+import { ShieldAlert, Users as UsersIcon, Search, Plus } from 'lucide-react'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 
 export interface CombinedUser {
   id: string
@@ -20,6 +23,7 @@ export interface CombinedUser {
   email: string
   role: string | null
   isActive: boolean
+  photo_url?: string | null
 }
 
 export default function Users() {
@@ -27,7 +31,8 @@ export default function Users() {
   const [users, setUsers] = useState<CombinedUser[]>([])
   const [loading, setLoading] = useState(true)
   const [selectedUser, setSelectedUser] = useState<CombinedUser | null>(null)
-  const [modalOpen, setModalOpen] = useState(false)
+  const [editModalOpen, setEditModalOpen] = useState(false)
+  const [addModalOpen, setAddModalOpen] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
 
   const fetchUsers = async () => {
@@ -49,6 +54,7 @@ export default function Users() {
         email: p.email,
         role: rolesMap.get(p.id) || null,
         isActive: p.is_active ?? false,
+        photo_url: p.photo_url,
       }))
 
       setUsers(combined)
@@ -99,24 +105,30 @@ export default function Users() {
             </p>
           </div>
         </div>
-        <div className="relative w-full sm:w-72">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
-          <Input
-            type="search"
-            placeholder="Buscar por nome ou e-mail..."
-            className="pl-9 bg-white"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
+        <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+          <div className="relative w-full sm:w-64">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+            <Input
+              type="search"
+              placeholder="Buscar usuário..."
+              className="pl-9 bg-white"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+          <Button onClick={() => setAddModalOpen(true)} className="w-full sm:w-auto">
+            <Plus className="w-4 h-4 mr-2" />
+            Adicionar Usuário
+          </Button>
         </div>
       </div>
 
-      <Card className="shadow-sm border-slate-200">
+      <Card className="shadow-sm border-slate-200 overflow-hidden">
         <CardContent className="p-0">
           <Table>
             <TableHeader className="bg-slate-50/50">
               <TableRow>
-                <TableHead className="font-semibold text-slate-700">Nome</TableHead>
+                <TableHead className="font-semibold text-slate-700">Nome / Foto</TableHead>
                 <TableHead className="font-semibold text-slate-700">E-mail</TableHead>
                 <TableHead className="font-semibold text-slate-700">Role</TableHead>
                 <TableHead className="font-semibold text-slate-700 text-right">Status</TableHead>
@@ -128,12 +140,24 @@ export default function Users() {
                   key={user.id}
                   onClick={() => {
                     setSelectedUser(user)
-                    setModalOpen(true)
+                    setEditModalOpen(true)
                   }}
                   className="cursor-pointer transition-colors hover:bg-slate-50"
                 >
                   <TableCell className="font-medium text-slate-900">
-                    {user.name || <span className="text-slate-400 italic">Não informado</span>}
+                    <div className="flex items-center gap-3">
+                      <Avatar className="h-9 w-9 border border-slate-100 shadow-sm">
+                        <AvatarImage src={user.photo_url || ''} className="object-cover" />
+                        <AvatarFallback className="bg-primary/10 text-primary text-xs font-semibold">
+                          {user.name ? user.name.charAt(0).toUpperCase() : 'U'}
+                        </AvatarFallback>
+                      </Avatar>
+                      <span>
+                        {user.name || (
+                          <span className="text-slate-400 italic font-normal">Não informado</span>
+                        )}
+                      </span>
+                    </div>
                   </TableCell>
                   <TableCell className="text-slate-600">{user.email}</TableCell>
                   <TableCell>
@@ -170,10 +194,12 @@ export default function Users() {
 
       <EditUserModal
         user={selectedUser}
-        open={modalOpen}
-        onOpenChange={setModalOpen}
+        open={editModalOpen}
+        onOpenChange={setEditModalOpen}
         onSuccess={fetchUsers}
       />
+
+      <AddUserModal open={addModalOpen} onOpenChange={setAddModalOpen} onSuccess={fetchUsers} />
     </div>
   )
 }

@@ -26,6 +26,7 @@ interface ActionModalProps {
   onOpenChange: (open: boolean) => void
   requestId: string | null
   surgeonId?: string | null
+  surgeonName?: string | null
   userId?: string | null
   patientName: string
   medicalRecord: string
@@ -41,6 +42,7 @@ export function ActionModal({
   onOpenChange,
   requestId,
   surgeonId,
+  surgeonName,
   userId,
   patientName,
   medicalRecord,
@@ -103,6 +105,13 @@ export function ActionModal({
               className="col-span-2 text-sm text-slate-900 font-medium"
             >
               {medicalRecord}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2 border-b pb-3">
+            <span className="text-sm font-semibold text-slate-500">Cirurgião:</span>
+            <span className="col-span-2 text-sm text-slate-900 font-medium">
+              {surgeonName || 'Não informado'}
             </span>
           </div>
 
