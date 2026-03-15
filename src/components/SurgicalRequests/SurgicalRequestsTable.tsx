@@ -1,0 +1,109 @@
+import { format, parseISO } from 'date-fns'
+import { ptBR } from 'date-fns/locale'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
+import { StatusBadge, PriorityBadge } from './Badges'
+import { SurgicalRequestRecord } from './ActionModal'
+
+interface SurgicalRequestsTableProps {
+  requests: SurgicalRequestRecord[]
+  loading: boolean
+  onActionClick: (req: SurgicalRequestRecord) => void
+}
+
+export function SurgicalRequestsTable({
+  requests,
+  loading,
+  onActionClick,
+}: SurgicalRequestsTableProps) {
+  const safeFormatDate = (dateStr: string) => {
+    try {
+      return format(parseISO(dateStr), 'dd/MM/yyyy', { locale: ptBR })
+    } catch {
+      return dateStr
+    }
+  }
+
+  const safeFormatTime = (timeStr: string) => {
+    return timeStr ? timeStr.slice(0, 5) : ''
+  }
+
+  return (
+    <div
+      className="border rounded-lg bg-white shadow-sm overflow-hidden"
+      id="surgical_requests_table"
+    >
+      <Table>
+        <TableHeader className="bg-slate-50 border-b">
+          <TableRow>
+            <TableHead className="font-semibold text-slate-600">Paciente</TableHead>
+            <TableHead className="font-semibold text-slate-600">Prontuário</TableHead>
+            <TableHead className="font-semibold text-slate-600">Procedimento</TableHead>
+            <TableHead className="font-semibold text-slate-600">Data Solicitada</TableHead>
+            <TableHead className="font-semibold text-slate-600">Horário</TableHead>
+            <TableHead className="font-semibold text-slate-600">Prioridade</TableHead>
+            <TableHead className="font-semibold text-slate-600">Status</TableHead>
+            <TableHead className="font-semibold text-slate-600 text-right">Ações</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {loading ? (
+            Array.from({ length: 4 }).map((_, i) => (
+              <TableRow key={i}>
+                {Array.from({ length: 8 }).map((_, j) => (
+                  <TableCell key={j}>
+                    <Skeleton className="h-5 w-full" />
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))
+          ) : requests.length === 0 ? (
+            <TableRow>
+              <TableCell colSpan={8} className="text-center py-12 text-slate-500">
+                Nenhuma solicitação encontrada para os filtros selecionados.
+              </TableCell>
+            </TableRow>
+          ) : (
+            requests.map((req) => (
+              <TableRow key={req.id} className="hover:bg-slate-50 transition-colors">
+                <TableCell className="font-medium text-slate-900">{req.patient_name}</TableCell>
+                <TableCell className="text-slate-600">{req.medical_record}</TableCell>
+                <TableCell className="text-slate-600">{req.procedures?.name || 'N/A'}</TableCell>
+                <TableCell className="text-slate-600">
+                  {safeFormatDate(req.requested_date)}
+                </TableCell>
+                <TableCell className="text-slate-600">
+                  {safeFormatTime(req.slot_start_time)}
+                </TableCell>
+                <TableCell>
+                  <PriorityBadge level={req.priority_level} />
+                </TableCell>
+                <TableCell>
+                  <StatusBadge status={req.status} />
+                </TableCell>
+                <TableCell className="text-right">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => onActionClick(req)}
+                    className="font-medium text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                  >
+                    Ação
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))
+          )}
+        </TableBody>
+      </Table>
+    </div>
+  )
+}

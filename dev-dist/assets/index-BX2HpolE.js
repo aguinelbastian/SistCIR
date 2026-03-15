@@ -19144,6 +19144,10 @@ var Ellipsis = createLucideIcon("ellipsis", [
 		key: "1pcz8c"
 	}]
 ]);
+var Funnel = createLucideIcon("funnel", [["path", {
+	d: "M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z",
+	key: "sc7q7i"
+}]]);
 var HeartPulse = createLucideIcon("heart-pulse", [["path", {
 	d: "M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5",
 	key: "mvr1a0"
@@ -35171,6 +35175,18 @@ var millisecondsInWeek = 6048e5;
 var millisecondsInDay = 864e5;
 /**
 * @constant
+* @name millisecondsInMinute
+* @summary Milliseconds in 1 minute
+*/
+var millisecondsInMinute = 6e4;
+/**
+* @constant
+* @name millisecondsInHour
+* @summary Milliseconds in 1 hour
+*/
+var millisecondsInHour = 36e5;
+/**
+* @constant
 * @name secondsInDay
 * @summary Seconds in 1 day.
 */
@@ -38079,6 +38095,204 @@ function isSameMonth(laterDate, earlierDate, options) {
 function isSameYear(laterDate, earlierDate, options) {
 	const [laterDate_, earlierDate_] = normalizeDates(options?.in, laterDate, earlierDate);
 	return laterDate_.getFullYear() === earlierDate_.getFullYear();
+}
+//#endregion
+//#region ../../cache/modules/procedures-list-data-source-41971/node_modules/.pnpm/date-fns@4.1.0/node_modules/date-fns/parseISO.js
+/**
+* The {@link parseISO} function options.
+*/
+/**
+* @name parseISO
+* @category Common Helpers
+* @summary Parse ISO string
+*
+* @description
+* Parse the given string in ISO 8601 format and return an instance of Date.
+*
+* Function accepts complete ISO 8601 formats as well as partial implementations.
+* ISO 8601: http://en.wikipedia.org/wiki/ISO_8601
+*
+* If the argument isn't a string, the function cannot parse the string or
+* the values are invalid, it returns Invalid Date.
+*
+* @typeParam DateType - The `Date` type, the function operates on. Gets inferred from passed arguments. Allows to use extensions like [`UTCDate`](https://github.com/date-fns/utc).
+* @typeParam ResultDate - The result `Date` type, it is the type returned from the context function if it is passed, or inferred from the arguments.
+*
+* @param argument - The value to convert
+* @param options - An object with options
+*
+* @returns The parsed date in the local time zone
+*
+* @example
+* // Convert string '2014-02-11T11:30:30' to date:
+* const result = parseISO('2014-02-11T11:30:30')
+* //=> Tue Feb 11 2014 11:30:30
+*
+* @example
+* // Convert string '+02014101' to date,
+* // if the additional number of digits in the extended year format is 1:
+* const result = parseISO('+02014101', { additionalDigits: 1 })
+* //=> Fri Apr 11 2014 00:00:00
+*/
+function parseISO(argument, options) {
+	const invalidDate = () => constructFrom(options?.in, NaN);
+	const additionalDigits = options?.additionalDigits ?? 2;
+	const dateStrings = splitDateString(argument);
+	let date;
+	if (dateStrings.date) {
+		const parseYearResult = parseYear(dateStrings.date, additionalDigits);
+		date = parseDate(parseYearResult.restDateString, parseYearResult.year);
+	}
+	if (!date || isNaN(+date)) return invalidDate();
+	const timestamp = +date;
+	let time = 0;
+	let offset;
+	if (dateStrings.time) {
+		time = parseTime(dateStrings.time);
+		if (isNaN(time)) return invalidDate();
+	}
+	if (dateStrings.timezone) {
+		offset = parseTimezone(dateStrings.timezone);
+		if (isNaN(offset)) return invalidDate();
+	} else {
+		const tmpDate = new Date(timestamp + time);
+		const result = toDate(0, options?.in);
+		result.setFullYear(tmpDate.getUTCFullYear(), tmpDate.getUTCMonth(), tmpDate.getUTCDate());
+		result.setHours(tmpDate.getUTCHours(), tmpDate.getUTCMinutes(), tmpDate.getUTCSeconds(), tmpDate.getUTCMilliseconds());
+		return result;
+	}
+	return toDate(timestamp + time + offset, options?.in);
+}
+var patterns = {
+	dateTimeDelimiter: /[T ]/,
+	timeZoneDelimiter: /[Z ]/i,
+	timezone: /([Z+-].*)$/
+};
+var dateRegex = /^-?(?:(\d{3})|(\d{2})(?:-?(\d{2}))?|W(\d{2})(?:-?(\d{1}))?|)$/;
+var timeRegex = /^(\d{2}(?:[.,]\d*)?)(?::?(\d{2}(?:[.,]\d*)?))?(?::?(\d{2}(?:[.,]\d*)?))?$/;
+var timezoneRegex = /^([+-])(\d{2})(?::?(\d{2}))?$/;
+function splitDateString(dateString) {
+	const dateStrings = {};
+	const array = dateString.split(patterns.dateTimeDelimiter);
+	let timeString;
+	if (array.length > 2) return dateStrings;
+	if (/:/.test(array[0])) timeString = array[0];
+	else {
+		dateStrings.date = array[0];
+		timeString = array[1];
+		if (patterns.timeZoneDelimiter.test(dateStrings.date)) {
+			dateStrings.date = dateString.split(patterns.timeZoneDelimiter)[0];
+			timeString = dateString.substr(dateStrings.date.length, dateString.length);
+		}
+	}
+	if (timeString) {
+		const token = patterns.timezone.exec(timeString);
+		if (token) {
+			dateStrings.time = timeString.replace(token[1], "");
+			dateStrings.timezone = token[1];
+		} else dateStrings.time = timeString;
+	}
+	return dateStrings;
+}
+function parseYear(dateString, additionalDigits) {
+	const regex = new RegExp("^(?:(\\d{4}|[+-]\\d{" + (4 + additionalDigits) + "})|(\\d{2}|[+-]\\d{" + (2 + additionalDigits) + "})$)");
+	const captures = dateString.match(regex);
+	if (!captures) return {
+		year: NaN,
+		restDateString: ""
+	};
+	const year = captures[1] ? parseInt(captures[1]) : null;
+	const century = captures[2] ? parseInt(captures[2]) : null;
+	return {
+		year: century === null ? year : century * 100,
+		restDateString: dateString.slice((captures[1] || captures[2]).length)
+	};
+}
+function parseDate(dateString, year) {
+	if (year === null) return /* @__PURE__ */ new Date(NaN);
+	const captures = dateString.match(dateRegex);
+	if (!captures) return /* @__PURE__ */ new Date(NaN);
+	const isWeekDate = !!captures[4];
+	const dayOfYear = parseDateUnit(captures[1]);
+	const month = parseDateUnit(captures[2]) - 1;
+	const day = parseDateUnit(captures[3]);
+	const week = parseDateUnit(captures[4]);
+	const dayOfWeek = parseDateUnit(captures[5]) - 1;
+	if (isWeekDate) {
+		if (!validateWeekDate(year, week, dayOfWeek)) return /* @__PURE__ */ new Date(NaN);
+		return dayOfISOWeekYear(year, week, dayOfWeek);
+	} else {
+		const date = /* @__PURE__ */ new Date(0);
+		if (!validateDate(year, month, day) || !validateDayOfYearDate(year, dayOfYear)) return /* @__PURE__ */ new Date(NaN);
+		date.setUTCFullYear(year, month, Math.max(dayOfYear, day));
+		return date;
+	}
+}
+function parseDateUnit(value) {
+	return value ? parseInt(value) : 1;
+}
+function parseTime(timeString) {
+	const captures = timeString.match(timeRegex);
+	if (!captures) return NaN;
+	const hours = parseTimeUnit(captures[1]);
+	const minutes = parseTimeUnit(captures[2]);
+	const seconds = parseTimeUnit(captures[3]);
+	if (!validateTime(hours, minutes, seconds)) return NaN;
+	return hours * millisecondsInHour + minutes * millisecondsInMinute + seconds * 1e3;
+}
+function parseTimeUnit(value) {
+	return value && parseFloat(value.replace(",", ".")) || 0;
+}
+function parseTimezone(timezoneString) {
+	if (timezoneString === "Z") return 0;
+	const captures = timezoneString.match(timezoneRegex);
+	if (!captures) return 0;
+	const sign = captures[1] === "+" ? -1 : 1;
+	const hours = parseInt(captures[2]);
+	const minutes = captures[3] && parseInt(captures[3]) || 0;
+	if (!validateTimezone(hours, minutes)) return NaN;
+	return sign * (hours * millisecondsInHour + minutes * millisecondsInMinute);
+}
+function dayOfISOWeekYear(isoWeekYear, week, day) {
+	const date = /* @__PURE__ */ new Date(0);
+	date.setUTCFullYear(isoWeekYear, 0, 4);
+	const fourthOfJanuaryDay = date.getUTCDay() || 7;
+	const diff = (week - 1) * 7 + day + 1 - fourthOfJanuaryDay;
+	date.setUTCDate(date.getUTCDate() + diff);
+	return date;
+}
+var daysInMonths = [
+	31,
+	null,
+	31,
+	30,
+	31,
+	30,
+	31,
+	31,
+	30,
+	31,
+	30,
+	31
+];
+function isLeapYearIndex(year) {
+	return year % 400 === 0 || year % 4 === 0 && year % 100 !== 0;
+}
+function validateDate(year, month, date) {
+	return month >= 0 && month <= 11 && date >= 1 && date <= (daysInMonths[month] || (isLeapYearIndex(year) ? 29 : 28));
+}
+function validateDayOfYearDate(year, dayOfYear) {
+	return dayOfYear >= 1 && dayOfYear <= (isLeapYearIndex(year) ? 366 : 365);
+}
+function validateWeekDate(_year, week, day) {
+	return week >= 1 && week <= 53 && day >= 0 && day <= 6;
+}
+function validateTime(hours, minutes, seconds) {
+	if (hours === 24) return minutes === 0 && seconds === 0;
+	return seconds >= 0 && seconds < 60 && minutes >= 0 && minutes < 60 && hours >= 0 && hours < 25;
+}
+function validateTimezone(_hours, minutes) {
+	return minutes >= 0 && minutes <= 59;
 }
 //#endregion
 //#region ../../cache/modules/procedures-list-data-source-41971/node_modules/.pnpm/date-fns@4.1.0/node_modules/date-fns/setMonth.js
@@ -42754,7 +42968,7 @@ function CalendarDayButton({ className, day, modifiers, ...props }) {
 }
 //#endregion
 //#region src/data-sources/procedures_list.ts
-var MOCK_DATA$1 = [
+var MOCK_DATA = [
 	{
 		id: "1",
 		name: "Apendicectomia",
@@ -42807,7 +43021,7 @@ async function fetchProceduresList() {
 	} catch (e) {
 		console.error("Failed to fetch from Supabase, falling back to mock data", e);
 	}
-	return new Promise((resolve) => setTimeout(() => resolve(MOCK_DATA$1), 800));
+	return new Promise((resolve) => setTimeout(() => resolve(MOCK_DATA), 800));
 }
 //#endregion
 //#region src/data-sources/insert_surgical_request.ts
@@ -43417,1142 +43631,6 @@ var ProceduresPage = () => {
 		]
 	});
 };
-//#endregion
-//#region src/data-sources/surgical_requests_list.ts
-var MOCK_DATA = [
-	{
-		id: "req-1",
-		patient_name: "Ana Costa",
-		medical_record: "REC-9012",
-		procedure_id: "1",
-		procedure_name: "Apendicectomia",
-		surgeon_id: "surg-1",
-		requested_date: "2024-06-15",
-		slot_start_time: "08:00:00",
-		slot_end_time: "09:30:00",
-		status: "scheduled",
-		priority_level: "High",
-		created_at: (/* @__PURE__ */ new Date()).toISOString(),
-		updated_at: (/* @__PURE__ */ new Date()).toISOString()
-	},
-	{
-		id: "req-2",
-		patient_name: "Carlos Mendes",
-		medical_record: "REC-3456",
-		procedure_id: "3",
-		procedure_name: "Artroplastia de Joelho",
-		surgeon_id: "surg-2",
-		requested_date: "2024-06-16",
-		slot_start_time: "10:00:00",
-		slot_end_time: "14:00:00",
-		status: "pending",
-		priority_level: "Medium",
-		created_at: (/* @__PURE__ */ new Date()).toISOString(),
-		updated_at: (/* @__PURE__ */ new Date()).toISOString()
-	},
-	{
-		id: "req-3",
-		patient_name: "Roberto Silva",
-		medical_record: "REC-1122",
-		procedure_id: "2",
-		procedure_name: "Cirurgia de Catarata",
-		surgeon_id: "surg-3",
-		requested_date: "2024-06-18",
-		slot_start_time: "09:00:00",
-		slot_end_time: "09:45:00",
-		status: "pending",
-		priority_level: "Low",
-		created_at: (/* @__PURE__ */ new Date()).toISOString(),
-		updated_at: (/* @__PURE__ */ new Date()).toISOString()
-	}
-];
-async function fetchSurgicalRequestsList() {
-	const supabaseUrl = "https://iumxxwtcohabjgynxciv.supabase.co";
-	const supabaseKey = "sb_publishable_rpn1x8iULoS87ahKIpY9EQ_4DbqCiu9";
-	try {
-		const response = await fetch(`${supabaseUrl}/rest/v1/rpc/surgical_requests_list`, {
-			method: "POST",
-			headers: {
-				"Content-Type": "application/json",
-				apikey: supabaseKey,
-				Authorization: `Bearer ${supabaseKey}`
-			}
-		});
-		if (response.ok) return await response.json();
-	} catch (e) {
-		console.error("Failed to fetch from Supabase, falling back to mock data", e);
-	}
-	return new Promise((resolve) => setTimeout(() => resolve(MOCK_DATA), 800));
-}
-//#endregion
-//#region src/pages/SurgicalRequests.tsx
-function SurgicalRequestsPage() {
-	const [requests, setRequests] = (0, import_react.useState)([]);
-	const [isLoading, setIsLoading] = (0, import_react.useState)(true);
-	(0, import_react.useEffect)(() => {
-		fetchSurgicalRequestsList().then((data) => {
-			setRequests(data);
-			setIsLoading(false);
-		});
-	}, []);
-	const safeFormatDate = (dateStr) => {
-		try {
-			return format(new Date(dateStr.includes("T") ? dateStr : `${dateStr}T12:00:00Z`), "dd/MM/yyyy");
-		} catch {
-			return dateStr;
-		}
-	};
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		"data-uid": "src/pages/SurgicalRequests.tsx:39:5",
-		"data-prohibitions": "[editContent]",
-		className: "flex flex-col h-full space-y-6 animate-fade-in-up",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			"data-uid": "src/pages/SurgicalRequests.tsx:40:7",
-			"data-prohibitions": "[]",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-				"data-uid": "src/pages/SurgicalRequests.tsx:41:9",
-				"data-prohibitions": "[]",
-				className: "text-2xl font-bold tracking-tight text-slate-900",
-				children: "Solicitações Cirúrgicas"
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				"data-uid": "src/pages/SurgicalRequests.tsx:44:9",
-				"data-prohibitions": "[]",
-				className: "text-sm text-slate-500 mt-1",
-				children: "Lista de agendamentos e solicitações pendentes."
-			})]
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			"data-uid": "src/pages/SurgicalRequests.tsx:49:7",
-			"data-prohibitions": "[editContent]",
-			className: "border rounded-lg bg-white overflow-hidden shadow-sm",
-			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Table, {
-				"data-uid": "src/pages/SurgicalRequests.tsx:50:9",
-				"data-prohibitions": "[editContent]",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHeader, {
-					"data-uid": "src/pages/SurgicalRequests.tsx:51:11",
-					"data-prohibitions": "[]",
-					className: "bg-slate-50",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableRow, {
-						"data-uid": "src/pages/SurgicalRequests.tsx:52:13",
-						"data-prohibitions": "[]",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-								"data-uid": "src/pages/SurgicalRequests.tsx:53:15",
-								"data-prohibitions": "[]",
-								children: "Paciente"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-								"data-uid": "src/pages/SurgicalRequests.tsx:54:15",
-								"data-prohibitions": "[]",
-								children: "Prontuário"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-								"data-uid": "src/pages/SurgicalRequests.tsx:55:15",
-								"data-prohibitions": "[]",
-								children: "Procedimento"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-								"data-uid": "src/pages/SurgicalRequests.tsx:56:15",
-								"data-prohibitions": "[]",
-								children: "Data Solicitada"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-								"data-uid": "src/pages/SurgicalRequests.tsx:57:15",
-								"data-prohibitions": "[]",
-								children: "Horário"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-								"data-uid": "src/pages/SurgicalRequests.tsx:58:15",
-								"data-prohibitions": "[]",
-								children: "Prioridade"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-								"data-uid": "src/pages/SurgicalRequests.tsx:59:15",
-								"data-prohibitions": "[]",
-								children: "Status"
-							})
-						]
-					})
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableBody, {
-					"data-uid": "src/pages/SurgicalRequests.tsx:62:11",
-					"data-prohibitions": "[editContent]",
-					children: isLoading ? Array.from({ length: 3 }).map((_, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableRow, {
-						"data-uid": "src/pages/SurgicalRequests.tsx:65:17",
-						"data-prohibitions": "[]",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-								"data-uid": "src/pages/SurgicalRequests.tsx:66:19",
-								"data-prohibitions": "[]",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, {
-									"data-uid": "src/pages/SurgicalRequests.tsx:67:21",
-									"data-prohibitions": "[editContent]",
-									className: "h-4 w-32"
-								})
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-								"data-uid": "src/pages/SurgicalRequests.tsx:69:19",
-								"data-prohibitions": "[]",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, {
-									"data-uid": "src/pages/SurgicalRequests.tsx:70:21",
-									"data-prohibitions": "[editContent]",
-									className: "h-4 w-20"
-								})
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-								"data-uid": "src/pages/SurgicalRequests.tsx:72:19",
-								"data-prohibitions": "[]",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, {
-									"data-uid": "src/pages/SurgicalRequests.tsx:73:21",
-									"data-prohibitions": "[editContent]",
-									className: "h-4 w-40"
-								})
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-								"data-uid": "src/pages/SurgicalRequests.tsx:75:19",
-								"data-prohibitions": "[]",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, {
-									"data-uid": "src/pages/SurgicalRequests.tsx:76:21",
-									"data-prohibitions": "[editContent]",
-									className: "h-4 w-24"
-								})
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-								"data-uid": "src/pages/SurgicalRequests.tsx:78:19",
-								"data-prohibitions": "[]",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, {
-									"data-uid": "src/pages/SurgicalRequests.tsx:79:21",
-									"data-prohibitions": "[editContent]",
-									className: "h-4 w-20"
-								})
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-								"data-uid": "src/pages/SurgicalRequests.tsx:81:19",
-								"data-prohibitions": "[]",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, {
-									"data-uid": "src/pages/SurgicalRequests.tsx:82:21",
-									"data-prohibitions": "[editContent]",
-									className: "h-6 w-16 rounded-full"
-								})
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-								"data-uid": "src/pages/SurgicalRequests.tsx:84:19",
-								"data-prohibitions": "[]",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, {
-									"data-uid": "src/pages/SurgicalRequests.tsx:85:21",
-									"data-prohibitions": "[editContent]",
-									className: "h-6 w-20 rounded-full"
-								})
-							})
-						]
-					}, i)) : requests.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableRow, {
-						"data-uid": "src/pages/SurgicalRequests.tsx:90:15",
-						"data-prohibitions": "[]",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-							"data-uid": "src/pages/SurgicalRequests.tsx:91:17",
-							"data-prohibitions": "[]",
-							colSpan: 7,
-							className: "text-center py-8 text-slate-500",
-							children: "Nenhuma solicitação encontrada."
-						})
-					}) : requests.map((req) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableRow, {
-						"data-uid": "src/pages/SurgicalRequests.tsx:97:17",
-						"data-prohibitions": "[editContent]",
-						className: "hover:bg-slate-50 transition-colors",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-								"data-uid": "src/pages/SurgicalRequests.tsx:98:19",
-								"data-prohibitions": "[editContent]",
-								className: "font-medium text-slate-900",
-								children: req.patient_name
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-								"data-uid": "src/pages/SurgicalRequests.tsx:99:19",
-								"data-prohibitions": "[editContent]",
-								className: "text-slate-500",
-								children: req.medical_record
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-								"data-uid": "src/pages/SurgicalRequests.tsx:100:19",
-								"data-prohibitions": "[editContent]",
-								children: req.procedure_name || "N/A"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-								"data-uid": "src/pages/SurgicalRequests.tsx:101:19",
-								"data-prohibitions": "[editContent]",
-								children: safeFormatDate(req.requested_date)
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableCell, {
-								"data-uid": "src/pages/SurgicalRequests.tsx:102:19",
-								"data-prohibitions": "[editContent]",
-								children: [
-									req.slot_start_time.slice(0, 5),
-									" - ",
-									req.slot_end_time.slice(0, 5)
-								]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-								"data-uid": "src/pages/SurgicalRequests.tsx:105:19",
-								"data-prohibitions": "[editContent]",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Badge, {
-									"data-uid": "src/pages/SurgicalRequests.tsx:106:21",
-									"data-prohibitions": "[editContent]",
-									variant: req.priority_level.toLowerCase() === "high" ? "destructive" : "secondary",
-									children: req.priority_level
-								})
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-								"data-uid": "src/pages/SurgicalRequests.tsx:114:19",
-								"data-prohibitions": "[editContent]",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Badge, {
-									"data-uid": "src/pages/SurgicalRequests.tsx:115:21",
-									"data-prohibitions": "[editContent]",
-									variant: req.status === "scheduled" ? "default" : "outline",
-									className: "capitalize",
-									children: req.status
-								})
-							})
-						]
-					}, req.id))
-				})]
-			})
-		})]
-	});
-}
-//#endregion
-//#region src/pages/NotFound.tsx
-var NotFound = () => {
-	const location = useLocation();
-	(0, import_react.useEffect)(() => {
-		console.error("404 Error: User attempted to access non-existent route:", location.pathname);
-	}, [location.pathname]);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		"data-uid": "src/pages/NotFound.tsx:13:5",
-		"data-prohibitions": "[]",
-		className: "min-h-screen flex items-center justify-center bg-gray-100",
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			"data-uid": "src/pages/NotFound.tsx:14:7",
-			"data-prohibitions": "[]",
-			className: "text-center",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-					"data-uid": "src/pages/NotFound.tsx:15:9",
-					"data-prohibitions": "[]",
-					className: "text-4xl font-bold mb-4",
-					children: "404"
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					"data-uid": "src/pages/NotFound.tsx:16:9",
-					"data-prohibitions": "[]",
-					className: "text-xl text-gray-600 mb-4",
-					children: "Oops! Page not found"
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-					"data-uid": "src/pages/NotFound.tsx:17:9",
-					"data-prohibitions": "[]",
-					href: "/",
-					className: "text-blue-500 hover:text-blue-700 underline",
-					children: "Return to Home"
-				})
-			]
-		})
-	});
-};
-//#endregion
-//#region src/hooks/use-mobile.tsx
-var MOBILE_BREAKPOINT = 768;
-function useIsMobile() {
-	const [isMobile, setIsMobile] = import_react.useState(void 0);
-	import_react.useEffect(() => {
-		const mql = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`);
-		const onChange = () => {
-			setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
-		};
-		mql.addEventListener("change", onChange);
-		setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
-		return () => mql.removeEventListener("change", onChange);
-	}, []);
-	return !!isMobile;
-}
-//#endregion
-//#region ../../cache/modules/procedures-list-data-source-41971/node_modules/.pnpm/@radix-ui+react-separator@1.1.8_@types+react-dom@19.2.3_@types+react@19.2.14__@types+re_aa2d5d85a81bb702303f0548763b9797/node_modules/@radix-ui/react-separator/dist/index.mjs
-var NAME = "Separator";
-var DEFAULT_ORIENTATION = "horizontal";
-var ORIENTATIONS = ["horizontal", "vertical"];
-var Separator$1 = import_react.forwardRef((props, forwardedRef) => {
-	const { decorative, orientation: orientationProp = DEFAULT_ORIENTATION, ...domProps } = props;
-	const orientation = isValidOrientation(orientationProp) ? orientationProp : DEFAULT_ORIENTATION;
-	const ariaOrientation = orientation === "vertical" ? orientation : void 0;
-	const semanticProps = decorative ? { role: "none" } : {
-		"aria-orientation": ariaOrientation,
-		role: "separator"
-	};
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Primitive.div, {
-		"data-orientation": orientation,
-		...semanticProps,
-		...domProps,
-		ref: forwardedRef
-	});
-});
-Separator$1.displayName = NAME;
-function isValidOrientation(orientation) {
-	return ORIENTATIONS.includes(orientation);
-}
-var Root = Separator$1;
-//#endregion
-//#region src/components/ui/separator.tsx
-var Separator = import_react.forwardRef(({ className, orientation = "horizontal", decorative = true, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Root, {
-	"data-uid": "src/components/ui/separator.tsx:11:3",
-	"data-prohibitions": "[editContent]",
-	ref,
-	decorative,
-	orientation,
-	className: cn$1("shrink-0 bg-border", orientation === "horizontal" ? "h-[1px] w-full" : "h-full w-[1px]", className),
-	...props
-}));
-Separator.displayName = Root.displayName;
-//#endregion
-//#region src/components/ui/sheet.tsx
-var Sheet = Root$3;
-var SheetPortal = Portal$1;
-var SheetOverlay = import_react.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Overlay, {
-	"data-uid": "src/components/ui/sheet.tsx:21:3",
-	"data-prohibitions": "[editContent]",
-	className: cn$1("fixed inset-0 z-50 bg-black/80  data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0", className),
-	...props,
-	ref
-}));
-SheetOverlay.displayName = Overlay.displayName;
-var sheetVariants = cva("fixed z-50 gap-4 bg-background p-6 shadow-lg transition ease-in-out data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:duration-300 data-[state=open]:duration-500", {
-	variants: { side: {
-		top: "inset-x-0 top-0 border-b data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top",
-		bottom: "inset-x-0 bottom-0 border-t data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom",
-		left: "inset-y-0 left-0 h-full w-3/4 border-r data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left sm:max-w-sm",
-		right: "inset-y-0 right-0 h-full w-3/4  border-l data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right sm:max-w-sm"
-	} },
-	defaultVariants: { side: "right" }
-});
-var SheetContent = import_react.forwardRef(({ side = "right", className, children, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(SheetPortal, {
-	"data-uid": "src/components/ui/sheet.tsx:60:3",
-	"data-prohibitions": "[editContent]",
-	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SheetOverlay, {
-		"data-uid": "src/components/ui/sheet.tsx:61:5",
-		"data-prohibitions": "[editContent]"
-	}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Content, {
-		"data-uid": "src/components/ui/sheet.tsx:62:5",
-		"data-prohibitions": "[editContent]",
-		ref,
-		className: cn$1(sheetVariants({ side }), className),
-		...props,
-		children: [children, /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Close, {
-			"data-uid": "src/components/ui/sheet.tsx:64:7",
-			"data-prohibitions": "[]",
-			className: "absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-secondary",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, {
-				"data-uid": "src/components/ui/sheet.tsx:65:9",
-				"data-prohibitions": "[editContent]",
-				className: "h-4 w-4"
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-				"data-uid": "src/components/ui/sheet.tsx:66:9",
-				"data-prohibitions": "[]",
-				className: "sr-only",
-				children: "Close"
-			})]
-		})]
-	})]
-}));
-SheetContent.displayName = Content.displayName;
-var SheetHeader = ({ className, ...props }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-	"data-uid": "src/components/ui/sheet.tsx:74:3",
-	"data-prohibitions": "[editContent]",
-	className: cn$1("flex flex-col space-y-2 text-center sm:text-left", className),
-	...props
-});
-SheetHeader.displayName = "SheetHeader";
-var SheetFooter = ({ className, ...props }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-	"data-uid": "src/components/ui/sheet.tsx:79:3",
-	"data-prohibitions": "[editContent]",
-	className: cn$1("flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2", className),
-	...props
-});
-SheetFooter.displayName = "SheetFooter";
-var SheetTitle = import_react.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Title, {
-	"data-uid": "src/components/ui/sheet.tsx:90:3",
-	"data-prohibitions": "[editContent]",
-	ref,
-	className: cn$1("text-lg font-semibold text-foreground", className),
-	...props
-}));
-SheetTitle.displayName = Title.displayName;
-var SheetDescription = import_react.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Description, {
-	"data-uid": "src/components/ui/sheet.tsx:102:3",
-	"data-prohibitions": "[editContent]",
-	ref,
-	className: cn$1("text-sm text-muted-foreground", className),
-	...props
-}));
-SheetDescription.displayName = Description.displayName;
-//#endregion
-//#region src/components/ui/sidebar.tsx
-var SIDEBAR_COOKIE_NAME = "sidebar_state";
-var SIDEBAR_COOKIE_MAX_AGE = 3600 * 24 * 7;
-var SIDEBAR_WIDTH = "16rem";
-var SIDEBAR_WIDTH_MOBILE = "18rem";
-var SIDEBAR_WIDTH_ICON = "3rem";
-var SIDEBAR_KEYBOARD_SHORTCUT = "b";
-var SidebarContext = import_react.createContext(null);
-function useSidebar() {
-	const context = import_react.useContext(SidebarContext);
-	if (!context) throw new Error("useSidebar must be used within a SidebarProvider.");
-	return context;
-}
-var SidebarProvider = import_react.forwardRef(({ defaultOpen = true, open: openProp, onOpenChange: setOpenProp, className, style, children, ...props }, ref) => {
-	const isMobile = useIsMobile();
-	const [openMobile, setOpenMobile] = import_react.useState(false);
-	const [_open, _setOpen] = import_react.useState(defaultOpen);
-	const open = openProp ?? _open;
-	const setOpen = import_react.useCallback((value) => {
-		const openState = typeof value === "function" ? value(open) : value;
-		if (setOpenProp) setOpenProp(openState);
-		else _setOpen(openState);
-		document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`;
-	}, [setOpenProp, open]);
-	const toggleSidebar = import_react.useCallback(() => {
-		return isMobile ? setOpenMobile((open) => !open) : setOpen((open) => !open);
-	}, [
-		isMobile,
-		setOpen,
-		setOpenMobile
-	]);
-	import_react.useEffect(() => {
-		const handleKeyDown = (event) => {
-			if (event.key === SIDEBAR_KEYBOARD_SHORTCUT && (event.metaKey || event.ctrlKey)) {
-				event.preventDefault();
-				toggleSidebar();
-			}
-		};
-		window.addEventListener("keydown", handleKeyDown);
-		return () => window.removeEventListener("keydown", handleKeyDown);
-	}, [toggleSidebar]);
-	const state = open ? "expanded" : "collapsed";
-	const contextValue = import_react.useMemo(() => ({
-		state,
-		open,
-		setOpen,
-		isMobile,
-		openMobile,
-		setOpenMobile,
-		toggleSidebar
-	}), [
-		state,
-		open,
-		setOpen,
-		isMobile,
-		openMobile,
-		setOpenMobile,
-		toggleSidebar
-	]);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarContext.Provider, {
-		"data-uid": "src/components/ui/sidebar.tsx:128:7",
-		"data-prohibitions": "[editContent]",
-		value: contextValue,
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TooltipProvider, {
-			"data-uid": "src/components/ui/sidebar.tsx:129:9",
-			"data-prohibitions": "[editContent]",
-			delayDuration: 0,
-			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				"data-uid": "src/components/ui/sidebar.tsx:130:11",
-				"data-prohibitions": "[editContent]",
-				style: {
-					"--sidebar-width": SIDEBAR_WIDTH,
-					"--sidebar-width-icon": SIDEBAR_WIDTH_ICON,
-					...style
-				},
-				className: cn$1("group/sidebar-wrapper flex min-h-svh w-full has-[[data-variant=inset]]:bg-sidebar", className),
-				ref,
-				...props,
-				children
-			})
-		})
-	});
-});
-SidebarProvider.displayName = "SidebarProvider";
-var Sidebar = import_react.forwardRef(({ side = "left", variant = "sidebar", collapsible = "offcanvas", className, children, ...props }, ref) => {
-	const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
-	if (collapsible === "none") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		"data-uid": "src/components/ui/sidebar.tsx:177:9",
-		"data-prohibitions": "[editContent]",
-		className: cn$1("flex h-full w-[--sidebar-width] flex-col bg-sidebar text-sidebar-foreground", className),
-		ref,
-		...props,
-		children
-	});
-	if (isMobile) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sheet, {
-		"data-uid": "src/components/ui/sidebar.tsx:192:9",
-		"data-prohibitions": "[editContent]",
-		open: openMobile,
-		onOpenChange: setOpenMobile,
-		...props,
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(SheetContent, {
-			"data-uid": "src/components/ui/sidebar.tsx:193:11",
-			"data-prohibitions": "[editContent]",
-			"data-sidebar": "sidebar",
-			"data-mobile": "true",
-			className: "w-[--sidebar-width] bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden",
-			style: { "--sidebar-width": SIDEBAR_WIDTH_MOBILE },
-			side,
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(SheetHeader, {
-				"data-uid": "src/components/ui/sidebar.tsx:204:13",
-				"data-prohibitions": "[]",
-				className: "sr-only",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SheetTitle, {
-					"data-uid": "src/components/ui/sidebar.tsx:205:15",
-					"data-prohibitions": "[]",
-					children: "Sidebar"
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SheetDescription, {
-					"data-uid": "src/components/ui/sidebar.tsx:206:15",
-					"data-prohibitions": "[]",
-					children: "Displays the mobile sidebar."
-				})]
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				"data-uid": "src/components/ui/sidebar.tsx:208:13",
-				"data-prohibitions": "[editContent]",
-				className: "flex h-full w-full flex-col",
-				children
-			})]
-		})
-	});
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		"data-uid": "src/components/ui/sidebar.tsx:215:7",
-		"data-prohibitions": "[editContent]",
-		ref,
-		className: "group peer hidden text-sidebar-foreground md:block",
-		"data-state": state,
-		"data-collapsible": state === "collapsed" ? collapsible : "",
-		"data-variant": variant,
-		"data-side": side,
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			"data-uid": "src/components/ui/sidebar.tsx:224:9",
-			"data-prohibitions": "[editContent]",
-			className: cn$1("relative w-[--sidebar-width] bg-transparent transition-[width] duration-200 ease-linear", "group-data-[collapsible=offcanvas]:w-0", "group-data-[side=right]:rotate-180", variant === "floating" || variant === "inset" ? "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)_+_theme(spacing.4))]" : "group-data-[collapsible=icon]:w-[--sidebar-width-icon]")
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			"data-uid": "src/components/ui/sidebar.tsx:234:9",
-			"data-prohibitions": "[editContent]",
-			className: cn$1("fixed inset-y-0 z-10 hidden h-svh w-[--sidebar-width] transition-[left,right,width] duration-200 ease-linear md:flex", side === "left" ? "left-0 group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)]" : "right-0 group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)]", variant === "floating" || variant === "inset" ? "p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)_+_theme(spacing.4)_+2px)]" : "group-data-[collapsible=icon]:w-[--sidebar-width-icon] group-data-[side=left]:border-r group-data-[side=right]:border-l", className),
-			...props,
-			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				"data-uid": "src/components/ui/sidebar.tsx:248:11",
-				"data-prohibitions": "[editContent]",
-				"data-sidebar": "sidebar",
-				className: "flex h-full w-full flex-col bg-sidebar group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:border-sidebar-border group-data-[variant=floating]:shadow",
-				children
-			})
-		})]
-	});
-});
-Sidebar.displayName = "Sidebar";
-var SidebarTrigger = import_react.forwardRef(({ className, onClick, ...props }, ref) => {
-	const { toggleSidebar } = useSidebar();
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
-		"data-uid": "src/components/ui/sidebar.tsx:268:5",
-		"data-prohibitions": "[editContent]",
-		ref,
-		"data-sidebar": "trigger",
-		variant: "ghost",
-		size: "icon",
-		className: cn$1("h-7 w-7", className),
-		onClick: (event) => {
-			onClick?.(event);
-			toggleSidebar();
-		},
-		...props,
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-			"data-uid": "src/components/ui/sidebar.tsx:280:7",
-			"data-prohibitions": "[]",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PanelLeft, {
-				"data-uid": "src/components/ui/sidebar.tsx:281:9",
-				"data-prohibitions": "[editContent]"
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-				"data-uid": "src/components/ui/sidebar.tsx:282:9",
-				"data-prohibitions": "[]",
-				className: "sr-only",
-				children: "Toggle Sidebar"
-			})]
-		})
-	});
-});
-SidebarTrigger.displayName = "SidebarTrigger";
-var SidebarRail = import_react.forwardRef(({ className, ...props }, ref) => {
-	const { toggleSidebar } = useSidebar();
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-		"data-uid": "src/components/ui/sidebar.tsx:294:7",
-		"data-prohibitions": "[editContent]",
-		ref,
-		"data-sidebar": "rail",
-		"aria-label": "Toggle Sidebar",
-		tabIndex: -1,
-		onClick: toggleSidebar,
-		title: "Toggle Sidebar",
-		className: cn$1("absolute inset-y-0 z-20 hidden w-4 -translate-x-1/2 transition-all ease-linear after:absolute after:inset-y-0 after:left-1/2 after:w-[2px] hover:after:bg-sidebar-border group-data-[side=left]:-right-4 group-data-[side=right]:left-0 sm:flex", "[[data-side=left]_&]:cursor-w-resize [[data-side=right]_&]:cursor-e-resize", "[[data-side=left][data-state=collapsed]_&]:cursor-e-resize [[data-side=right][data-state=collapsed]_&]:cursor-w-resize", "group-data-[collapsible=offcanvas]:translate-x-0 group-data-[collapsible=offcanvas]:after:left-full group-data-[collapsible=offcanvas]:hover:bg-sidebar", "[[data-side=left][data-collapsible=offcanvas]_&]:-right-2", "[[data-side=right][data-collapsible=offcanvas]_&]:-left-2", className),
-		...props
-	});
-});
-SidebarRail.displayName = "SidebarRail";
-var SidebarInset = import_react.forwardRef(({ className, ...props }, ref) => {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
-		"data-uid": "src/components/ui/sidebar.tsx:320:7",
-		"data-prohibitions": "[editContent]",
-		ref,
-		className: cn$1("relative flex w-full flex-1 flex-col bg-background", "md:peer-data-[variant=inset]:m-2 md:peer-data-[state=collapsed]:peer-data-[variant=inset]:ml-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow", className),
-		...props
-	});
-});
-SidebarInset.displayName = "SidebarInset";
-var SidebarInput = import_react.forwardRef(({ className, ...props }, ref) => {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-		"data-uid": "src/components/ui/sidebar.tsx:339:5",
-		"data-prohibitions": "[editContent]",
-		ref,
-		"data-sidebar": "input",
-		className: cn$1("h-8 w-full bg-background shadow-none focus-visible:ring-2 focus-visible:ring-sidebar-ring", className),
-		...props
-	});
-});
-SidebarInput.displayName = "SidebarInput";
-var SidebarHeader = import_react.forwardRef(({ className, ...props }, ref) => {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		"data-uid": "src/components/ui/sidebar.tsx:355:7",
-		"data-prohibitions": "[editContent]",
-		ref,
-		"data-sidebar": "header",
-		className: cn$1("flex flex-col gap-2 p-2", className),
-		...props
-	});
-});
-SidebarHeader.displayName = "SidebarHeader";
-var SidebarFooter = import_react.forwardRef(({ className, ...props }, ref) => {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		"data-uid": "src/components/ui/sidebar.tsx:369:7",
-		"data-prohibitions": "[editContent]",
-		ref,
-		"data-sidebar": "footer",
-		className: cn$1("flex flex-col gap-2 p-2", className),
-		...props
-	});
-});
-SidebarFooter.displayName = "SidebarFooter";
-var SidebarSeparator = import_react.forwardRef(({ className, ...props }, ref) => {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Separator, {
-		"data-uid": "src/components/ui/sidebar.tsx:385:5",
-		"data-prohibitions": "[editContent]",
-		ref,
-		"data-sidebar": "separator",
-		className: cn$1("mx-2 w-auto bg-sidebar-border", className),
-		...props
-	});
-});
-SidebarSeparator.displayName = "SidebarSeparator";
-var SidebarContent = import_react.forwardRef(({ className, ...props }, ref) => {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		"data-uid": "src/components/ui/sidebar.tsx:398:7",
-		"data-prohibitions": "[editContent]",
-		ref,
-		"data-sidebar": "content",
-		className: cn$1("flex min-h-0 flex-1 flex-col gap-2 overflow-auto group-data-[collapsible=icon]:overflow-hidden", className),
-		...props
-	});
-});
-SidebarContent.displayName = "SidebarContent";
-var SidebarGroup = import_react.forwardRef(({ className, ...props }, ref) => {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		"data-uid": "src/components/ui/sidebar.tsx:415:7",
-		"data-prohibitions": "[editContent]",
-		ref,
-		"data-sidebar": "group",
-		className: cn$1("relative flex w-full min-w-0 flex-col p-2", className),
-		...props
-	});
-});
-SidebarGroup.displayName = "SidebarGroup";
-var SidebarGroupLabel = import_react.forwardRef(({ className, asChild = false, ...props }, ref) => {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(asChild ? Slot$3 : "div", {
-		"data-uid": "src/components/ui/sidebar.tsx:433:5",
-		"data-prohibitions": "[editContent]",
-		ref,
-		"data-sidebar": "group-label",
-		className: cn$1("flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-medium text-sidebar-foreground/70 outline-none ring-sidebar-ring transition-[margin,opacity] duration-200 ease-linear focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0", "group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0", className),
-		...props
-	});
-});
-SidebarGroupLabel.displayName = "SidebarGroupLabel";
-var SidebarGroupAction = import_react.forwardRef(({ className, asChild = false, ...props }, ref) => {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(asChild ? Slot$3 : "button", {
-		"data-uid": "src/components/ui/sidebar.tsx:454:5",
-		"data-prohibitions": "[editContent]",
-		ref,
-		"data-sidebar": "group-action",
-		className: cn$1("absolute right-3 top-3.5 flex aspect-square w-5 items-center justify-center rounded-md p-0 text-sidebar-foreground outline-none ring-sidebar-ring transition-transform hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0", "after:absolute after:-inset-2 after:md:hidden", "group-data-[collapsible=icon]:hidden", className),
-		...props
-	});
-});
-SidebarGroupAction.displayName = "SidebarGroupAction";
-var SidebarGroupContent = import_react.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-	"data-uid": "src/components/ui/sidebar.tsx:472:5",
-	"data-prohibitions": "[editContent]",
-	ref,
-	"data-sidebar": "group-content",
-	className: cn$1("w-full text-sm", className),
-	...props
-}));
-SidebarGroupContent.displayName = "SidebarGroupContent";
-var SidebarMenu = import_react.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
-	"data-uid": "src/components/ui/sidebar.tsx:484:5",
-	"data-prohibitions": "[editContent]",
-	ref,
-	"data-sidebar": "menu",
-	className: cn$1("flex w-full min-w-0 flex-col gap-1", className),
-	...props
-}));
-SidebarMenu.displayName = "SidebarMenu";
-var SidebarMenuItem = import_react.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
-	"data-uid": "src/components/ui/sidebar.tsx:496:5",
-	"data-prohibitions": "[editContent]",
-	ref,
-	"data-sidebar": "menu-item",
-	className: cn$1("group/menu-item relative", className),
-	...props
-}));
-SidebarMenuItem.displayName = "SidebarMenuItem";
-var sidebarMenuButtonVariants = cva("peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm outline-none ring-sidebar-ring transition-[width,height,padding] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 group-has-[[data-sidebar=menu-action]]/menu-item:pr-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:!size-8 group-data-[collapsible=icon]:!p-2 [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0", {
-	variants: {
-		variant: {
-			default: "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-			outline: "bg-background shadow-[0_0_0_1px_hsl(var(--sidebar-border))] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground hover:shadow-[0_0_0_1px_hsl(var(--sidebar-accent))]"
-		},
-		size: {
-			default: "h-8 text-sm",
-			sm: "h-7 text-xs",
-			lg: "h-12 text-sm group-data-[collapsible=icon]:!p-0"
-		}
-	},
-	defaultVariants: {
-		variant: "default",
-		size: "default"
-	}
-});
-var SidebarMenuButton = import_react.forwardRef(({ asChild = false, isActive = false, variant = "default", size = "default", tooltip, className, ...props }, ref) => {
-	const Comp = asChild ? Slot$3 : "button";
-	const { isMobile, state } = useSidebar();
-	const button = /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Comp, {
-		"data-uid": "src/components/ui/sidebar.tsx:552:7",
-		"data-prohibitions": "[editContent]",
-		ref,
-		"data-sidebar": "menu-button",
-		"data-size": size,
-		"data-active": isActive,
-		className: cn$1(sidebarMenuButtonVariants({
-			variant,
-			size
-		}), className),
-		...props
-	});
-	if (!tooltip) return button;
-	if (typeof tooltip === "string") tooltip = { children: tooltip };
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Tooltip, {
-		"data-uid": "src/components/ui/sidebar.tsx:573:7",
-		"data-prohibitions": "[editContent]",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TooltipTrigger, {
-			"data-uid": "src/components/ui/sidebar.tsx:574:9",
-			"data-prohibitions": "[editContent]",
-			asChild: true,
-			children: button
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TooltipContent, {
-			"data-uid": "src/components/ui/sidebar.tsx:575:9",
-			"data-prohibitions": "[editContent]",
-			side: "right",
-			align: "center",
-			hidden: state !== "collapsed" || isMobile,
-			...tooltip
-		})]
-	});
-});
-SidebarMenuButton.displayName = "SidebarMenuButton";
-var SidebarMenuAction = import_react.forwardRef(({ className, asChild = false, showOnHover = false, ...props }, ref) => {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(asChild ? Slot$3 : "button", {
-		"data-uid": "src/components/ui/sidebar.tsx:597:5",
-		"data-prohibitions": "[editContent]",
-		ref,
-		"data-sidebar": "menu-action",
-		className: cn$1("absolute right-1 top-1.5 flex aspect-square w-5 items-center justify-center rounded-md p-0 text-sidebar-foreground outline-none ring-sidebar-ring transition-transform hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 peer-hover/menu-button:text-sidebar-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0", "after:absolute after:-inset-2 after:md:hidden", "peer-data-[size=sm]/menu-button:top-1", "peer-data-[size=default]/menu-button:top-1.5", "peer-data-[size=lg]/menu-button:top-2.5", "group-data-[collapsible=icon]:hidden", showOnHover && "group-focus-within/menu-item:opacity-100 group-hover/menu-item:opacity-100 data-[state=open]:opacity-100 peer-data-[active=true]/menu-button:text-sidebar-accent-foreground md:opacity-0", className),
-		...props
-	});
-});
-SidebarMenuAction.displayName = "SidebarMenuAction";
-var SidebarMenuBadge = import_react.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-	"data-uid": "src/components/ui/sidebar.tsx:620:5",
-	"data-prohibitions": "[editContent]",
-	ref,
-	"data-sidebar": "menu-badge",
-	className: cn$1("pointer-events-none absolute right-1 flex h-5 min-w-5 select-none items-center justify-center rounded-md px-1 text-xs font-medium tabular-nums text-sidebar-foreground", "peer-hover/menu-button:text-sidebar-accent-foreground peer-data-[active=true]/menu-button:text-sidebar-accent-foreground", "peer-data-[size=sm]/menu-button:top-1", "peer-data-[size=default]/menu-button:top-1.5", "peer-data-[size=lg]/menu-button:top-2.5", "group-data-[collapsible=icon]:hidden", className),
-	...props
-}));
-SidebarMenuBadge.displayName = "SidebarMenuBadge";
-var SidebarMenuSkeleton = import_react.forwardRef(({ className, showIcon = false, ...props }, ref) => {
-	const width = import_react.useMemo(() => {
-		return `${Math.floor(Math.random() * 40) + 50}%`;
-	}, []);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		"data-uid": "src/components/ui/sidebar.tsx:650:5",
-		"data-prohibitions": "[editContent]",
-		ref,
-		"data-sidebar": "menu-skeleton",
-		className: cn$1("flex h-8 items-center gap-2 rounded-md px-2", className),
-		...props,
-		children: [showIcon && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, {
-			"data-uid": "src/components/ui/sidebar.tsx:656:20",
-			"data-prohibitions": "[editContent]",
-			className: "size-4 rounded-md",
-			"data-sidebar": "menu-skeleton-icon"
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, {
-			"data-uid": "src/components/ui/sidebar.tsx:657:7",
-			"data-prohibitions": "[editContent]",
-			className: "h-4 max-w-[--skeleton-width] flex-1",
-			"data-sidebar": "menu-skeleton-text",
-			style: { "--skeleton-width": width }
-		})]
-	});
-});
-SidebarMenuSkeleton.displayName = "SidebarMenuSkeleton";
-var SidebarMenuSub = import_react.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
-	"data-uid": "src/components/ui/sidebar.tsx:673:5",
-	"data-prohibitions": "[editContent]",
-	ref,
-	"data-sidebar": "menu-sub",
-	className: cn$1("mx-3.5 flex min-w-0 translate-x-px flex-col gap-1 border-l border-sidebar-border px-2.5 py-0.5", "group-data-[collapsible=icon]:hidden", className),
-	...props
-}));
-SidebarMenuSub.displayName = "SidebarMenuSub";
-var SidebarMenuSubItem = import_react.forwardRef(({ ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
-	"data-uid": "src/components/ui/sidebar.tsx:688:26",
-	"data-prohibitions": "[editContent]",
-	ref,
-	...props
-}));
-SidebarMenuSubItem.displayName = "SidebarMenuSubItem";
-var SidebarMenuSubButton = import_react.forwardRef(({ asChild = false, size = "md", isActive, className, ...props }, ref) => {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(asChild ? Slot$3 : "a", {
-		"data-uid": "src/components/ui/sidebar.tsx:703:5",
-		"data-prohibitions": "[editContent]",
-		ref,
-		"data-sidebar": "menu-sub-button",
-		"data-size": size,
-		"data-active": isActive,
-		className: cn$1("flex h-7 min-w-0 -translate-x-px items-center gap-2 overflow-hidden rounded-md px-2 text-sidebar-foreground outline-none ring-sidebar-ring hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-sidebar-accent-foreground", "data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground", size === "sm" && "text-xs", size === "md" && "text-sm", "group-data-[collapsible=icon]:hidden", className),
-		...props
-	});
-});
-SidebarMenuSubButton.displayName = "SidebarMenuSubButton";
-//#endregion
-//#region src/components/layout/AppSidebar.tsx
-function AppSidebar() {
-	const location = useLocation();
-	const navItems = [
-		{
-			title: "Painel",
-			icon: LayoutDashboard,
-			path: "#"
-		},
-		{
-			title: "Procedimentos",
-			icon: Activity,
-			path: "/"
-		},
-		{
-			title: "Agendamento",
-			icon: Calendar$1,
-			path: "#"
-		},
-		{
-			title: "Configurações",
-			icon: Settings,
-			path: "#"
-		}
-	];
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Sidebar, {
-		"data-uid": "src/components/layout/AppSidebar.tsx:25:5",
-		"data-prohibitions": "[editContent]",
-		className: "border-r shadow-sm bg-white/80 backdrop-blur-md",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarHeader, {
-				"data-uid": "src/components/layout/AppSidebar.tsx:26:7",
-				"data-prohibitions": "[]",
-				className: "h-16 px-4 flex items-center justify-start border-b border-sidebar-border/50",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Link, {
-					"data-uid": "src/components/layout/AppSidebar.tsx:27:9",
-					"data-prohibitions": "[]",
-					to: "/",
-					className: "flex items-center gap-2 font-semibold text-primary",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(HeartPulse, {
-						"data-uid": "src/components/layout/AppSidebar.tsx:28:11",
-						"data-prohibitions": "[editContent]",
-						className: "h-6 w-6"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						"data-uid": "src/components/layout/AppSidebar.tsx:29:11",
-						"data-prohibitions": "[]",
-						className: "text-lg",
-						children: "SurgiManage"
-					})]
-				})
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarContent, {
-				"data-uid": "src/components/layout/AppSidebar.tsx:32:7",
-				"data-prohibitions": "[editContent]",
-				className: "py-4",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarMenu, {
-					"data-uid": "src/components/layout/AppSidebar.tsx:33:9",
-					"data-prohibitions": "[editContent]",
-					children: navItems.map((item) => {
-						const isActive = location.pathname === item.path;
-						return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarMenuItem, {
-							"data-uid": "src/components/layout/AppSidebar.tsx:37:15",
-							"data-prohibitions": "[editContent]",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarMenuButton, {
-								"data-uid": "src/components/layout/AppSidebar.tsx:38:17",
-								"data-prohibitions": "[editContent]",
-								asChild: true,
-								isActive,
-								className: cn$1("mx-2 rounded-md transition-all", isActive ? "bg-primary/10 text-primary font-medium" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"),
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Link, {
-									"data-uid": "src/components/layout/AppSidebar.tsx:48:19",
-									"data-prohibitions": "[editContent]",
-									to: item.path,
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(item.icon, {
-										"data-uid": "src/components/layout/AppSidebar.tsx:49:21",
-										"data-prohibitions": "[editContent]",
-										className: "h-4 w-4"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										"data-uid": "src/components/layout/AppSidebar.tsx:50:21",
-										"data-prohibitions": "[editContent]",
-										children: item.title
-									})]
-								})
-							})
-						}, item.title);
-					})
-				})
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarFooter, {
-				"data-uid": "src/components/layout/AppSidebar.tsx:58:7",
-				"data-prohibitions": "[]",
-				className: "p-4 border-t border-sidebar-border/50",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					"data-uid": "src/components/layout/AppSidebar.tsx:59:9",
-					"data-prohibitions": "[]",
-					className: "flex items-center gap-3",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-						"data-uid": "src/components/layout/AppSidebar.tsx:60:11",
-						"data-prohibitions": "[editContent]",
-						src: "https://img.usecurling.com/ppl/thumbnail?gender=female&seed=1",
-						alt: "User",
-						className: "w-8 h-8 rounded-full bg-slate-200"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						"data-uid": "src/components/layout/AppSidebar.tsx:65:11",
-						"data-prohibitions": "[]",
-						className: "flex flex-col",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							"data-uid": "src/components/layout/AppSidebar.tsx:66:13",
-							"data-prohibitions": "[]",
-							className: "text-sm font-medium text-slate-700",
-							children: "Dra. Silva"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							"data-uid": "src/components/layout/AppSidebar.tsx:67:13",
-							"data-prohibitions": "[]",
-							className: "text-xs text-slate-500",
-							children: "Administração"
-						})]
-					})]
-				})
-			})
-		]
-	});
-}
-//#endregion
-//#region src/components/ui/breadcrumb.tsx
-var Breadcrumb = import_react.forwardRef(({ ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
-	"data-uid": "src/components/ui/breadcrumb.tsx:13:26",
-	"data-prohibitions": "[editContent]",
-	ref,
-	"aria-label": "breadcrumb",
-	...props
-}));
-Breadcrumb.displayName = "Breadcrumb";
-var BreadcrumbList = import_react.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ol", {
-	"data-uid": "src/components/ui/breadcrumb.tsx:18:5",
-	"data-prohibitions": "[editContent]",
-	ref,
-	className: cn$1("flex flex-wrap items-center gap-1.5 break-words text-sm text-muted-foreground sm:gap-2.5", className),
-	...props
-}));
-BreadcrumbList.displayName = "BreadcrumbList";
-var BreadcrumbItem = import_react.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
-	"data-uid": "src/components/ui/breadcrumb.tsx:32:5",
-	"data-prohibitions": "[editContent]",
-	ref,
-	className: cn$1("inline-flex items-center gap-1.5", className),
-	...props
-}));
-BreadcrumbItem.displayName = "BreadcrumbItem";
-var BreadcrumbLink = import_react.forwardRef(({ asChild, className, ...props }, ref) => {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(asChild ? Slot$3 : "a", {
-		"data-uid": "src/components/ui/breadcrumb.tsx:46:5",
-		"data-prohibitions": "[editContent]",
-		ref,
-		className: cn$1("transition-colors hover:text-foreground", className),
-		...props
-	});
-});
-BreadcrumbLink.displayName = "BreadcrumbLink";
-var BreadcrumbPage = import_react.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-	"data-uid": "src/components/ui/breadcrumb.tsx:57:5",
-	"data-prohibitions": "[editContent]",
-	ref,
-	role: "link",
-	"aria-disabled": "true",
-	"aria-current": "page",
-	className: cn$1("font-normal text-foreground", className),
-	...props
-}));
-BreadcrumbPage.displayName = "BreadcrumbPage";
-var BreadcrumbSeparator = ({ children, className, ...props }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
-	"data-uid": "src/components/ui/breadcrumb.tsx:70:3",
-	"data-prohibitions": "[editContent]",
-	role: "presentation",
-	"aria-hidden": "true",
-	className: cn$1("[&>svg]:w-3.5 [&>svg]:h-3.5", className),
-	...props,
-	children: children ?? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, {
-		"data-uid": "src/components/ui/breadcrumb.tsx:76:18",
-		"data-prohibitions": "[editContent]"
-	})
-});
-BreadcrumbSeparator.displayName = "BreadcrumbSeparator";
-var BreadcrumbEllipsis = ({ className, ...props }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-	"data-uid": "src/components/ui/breadcrumb.tsx:82:3",
-	"data-prohibitions": "[editContent]",
-	role: "presentation",
-	"aria-hidden": "true",
-	className: cn$1("flex h-9 w-9 items-center justify-center", className),
-	...props,
-	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Ellipsis, {
-		"data-uid": "src/components/ui/breadcrumb.tsx:88:5",
-		"data-prohibitions": "[editContent]",
-		className: "h-4 w-4"
-	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-		"data-uid": "src/components/ui/breadcrumb.tsx:89:5",
-		"data-prohibitions": "[]",
-		className: "sr-only",
-		children: "More"
-	})]
-});
-BreadcrumbEllipsis.displayName = "BreadcrumbElipssis";
 //#endregion
 //#region ../../cache/modules/procedures-list-data-source-41971/node_modules/.pnpm/@supabase+functions-js@2.99.1/node_modules/@supabase/functions-js/dist/module/helper.js
 var resolveFetch$3 = (customFetch) => {
@@ -58164,6 +57242,1541 @@ var supabase = createClient("https://iumxxwtcohabjgynxciv.supabase.co", "eyJhbGc
 	autoRefreshToken: true
 } });
 //#endregion
+//#region src/hooks/use-auth.tsx
+var AuthContext = (0, import_react.createContext)(void 0);
+var useAuth = () => {
+	const context = (0, import_react.useContext)(AuthContext);
+	if (!context) throw new Error("useAuth must be used within an AuthProvider");
+	return context;
+};
+var AuthProvider = ({ children }) => {
+	const [user, setUser] = (0, import_react.useState)(null);
+	const [session, setSession] = (0, import_react.useState)(null);
+	const [loading, setLoading] = (0, import_react.useState)(true);
+	(0, import_react.useEffect)(() => {
+		const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+			setSession(session);
+			setUser(session?.user ?? null);
+			setLoading(false);
+		});
+		supabase.auth.getSession().then(({ data: { session } }) => {
+			setSession(session);
+			setUser(session?.user ?? null);
+			setLoading(false);
+		});
+		return () => subscription.unsubscribe();
+	}, []);
+	const signUp = async (email, password) => {
+		const { error } = await supabase.auth.signUp({
+			email,
+			password,
+			options: { emailRedirectTo: `${window.location.origin}/` }
+		});
+		return { error };
+	};
+	const signIn = async (email, password) => {
+		const { error } = await supabase.auth.signInWithPassword({
+			email,
+			password
+		});
+		return { error };
+	};
+	const signOut = async () => {
+		const { error } = await supabase.auth.signOut();
+		return { error };
+	};
+	const userRole = session?.user?.app_metadata?.user_role || null;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AuthContext.Provider, {
+		"data-uid": "src/hooks/use-auth.tsx:68:5",
+		"data-prohibitions": "[editContent]",
+		value: {
+			user,
+			session,
+			userRole,
+			signUp,
+			signIn,
+			signOut,
+			loading
+		},
+		children
+	});
+};
+//#endregion
+//#region src/components/ui/date-picker.tsx
+function DatePicker({ id, date, setDate, placeholder = "Selecione a data" }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Popover, {
+		"data-uid": "src/components/ui/date-picker.tsx:24:5",
+		"data-prohibitions": "[editContent]",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PopoverTrigger, {
+			"data-uid": "src/components/ui/date-picker.tsx:25:7",
+			"data-prohibitions": "[editContent]",
+			asChild: true,
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
+				"data-uid": "src/components/ui/date-picker.tsx:26:9",
+				"data-prohibitions": "[editContent]",
+				id,
+				variant: "outline",
+				className: cn$1("w-full justify-start text-left font-normal h-10", !date && "text-muted-foreground"),
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Calendar$1, {
+					"data-uid": "src/components/ui/date-picker.tsx:34:11",
+					"data-prohibitions": "[editContent]",
+					className: "mr-2 h-4 w-4"
+				}), date ? format(date, "dd/MM/yyyy", { locale: ptBR }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					"data-uid": "src/components/ui/date-picker.tsx:35:66",
+					"data-prohibitions": "[editContent]",
+					children: placeholder
+				})]
+			})
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PopoverContent, {
+			"data-uid": "src/components/ui/date-picker.tsx:38:7",
+			"data-prohibitions": "[]",
+			className: "w-auto p-0",
+			align: "start",
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Calendar, {
+				"data-uid": "src/components/ui/date-picker.tsx:39:9",
+				"data-prohibitions": "[editContent]",
+				mode: "single",
+				selected: date,
+				onSelect: setDate,
+				initialFocus: true,
+				locale: ptBR
+			})
+		})]
+	});
+}
+//#endregion
+//#region src/components/SurgicalRequests/FilterBar.tsx
+function FilterBar({ statusFilter, setStatusFilter, dateFrom, setDateFrom, dateTo, setDateTo, onFilter }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:32:5",
+		"data-prohibitions": "[]",
+		className: "bg-white border rounded-lg p-4 shadow-sm mb-6 flex flex-col md:flex-row gap-4 items-end",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:33:7",
+				"data-prohibitions": "[]",
+				className: "w-full md:w-64",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+					"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:34:9",
+					"data-prohibitions": "[]",
+					className: "text-xs font-semibold text-slate-500 mb-1.5 block",
+					children: "Status"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Select$1, {
+					"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:35:9",
+					"data-prohibitions": "[]",
+					value: statusFilter,
+					onValueChange: setStatusFilter,
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectTrigger, {
+						"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:36:11",
+						"data-prohibitions": "[]",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectValue, {
+							"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:37:13",
+							"data-prohibitions": "[editContent]",
+							placeholder: "Selecione o status"
+						})
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(SelectContent, {
+						"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:39:11",
+						"data-prohibitions": "[]",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
+								"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:40:13",
+								"data-prohibitions": "[]",
+								value: "all",
+								children: "[empty]"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
+								"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:41:13",
+								"data-prohibitions": "[]",
+								value: "requested",
+								children: "requested"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
+								"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:42:13",
+								"data-prohibitions": "[]",
+								value: "budget_approved",
+								children: "budget_approved"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
+								"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:43:13",
+								"data-prohibitions": "[]",
+								value: "materials_separated",
+								children: "materials_separated"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
+								"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:44:13",
+								"data-prohibitions": "[]",
+								value: "nursing_confirmed",
+								children: "nursing_confirmed"
+							})
+						]
+					})]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:49:7",
+				"data-prohibitions": "[]",
+				className: "w-full md:w-48",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+					"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:50:9",
+					"data-prohibitions": "[]",
+					className: "text-xs font-semibold text-slate-500 mb-1.5 block",
+					children: "Data Início"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DatePicker, {
+					"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:51:9",
+					"data-prohibitions": "[editContent]",
+					id: "filter_date_from",
+					date: dateFrom,
+					setDate: setDateFrom,
+					placeholder: "Selecionar..."
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:59:7",
+				"data-prohibitions": "[]",
+				className: "w-full md:w-48",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+					"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:60:9",
+					"data-prohibitions": "[]",
+					className: "text-xs font-semibold text-slate-500 mb-1.5 block",
+					children: "Data Fim"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DatePicker, {
+					"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:61:9",
+					"data-prohibitions": "[editContent]",
+					id: "filter_date_to",
+					date: dateTo,
+					setDate: setDateTo,
+					placeholder: "Selecionar..."
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:69:7",
+				"data-prohibitions": "[]",
+				className: "w-full md:w-auto",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
+					"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:70:9",
+					"data-prohibitions": "[]",
+					id: "filter_button",
+					onClick: onFilter,
+					className: "w-full md:w-auto hover:bg-slate-800 transition-colors",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Funnel, {
+						"data-uid": "src/components/SurgicalRequests/FilterBar.tsx:75:11",
+						"data-prohibitions": "[editContent]",
+						className: "w-4 h-4 mr-2"
+					}), "Filtrar"]
+				})
+			})
+		]
+	});
+}
+//#endregion
+//#region src/components/SurgicalRequests/Badges.tsx
+function StatusBadge({ status }) {
+	const c = {
+		requested: {
+			label: "Solicitado",
+			color: "bg-slate-500 hover:bg-slate-600 text-white"
+		},
+		budget_approved: {
+			label: "Orçamento Aprovado",
+			color: "bg-blue-500 hover:bg-blue-600 text-white"
+		},
+		materials_separated: {
+			label: "Material Separado",
+			color: "bg-amber-500 hover:bg-amber-600 text-white"
+		},
+		nursing_confirmed: {
+			label: "Enfermagem Confirmada",
+			color: "bg-emerald-500 hover:bg-emerald-600 text-white"
+		}
+	}[status] || {
+		label: status,
+		color: "bg-slate-200 text-slate-800"
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Badge, {
+		"data-uid": "src/components/SurgicalRequests/Badges.tsx:20:10",
+		"data-prohibitions": "[editContent]",
+		className: `whitespace-nowrap ${c.color}`,
+		children: c.label
+	});
+}
+function PriorityBadge({ level }) {
+	const c = {
+		1: {
+			label: "Nível 1",
+			color: "bg-emerald-500 hover:bg-emerald-600 text-white"
+		},
+		2: {
+			label: "Nível 2",
+			color: "bg-amber-500 hover:bg-amber-600 text-white"
+		},
+		3: {
+			label: "Nível 3",
+			color: "bg-rose-500 hover:bg-rose-600 text-white"
+		}
+	}[level] || {
+		label: `Nível ${level}`,
+		color: "bg-slate-200 text-slate-800"
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Badge, {
+		"data-uid": "src/components/SurgicalRequests/Badges.tsx:30:10",
+		"data-prohibitions": "[editContent]",
+		className: `whitespace-nowrap ${c.color}`,
+		children: c.label
+	});
+}
+//#endregion
+//#region src/components/SurgicalRequests/SurgicalRequestsTable.tsx
+function SurgicalRequestsTable({ requests, loading, onActionClick }) {
+	const safeFormatDate = (dateStr) => {
+		try {
+			return format(parseISO(dateStr), "dd/MM/yyyy", { locale: ptBR });
+		} catch {
+			return dateStr;
+		}
+	};
+	const safeFormatTime = (timeStr) => {
+		return timeStr ? timeStr.slice(0, 5) : "";
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:40:5",
+		"data-prohibitions": "[editContent]",
+		className: "border rounded-lg bg-white shadow-sm overflow-hidden",
+		id: "surgical_requests_table",
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Table, {
+			"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:44:7",
+			"data-prohibitions": "[editContent]",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHeader, {
+				"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:45:9",
+				"data-prohibitions": "[]",
+				className: "bg-slate-50 border-b",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableRow, {
+					"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:46:11",
+					"data-prohibitions": "[]",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
+							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:47:13",
+							"data-prohibitions": "[]",
+							className: "font-semibold text-slate-600",
+							children: "Paciente"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
+							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:48:13",
+							"data-prohibitions": "[]",
+							className: "font-semibold text-slate-600",
+							children: "Prontuário"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
+							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:49:13",
+							"data-prohibitions": "[]",
+							className: "font-semibold text-slate-600",
+							children: "Procedimento"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
+							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:50:13",
+							"data-prohibitions": "[]",
+							className: "font-semibold text-slate-600",
+							children: "Data Solicitada"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
+							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:51:13",
+							"data-prohibitions": "[]",
+							className: "font-semibold text-slate-600",
+							children: "Horário"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
+							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:52:13",
+							"data-prohibitions": "[]",
+							className: "font-semibold text-slate-600",
+							children: "Prioridade"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
+							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:53:13",
+							"data-prohibitions": "[]",
+							className: "font-semibold text-slate-600",
+							children: "Status"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
+							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:54:13",
+							"data-prohibitions": "[]",
+							className: "font-semibold text-slate-600 text-right",
+							children: "Ações"
+						})
+					]
+				})
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableBody, {
+				"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:57:9",
+				"data-prohibitions": "[editContent]",
+				children: loading ? Array.from({ length: 4 }).map((_, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableRow, {
+					"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:60:15",
+					"data-prohibitions": "[editContent]",
+					children: Array.from({ length: 8 }).map((_, j) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
+						"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:62:19",
+						"data-prohibitions": "[]",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, {
+							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:63:21",
+							"data-prohibitions": "[editContent]",
+							className: "h-5 w-full"
+						})
+					}, j))
+				}, i)) : requests.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableRow, {
+					"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:69:13",
+					"data-prohibitions": "[]",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
+						"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:70:15",
+						"data-prohibitions": "[]",
+						colSpan: 8,
+						className: "text-center py-12 text-slate-500",
+						children: "Nenhuma solicitação encontrada para os filtros selecionados."
+					})
+				}) : requests.map((req) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableRow, {
+					"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:76:15",
+					"data-prohibitions": "[editContent]",
+					className: "hover:bg-slate-50 transition-colors",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
+							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:77:17",
+							"data-prohibitions": "[editContent]",
+							className: "font-medium text-slate-900",
+							children: req.patient_name
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
+							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:78:17",
+							"data-prohibitions": "[editContent]",
+							className: "text-slate-600",
+							children: req.medical_record
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
+							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:79:17",
+							"data-prohibitions": "[editContent]",
+							className: "text-slate-600",
+							children: req.procedures?.name || "N/A"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
+							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:80:17",
+							"data-prohibitions": "[editContent]",
+							className: "text-slate-600",
+							children: safeFormatDate(req.requested_date)
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
+							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:83:17",
+							"data-prohibitions": "[editContent]",
+							className: "text-slate-600",
+							children: safeFormatTime(req.slot_start_time)
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
+							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:86:17",
+							"data-prohibitions": "[]",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PriorityBadge, {
+								"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:87:19",
+								"data-prohibitions": "[editContent]",
+								level: req.priority_level
+							})
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
+							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:89:17",
+							"data-prohibitions": "[]",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusBadge, {
+								"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:90:19",
+								"data-prohibitions": "[editContent]",
+								status: req.status
+							})
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
+							"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:92:17",
+							"data-prohibitions": "[]",
+							className: "text-right",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
+								"data-uid": "src/components/SurgicalRequests/SurgicalRequestsTable.tsx:93:19",
+								"data-prohibitions": "[]",
+								variant: "ghost",
+								size: "sm",
+								onClick: () => onActionClick(req),
+								className: "font-medium text-blue-600 hover:text-blue-700 hover:bg-blue-50",
+								children: "Ação"
+							})
+						})
+					]
+				}, req.id))
+			})]
+		})
+	});
+}
+//#endregion
+//#region src/components/SurgicalRequests/ActionModal.tsx
+function ActionModal({ open, onOpenChange, request, userRole, onUpdateStatus }) {
+	if (!request) return null;
+	const getActionState = (role, status) => {
+		if (role === "finance" && status === "requested") return {
+			label: "Aprovar Orçamento",
+			nextStatus: "budget_approved",
+			disabled: false
+		};
+		if (role === "opme" && status === "budget_approved") return {
+			label: "Separar Instrumental",
+			nextStatus: "materials_separated",
+			disabled: false
+		};
+		if (role === "nursing" && status === "materials_separated") return {
+			label: "Confirmar Enfermagem",
+			nextStatus: "nursing_confirmed",
+			disabled: false
+		};
+		return {
+			label: "Ação Indisponível",
+			nextStatus: "",
+			disabled: true
+		};
+	};
+	const { label, nextStatus, disabled } = getActionState(userRole, request.status);
+	const handleAction = () => {
+		if (!disabled && nextStatus) onUpdateStatus(request.id, nextStatus);
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, {
+		"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:59:5",
+		"data-prohibitions": "[editContent]",
+		open,
+		onOpenChange,
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogContent, {
+			"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:60:7",
+			"data-prohibitions": "[editContent]",
+			className: "sm:max-w-md",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogHeader, {
+					"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:61:9",
+					"data-prohibitions": "[]",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogTitle, {
+						"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:62:11",
+						"data-prohibitions": "[]",
+						children: "Gerenciar Solicitação"
+					})
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:65:9",
+					"data-prohibitions": "[editContent]",
+					className: "space-y-4 py-4",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:66:11",
+							"data-prohibitions": "[editContent]",
+							className: "grid grid-cols-3 gap-2 border-b pb-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:67:13",
+								"data-prohibitions": "[]",
+								className: "text-sm font-semibold text-slate-500",
+								children: "Paciente:"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:68:13",
+								"data-prohibitions": "[editContent]",
+								id: "modal_patient_name",
+								className: "col-span-2 text-sm text-slate-900 font-medium",
+								children: request.patient_name
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:73:11",
+							"data-prohibitions": "[editContent]",
+							className: "grid grid-cols-3 gap-2 border-b pb-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:74:13",
+								"data-prohibitions": "[]",
+								className: "text-sm font-semibold text-slate-500",
+								children: "Prontuário:"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:75:13",
+								"data-prohibitions": "[editContent]",
+								id: "modal_medical_record",
+								className: "col-span-2 text-sm text-slate-900 font-medium",
+								children: request.medical_record
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:83:11",
+							"data-prohibitions": "[editContent]",
+							className: "grid grid-cols-3 gap-2 border-b pb-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:84:13",
+								"data-prohibitions": "[]",
+								className: "text-sm font-semibold text-slate-500 flex items-center",
+								children: "Status Atual:"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:87:13",
+								"data-prohibitions": "[editContent]",
+								className: "col-span-2 flex items-center",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:88:15",
+									"data-prohibitions": "[editContent]",
+									id: "modal_status",
+									className: "hidden",
+									children: request.status
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusBadge, {
+									"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:91:15",
+									"data-prohibitions": "[editContent]",
+									status: request.status
+								})]
+							})]
+						})
+					]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogFooter, {
+					"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:96:9",
+					"data-prohibitions": "[editContent]",
+					className: "gap-2 sm:gap-0",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
+						"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:97:11",
+						"data-prohibitions": "[]",
+						id: "modal_close_button",
+						variant: "outline",
+						onClick: () => onOpenChange(false),
+						children: "Fechar"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
+						"data-uid": "src/components/SurgicalRequests/ActionModal.tsx:100:11",
+						"data-prohibitions": "[editContent]",
+						id: "modal_action_button",
+						disabled,
+						onClick: handleAction,
+						className: disabled ? "bg-slate-100 text-slate-400" : "",
+						children: label
+					})]
+				})
+			]
+		})
+	});
+}
+//#endregion
+//#region src/pages/SurgicalRequests.tsx
+function SurgicalRequestsPage() {
+	const { userRole } = useAuth();
+	const [requests, setRequests] = (0, import_react.useState)([]);
+	const [loading, setLoading] = (0, import_react.useState)(true);
+	const [statusFilter, setStatusFilter] = (0, import_react.useState)("all");
+	const [dateFrom, setDateFrom] = (0, import_react.useState)();
+	const [dateTo, setDateTo] = (0, import_react.useState)();
+	const [modalOpen, setModalOpen] = (0, import_react.useState)(false);
+	const [selectedRequest, setSelectedRequest] = (0, import_react.useState)(null);
+	const fetchRequests = (0, import_react.useCallback)(async () => {
+		setLoading(true);
+		let query = supabase.from("surgical_requests").select("*, procedures(name)").order("requested_date", { ascending: true });
+		if (statusFilter && statusFilter !== "all") query = query.eq("status", statusFilter);
+		if (dateFrom) query = query.gte("requested_date", format(dateFrom, "yyyy-MM-dd"));
+		if (dateTo) query = query.lte("requested_date", format(dateTo, "yyyy-MM-dd"));
+		const { data, error } = await query;
+		if (error) toast.error("Erro ao buscar dados", { description: error.message });
+		else setRequests(data || []);
+		setLoading(false);
+	}, [
+		statusFilter,
+		dateFrom,
+		dateTo
+	]);
+	(0, import_react.useEffect)(() => {
+		fetchRequests();
+	}, [fetchRequests]);
+	const handleActionClick = (req) => {
+		setSelectedRequest(req);
+		setModalOpen(true);
+	};
+	const handleUpdateStatus = async (id, nextStatus) => {
+		setModalOpen(false);
+		const { error } = await supabase.from("surgical_requests").update({ status: nextStatus }).eq("id", id);
+		if (error) toast.error("Ação não permitida", { description: error.message });
+		else {
+			toast.success("Status atualizado com sucesso!");
+			fetchRequests();
+		}
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		"data-uid": "src/pages/SurgicalRequests.tsx:76:5",
+		"data-prohibitions": "[editContent]",
+		className: "flex flex-col h-full animate-fade-in-up",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				"data-uid": "src/pages/SurgicalRequests.tsx:77:7",
+				"data-prohibitions": "[editContent]",
+				className: "mb-6",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+					"data-uid": "src/pages/SurgicalRequests.tsx:78:9",
+					"data-prohibitions": "[]",
+					className: "text-2xl font-bold tracking-tight text-slate-900",
+					children: "Painel de Cirurgias"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+					"data-uid": "src/pages/SurgicalRequests.tsx:79:9",
+					"data-prohibitions": "[editContent]",
+					className: "text-sm text-slate-500 mt-1",
+					children: ["Acompanhamento e gestão das solicitações cirúrgicas.", userRole && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						"data-uid": "src/pages/SurgicalRequests.tsx:82:13",
+						"data-prohibitions": "[editContent]",
+						className: "ml-1 font-medium text-slate-700 bg-slate-100 px-2 py-0.5 rounded-full capitalize",
+						children: ["Acesso: ", userRole]
+					})]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FilterBar, {
+				"data-uid": "src/pages/SurgicalRequests.tsx:89:7",
+				"data-prohibitions": "[editContent]",
+				statusFilter,
+				setStatusFilter,
+				dateFrom,
+				setDateFrom,
+				dateTo,
+				setDateTo,
+				onFilter: fetchRequests
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SurgicalRequestsTable, {
+				"data-uid": "src/pages/SurgicalRequests.tsx:99:7",
+				"data-prohibitions": "[editContent]",
+				requests,
+				loading,
+				onActionClick: handleActionClick
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ActionModal, {
+				"data-uid": "src/pages/SurgicalRequests.tsx:105:7",
+				"data-prohibitions": "[editContent]",
+				open: modalOpen,
+				onOpenChange: setModalOpen,
+				request: selectedRequest,
+				userRole,
+				onUpdateStatus: handleUpdateStatus
+			})
+		]
+	});
+}
+//#endregion
+//#region src/pages/NotFound.tsx
+var NotFound = () => {
+	const location = useLocation();
+	(0, import_react.useEffect)(() => {
+		console.error("404 Error: User attempted to access non-existent route:", location.pathname);
+	}, [location.pathname]);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		"data-uid": "src/pages/NotFound.tsx:13:5",
+		"data-prohibitions": "[]",
+		className: "min-h-screen flex items-center justify-center bg-gray-100",
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			"data-uid": "src/pages/NotFound.tsx:14:7",
+			"data-prohibitions": "[]",
+			className: "text-center",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+					"data-uid": "src/pages/NotFound.tsx:15:9",
+					"data-prohibitions": "[]",
+					className: "text-4xl font-bold mb-4",
+					children: "404"
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					"data-uid": "src/pages/NotFound.tsx:16:9",
+					"data-prohibitions": "[]",
+					className: "text-xl text-gray-600 mb-4",
+					children: "Oops! Page not found"
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+					"data-uid": "src/pages/NotFound.tsx:17:9",
+					"data-prohibitions": "[]",
+					href: "/",
+					className: "text-blue-500 hover:text-blue-700 underline",
+					children: "Return to Home"
+				})
+			]
+		})
+	});
+};
+//#endregion
+//#region src/hooks/use-mobile.tsx
+var MOBILE_BREAKPOINT = 768;
+function useIsMobile() {
+	const [isMobile, setIsMobile] = import_react.useState(void 0);
+	import_react.useEffect(() => {
+		const mql = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`);
+		const onChange = () => {
+			setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
+		};
+		mql.addEventListener("change", onChange);
+		setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
+		return () => mql.removeEventListener("change", onChange);
+	}, []);
+	return !!isMobile;
+}
+//#endregion
+//#region ../../cache/modules/procedures-list-data-source-41971/node_modules/.pnpm/@radix-ui+react-separator@1.1.8_@types+react-dom@19.2.3_@types+react@19.2.14__@types+re_aa2d5d85a81bb702303f0548763b9797/node_modules/@radix-ui/react-separator/dist/index.mjs
+var NAME = "Separator";
+var DEFAULT_ORIENTATION = "horizontal";
+var ORIENTATIONS = ["horizontal", "vertical"];
+var Separator$1 = import_react.forwardRef((props, forwardedRef) => {
+	const { decorative, orientation: orientationProp = DEFAULT_ORIENTATION, ...domProps } = props;
+	const orientation = isValidOrientation(orientationProp) ? orientationProp : DEFAULT_ORIENTATION;
+	const ariaOrientation = orientation === "vertical" ? orientation : void 0;
+	const semanticProps = decorative ? { role: "none" } : {
+		"aria-orientation": ariaOrientation,
+		role: "separator"
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Primitive.div, {
+		"data-orientation": orientation,
+		...semanticProps,
+		...domProps,
+		ref: forwardedRef
+	});
+});
+Separator$1.displayName = NAME;
+function isValidOrientation(orientation) {
+	return ORIENTATIONS.includes(orientation);
+}
+var Root = Separator$1;
+//#endregion
+//#region src/components/ui/separator.tsx
+var Separator = import_react.forwardRef(({ className, orientation = "horizontal", decorative = true, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Root, {
+	"data-uid": "src/components/ui/separator.tsx:11:3",
+	"data-prohibitions": "[editContent]",
+	ref,
+	decorative,
+	orientation,
+	className: cn$1("shrink-0 bg-border", orientation === "horizontal" ? "h-[1px] w-full" : "h-full w-[1px]", className),
+	...props
+}));
+Separator.displayName = Root.displayName;
+//#endregion
+//#region src/components/ui/sheet.tsx
+var Sheet = Root$3;
+var SheetPortal = Portal$1;
+var SheetOverlay = import_react.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Overlay, {
+	"data-uid": "src/components/ui/sheet.tsx:21:3",
+	"data-prohibitions": "[editContent]",
+	className: cn$1("fixed inset-0 z-50 bg-black/80  data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0", className),
+	...props,
+	ref
+}));
+SheetOverlay.displayName = Overlay.displayName;
+var sheetVariants = cva("fixed z-50 gap-4 bg-background p-6 shadow-lg transition ease-in-out data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:duration-300 data-[state=open]:duration-500", {
+	variants: { side: {
+		top: "inset-x-0 top-0 border-b data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top",
+		bottom: "inset-x-0 bottom-0 border-t data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom",
+		left: "inset-y-0 left-0 h-full w-3/4 border-r data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left sm:max-w-sm",
+		right: "inset-y-0 right-0 h-full w-3/4  border-l data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right sm:max-w-sm"
+	} },
+	defaultVariants: { side: "right" }
+});
+var SheetContent = import_react.forwardRef(({ side = "right", className, children, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(SheetPortal, {
+	"data-uid": "src/components/ui/sheet.tsx:60:3",
+	"data-prohibitions": "[editContent]",
+	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SheetOverlay, {
+		"data-uid": "src/components/ui/sheet.tsx:61:5",
+		"data-prohibitions": "[editContent]"
+	}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Content, {
+		"data-uid": "src/components/ui/sheet.tsx:62:5",
+		"data-prohibitions": "[editContent]",
+		ref,
+		className: cn$1(sheetVariants({ side }), className),
+		...props,
+		children: [children, /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Close, {
+			"data-uid": "src/components/ui/sheet.tsx:64:7",
+			"data-prohibitions": "[]",
+			className: "absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-secondary",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, {
+				"data-uid": "src/components/ui/sheet.tsx:65:9",
+				"data-prohibitions": "[editContent]",
+				className: "h-4 w-4"
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				"data-uid": "src/components/ui/sheet.tsx:66:9",
+				"data-prohibitions": "[]",
+				className: "sr-only",
+				children: "Close"
+			})]
+		})]
+	})]
+}));
+SheetContent.displayName = Content.displayName;
+var SheetHeader = ({ className, ...props }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+	"data-uid": "src/components/ui/sheet.tsx:74:3",
+	"data-prohibitions": "[editContent]",
+	className: cn$1("flex flex-col space-y-2 text-center sm:text-left", className),
+	...props
+});
+SheetHeader.displayName = "SheetHeader";
+var SheetFooter = ({ className, ...props }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+	"data-uid": "src/components/ui/sheet.tsx:79:3",
+	"data-prohibitions": "[editContent]",
+	className: cn$1("flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2", className),
+	...props
+});
+SheetFooter.displayName = "SheetFooter";
+var SheetTitle = import_react.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Title, {
+	"data-uid": "src/components/ui/sheet.tsx:90:3",
+	"data-prohibitions": "[editContent]",
+	ref,
+	className: cn$1("text-lg font-semibold text-foreground", className),
+	...props
+}));
+SheetTitle.displayName = Title.displayName;
+var SheetDescription = import_react.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Description, {
+	"data-uid": "src/components/ui/sheet.tsx:102:3",
+	"data-prohibitions": "[editContent]",
+	ref,
+	className: cn$1("text-sm text-muted-foreground", className),
+	...props
+}));
+SheetDescription.displayName = Description.displayName;
+//#endregion
+//#region src/components/ui/sidebar.tsx
+var SIDEBAR_COOKIE_NAME = "sidebar_state";
+var SIDEBAR_COOKIE_MAX_AGE = 3600 * 24 * 7;
+var SIDEBAR_WIDTH = "16rem";
+var SIDEBAR_WIDTH_MOBILE = "18rem";
+var SIDEBAR_WIDTH_ICON = "3rem";
+var SIDEBAR_KEYBOARD_SHORTCUT = "b";
+var SidebarContext = import_react.createContext(null);
+function useSidebar() {
+	const context = import_react.useContext(SidebarContext);
+	if (!context) throw new Error("useSidebar must be used within a SidebarProvider.");
+	return context;
+}
+var SidebarProvider = import_react.forwardRef(({ defaultOpen = true, open: openProp, onOpenChange: setOpenProp, className, style, children, ...props }, ref) => {
+	const isMobile = useIsMobile();
+	const [openMobile, setOpenMobile] = import_react.useState(false);
+	const [_open, _setOpen] = import_react.useState(defaultOpen);
+	const open = openProp ?? _open;
+	const setOpen = import_react.useCallback((value) => {
+		const openState = typeof value === "function" ? value(open) : value;
+		if (setOpenProp) setOpenProp(openState);
+		else _setOpen(openState);
+		document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`;
+	}, [setOpenProp, open]);
+	const toggleSidebar = import_react.useCallback(() => {
+		return isMobile ? setOpenMobile((open) => !open) : setOpen((open) => !open);
+	}, [
+		isMobile,
+		setOpen,
+		setOpenMobile
+	]);
+	import_react.useEffect(() => {
+		const handleKeyDown = (event) => {
+			if (event.key === SIDEBAR_KEYBOARD_SHORTCUT && (event.metaKey || event.ctrlKey)) {
+				event.preventDefault();
+				toggleSidebar();
+			}
+		};
+		window.addEventListener("keydown", handleKeyDown);
+		return () => window.removeEventListener("keydown", handleKeyDown);
+	}, [toggleSidebar]);
+	const state = open ? "expanded" : "collapsed";
+	const contextValue = import_react.useMemo(() => ({
+		state,
+		open,
+		setOpen,
+		isMobile,
+		openMobile,
+		setOpenMobile,
+		toggleSidebar
+	}), [
+		state,
+		open,
+		setOpen,
+		isMobile,
+		openMobile,
+		setOpenMobile,
+		toggleSidebar
+	]);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarContext.Provider, {
+		"data-uid": "src/components/ui/sidebar.tsx:128:7",
+		"data-prohibitions": "[editContent]",
+		value: contextValue,
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TooltipProvider, {
+			"data-uid": "src/components/ui/sidebar.tsx:129:9",
+			"data-prohibitions": "[editContent]",
+			delayDuration: 0,
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				"data-uid": "src/components/ui/sidebar.tsx:130:11",
+				"data-prohibitions": "[editContent]",
+				style: {
+					"--sidebar-width": SIDEBAR_WIDTH,
+					"--sidebar-width-icon": SIDEBAR_WIDTH_ICON,
+					...style
+				},
+				className: cn$1("group/sidebar-wrapper flex min-h-svh w-full has-[[data-variant=inset]]:bg-sidebar", className),
+				ref,
+				...props,
+				children
+			})
+		})
+	});
+});
+SidebarProvider.displayName = "SidebarProvider";
+var Sidebar = import_react.forwardRef(({ side = "left", variant = "sidebar", collapsible = "offcanvas", className, children, ...props }, ref) => {
+	const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
+	if (collapsible === "none") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		"data-uid": "src/components/ui/sidebar.tsx:177:9",
+		"data-prohibitions": "[editContent]",
+		className: cn$1("flex h-full w-[--sidebar-width] flex-col bg-sidebar text-sidebar-foreground", className),
+		ref,
+		...props,
+		children
+	});
+	if (isMobile) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sheet, {
+		"data-uid": "src/components/ui/sidebar.tsx:192:9",
+		"data-prohibitions": "[editContent]",
+		open: openMobile,
+		onOpenChange: setOpenMobile,
+		...props,
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(SheetContent, {
+			"data-uid": "src/components/ui/sidebar.tsx:193:11",
+			"data-prohibitions": "[editContent]",
+			"data-sidebar": "sidebar",
+			"data-mobile": "true",
+			className: "w-[--sidebar-width] bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden",
+			style: { "--sidebar-width": SIDEBAR_WIDTH_MOBILE },
+			side,
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(SheetHeader, {
+				"data-uid": "src/components/ui/sidebar.tsx:204:13",
+				"data-prohibitions": "[]",
+				className: "sr-only",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SheetTitle, {
+					"data-uid": "src/components/ui/sidebar.tsx:205:15",
+					"data-prohibitions": "[]",
+					children: "Sidebar"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SheetDescription, {
+					"data-uid": "src/components/ui/sidebar.tsx:206:15",
+					"data-prohibitions": "[]",
+					children: "Displays the mobile sidebar."
+				})]
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				"data-uid": "src/components/ui/sidebar.tsx:208:13",
+				"data-prohibitions": "[editContent]",
+				className: "flex h-full w-full flex-col",
+				children
+			})]
+		})
+	});
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		"data-uid": "src/components/ui/sidebar.tsx:215:7",
+		"data-prohibitions": "[editContent]",
+		ref,
+		className: "group peer hidden text-sidebar-foreground md:block",
+		"data-state": state,
+		"data-collapsible": state === "collapsed" ? collapsible : "",
+		"data-variant": variant,
+		"data-side": side,
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			"data-uid": "src/components/ui/sidebar.tsx:224:9",
+			"data-prohibitions": "[editContent]",
+			className: cn$1("relative w-[--sidebar-width] bg-transparent transition-[width] duration-200 ease-linear", "group-data-[collapsible=offcanvas]:w-0", "group-data-[side=right]:rotate-180", variant === "floating" || variant === "inset" ? "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)_+_theme(spacing.4))]" : "group-data-[collapsible=icon]:w-[--sidebar-width-icon]")
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			"data-uid": "src/components/ui/sidebar.tsx:234:9",
+			"data-prohibitions": "[editContent]",
+			className: cn$1("fixed inset-y-0 z-10 hidden h-svh w-[--sidebar-width] transition-[left,right,width] duration-200 ease-linear md:flex", side === "left" ? "left-0 group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)]" : "right-0 group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)]", variant === "floating" || variant === "inset" ? "p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)_+_theme(spacing.4)_+2px)]" : "group-data-[collapsible=icon]:w-[--sidebar-width-icon] group-data-[side=left]:border-r group-data-[side=right]:border-l", className),
+			...props,
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				"data-uid": "src/components/ui/sidebar.tsx:248:11",
+				"data-prohibitions": "[editContent]",
+				"data-sidebar": "sidebar",
+				className: "flex h-full w-full flex-col bg-sidebar group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:border-sidebar-border group-data-[variant=floating]:shadow",
+				children
+			})
+		})]
+	});
+});
+Sidebar.displayName = "Sidebar";
+var SidebarTrigger = import_react.forwardRef(({ className, onClick, ...props }, ref) => {
+	const { toggleSidebar } = useSidebar();
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
+		"data-uid": "src/components/ui/sidebar.tsx:268:5",
+		"data-prohibitions": "[editContent]",
+		ref,
+		"data-sidebar": "trigger",
+		variant: "ghost",
+		size: "icon",
+		className: cn$1("h-7 w-7", className),
+		onClick: (event) => {
+			onClick?.(event);
+			toggleSidebar();
+		},
+		...props,
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+			"data-uid": "src/components/ui/sidebar.tsx:280:7",
+			"data-prohibitions": "[]",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PanelLeft, {
+				"data-uid": "src/components/ui/sidebar.tsx:281:9",
+				"data-prohibitions": "[editContent]"
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				"data-uid": "src/components/ui/sidebar.tsx:282:9",
+				"data-prohibitions": "[]",
+				className: "sr-only",
+				children: "Toggle Sidebar"
+			})]
+		})
+	});
+});
+SidebarTrigger.displayName = "SidebarTrigger";
+var SidebarRail = import_react.forwardRef(({ className, ...props }, ref) => {
+	const { toggleSidebar } = useSidebar();
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+		"data-uid": "src/components/ui/sidebar.tsx:294:7",
+		"data-prohibitions": "[editContent]",
+		ref,
+		"data-sidebar": "rail",
+		"aria-label": "Toggle Sidebar",
+		tabIndex: -1,
+		onClick: toggleSidebar,
+		title: "Toggle Sidebar",
+		className: cn$1("absolute inset-y-0 z-20 hidden w-4 -translate-x-1/2 transition-all ease-linear after:absolute after:inset-y-0 after:left-1/2 after:w-[2px] hover:after:bg-sidebar-border group-data-[side=left]:-right-4 group-data-[side=right]:left-0 sm:flex", "[[data-side=left]_&]:cursor-w-resize [[data-side=right]_&]:cursor-e-resize", "[[data-side=left][data-state=collapsed]_&]:cursor-e-resize [[data-side=right][data-state=collapsed]_&]:cursor-w-resize", "group-data-[collapsible=offcanvas]:translate-x-0 group-data-[collapsible=offcanvas]:after:left-full group-data-[collapsible=offcanvas]:hover:bg-sidebar", "[[data-side=left][data-collapsible=offcanvas]_&]:-right-2", "[[data-side=right][data-collapsible=offcanvas]_&]:-left-2", className),
+		...props
+	});
+});
+SidebarRail.displayName = "SidebarRail";
+var SidebarInset = import_react.forwardRef(({ className, ...props }, ref) => {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
+		"data-uid": "src/components/ui/sidebar.tsx:320:7",
+		"data-prohibitions": "[editContent]",
+		ref,
+		className: cn$1("relative flex w-full flex-1 flex-col bg-background", "md:peer-data-[variant=inset]:m-2 md:peer-data-[state=collapsed]:peer-data-[variant=inset]:ml-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow", className),
+		...props
+	});
+});
+SidebarInset.displayName = "SidebarInset";
+var SidebarInput = import_react.forwardRef(({ className, ...props }, ref) => {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
+		"data-uid": "src/components/ui/sidebar.tsx:339:5",
+		"data-prohibitions": "[editContent]",
+		ref,
+		"data-sidebar": "input",
+		className: cn$1("h-8 w-full bg-background shadow-none focus-visible:ring-2 focus-visible:ring-sidebar-ring", className),
+		...props
+	});
+});
+SidebarInput.displayName = "SidebarInput";
+var SidebarHeader = import_react.forwardRef(({ className, ...props }, ref) => {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		"data-uid": "src/components/ui/sidebar.tsx:355:7",
+		"data-prohibitions": "[editContent]",
+		ref,
+		"data-sidebar": "header",
+		className: cn$1("flex flex-col gap-2 p-2", className),
+		...props
+	});
+});
+SidebarHeader.displayName = "SidebarHeader";
+var SidebarFooter = import_react.forwardRef(({ className, ...props }, ref) => {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		"data-uid": "src/components/ui/sidebar.tsx:369:7",
+		"data-prohibitions": "[editContent]",
+		ref,
+		"data-sidebar": "footer",
+		className: cn$1("flex flex-col gap-2 p-2", className),
+		...props
+	});
+});
+SidebarFooter.displayName = "SidebarFooter";
+var SidebarSeparator = import_react.forwardRef(({ className, ...props }, ref) => {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Separator, {
+		"data-uid": "src/components/ui/sidebar.tsx:385:5",
+		"data-prohibitions": "[editContent]",
+		ref,
+		"data-sidebar": "separator",
+		className: cn$1("mx-2 w-auto bg-sidebar-border", className),
+		...props
+	});
+});
+SidebarSeparator.displayName = "SidebarSeparator";
+var SidebarContent = import_react.forwardRef(({ className, ...props }, ref) => {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		"data-uid": "src/components/ui/sidebar.tsx:398:7",
+		"data-prohibitions": "[editContent]",
+		ref,
+		"data-sidebar": "content",
+		className: cn$1("flex min-h-0 flex-1 flex-col gap-2 overflow-auto group-data-[collapsible=icon]:overflow-hidden", className),
+		...props
+	});
+});
+SidebarContent.displayName = "SidebarContent";
+var SidebarGroup = import_react.forwardRef(({ className, ...props }, ref) => {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		"data-uid": "src/components/ui/sidebar.tsx:415:7",
+		"data-prohibitions": "[editContent]",
+		ref,
+		"data-sidebar": "group",
+		className: cn$1("relative flex w-full min-w-0 flex-col p-2", className),
+		...props
+	});
+});
+SidebarGroup.displayName = "SidebarGroup";
+var SidebarGroupLabel = import_react.forwardRef(({ className, asChild = false, ...props }, ref) => {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(asChild ? Slot$3 : "div", {
+		"data-uid": "src/components/ui/sidebar.tsx:433:5",
+		"data-prohibitions": "[editContent]",
+		ref,
+		"data-sidebar": "group-label",
+		className: cn$1("flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-medium text-sidebar-foreground/70 outline-none ring-sidebar-ring transition-[margin,opacity] duration-200 ease-linear focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0", "group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0", className),
+		...props
+	});
+});
+SidebarGroupLabel.displayName = "SidebarGroupLabel";
+var SidebarGroupAction = import_react.forwardRef(({ className, asChild = false, ...props }, ref) => {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(asChild ? Slot$3 : "button", {
+		"data-uid": "src/components/ui/sidebar.tsx:454:5",
+		"data-prohibitions": "[editContent]",
+		ref,
+		"data-sidebar": "group-action",
+		className: cn$1("absolute right-3 top-3.5 flex aspect-square w-5 items-center justify-center rounded-md p-0 text-sidebar-foreground outline-none ring-sidebar-ring transition-transform hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0", "after:absolute after:-inset-2 after:md:hidden", "group-data-[collapsible=icon]:hidden", className),
+		...props
+	});
+});
+SidebarGroupAction.displayName = "SidebarGroupAction";
+var SidebarGroupContent = import_react.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+	"data-uid": "src/components/ui/sidebar.tsx:472:5",
+	"data-prohibitions": "[editContent]",
+	ref,
+	"data-sidebar": "group-content",
+	className: cn$1("w-full text-sm", className),
+	...props
+}));
+SidebarGroupContent.displayName = "SidebarGroupContent";
+var SidebarMenu = import_react.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+	"data-uid": "src/components/ui/sidebar.tsx:484:5",
+	"data-prohibitions": "[editContent]",
+	ref,
+	"data-sidebar": "menu",
+	className: cn$1("flex w-full min-w-0 flex-col gap-1", className),
+	...props
+}));
+SidebarMenu.displayName = "SidebarMenu";
+var SidebarMenuItem = import_react.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
+	"data-uid": "src/components/ui/sidebar.tsx:496:5",
+	"data-prohibitions": "[editContent]",
+	ref,
+	"data-sidebar": "menu-item",
+	className: cn$1("group/menu-item relative", className),
+	...props
+}));
+SidebarMenuItem.displayName = "SidebarMenuItem";
+var sidebarMenuButtonVariants = cva("peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm outline-none ring-sidebar-ring transition-[width,height,padding] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 group-has-[[data-sidebar=menu-action]]/menu-item:pr-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:!size-8 group-data-[collapsible=icon]:!p-2 [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0", {
+	variants: {
+		variant: {
+			default: "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+			outline: "bg-background shadow-[0_0_0_1px_hsl(var(--sidebar-border))] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground hover:shadow-[0_0_0_1px_hsl(var(--sidebar-accent))]"
+		},
+		size: {
+			default: "h-8 text-sm",
+			sm: "h-7 text-xs",
+			lg: "h-12 text-sm group-data-[collapsible=icon]:!p-0"
+		}
+	},
+	defaultVariants: {
+		variant: "default",
+		size: "default"
+	}
+});
+var SidebarMenuButton = import_react.forwardRef(({ asChild = false, isActive = false, variant = "default", size = "default", tooltip, className, ...props }, ref) => {
+	const Comp = asChild ? Slot$3 : "button";
+	const { isMobile, state } = useSidebar();
+	const button = /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Comp, {
+		"data-uid": "src/components/ui/sidebar.tsx:552:7",
+		"data-prohibitions": "[editContent]",
+		ref,
+		"data-sidebar": "menu-button",
+		"data-size": size,
+		"data-active": isActive,
+		className: cn$1(sidebarMenuButtonVariants({
+			variant,
+			size
+		}), className),
+		...props
+	});
+	if (!tooltip) return button;
+	if (typeof tooltip === "string") tooltip = { children: tooltip };
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Tooltip, {
+		"data-uid": "src/components/ui/sidebar.tsx:573:7",
+		"data-prohibitions": "[editContent]",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TooltipTrigger, {
+			"data-uid": "src/components/ui/sidebar.tsx:574:9",
+			"data-prohibitions": "[editContent]",
+			asChild: true,
+			children: button
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TooltipContent, {
+			"data-uid": "src/components/ui/sidebar.tsx:575:9",
+			"data-prohibitions": "[editContent]",
+			side: "right",
+			align: "center",
+			hidden: state !== "collapsed" || isMobile,
+			...tooltip
+		})]
+	});
+});
+SidebarMenuButton.displayName = "SidebarMenuButton";
+var SidebarMenuAction = import_react.forwardRef(({ className, asChild = false, showOnHover = false, ...props }, ref) => {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(asChild ? Slot$3 : "button", {
+		"data-uid": "src/components/ui/sidebar.tsx:597:5",
+		"data-prohibitions": "[editContent]",
+		ref,
+		"data-sidebar": "menu-action",
+		className: cn$1("absolute right-1 top-1.5 flex aspect-square w-5 items-center justify-center rounded-md p-0 text-sidebar-foreground outline-none ring-sidebar-ring transition-transform hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 peer-hover/menu-button:text-sidebar-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0", "after:absolute after:-inset-2 after:md:hidden", "peer-data-[size=sm]/menu-button:top-1", "peer-data-[size=default]/menu-button:top-1.5", "peer-data-[size=lg]/menu-button:top-2.5", "group-data-[collapsible=icon]:hidden", showOnHover && "group-focus-within/menu-item:opacity-100 group-hover/menu-item:opacity-100 data-[state=open]:opacity-100 peer-data-[active=true]/menu-button:text-sidebar-accent-foreground md:opacity-0", className),
+		...props
+	});
+});
+SidebarMenuAction.displayName = "SidebarMenuAction";
+var SidebarMenuBadge = import_react.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+	"data-uid": "src/components/ui/sidebar.tsx:620:5",
+	"data-prohibitions": "[editContent]",
+	ref,
+	"data-sidebar": "menu-badge",
+	className: cn$1("pointer-events-none absolute right-1 flex h-5 min-w-5 select-none items-center justify-center rounded-md px-1 text-xs font-medium tabular-nums text-sidebar-foreground", "peer-hover/menu-button:text-sidebar-accent-foreground peer-data-[active=true]/menu-button:text-sidebar-accent-foreground", "peer-data-[size=sm]/menu-button:top-1", "peer-data-[size=default]/menu-button:top-1.5", "peer-data-[size=lg]/menu-button:top-2.5", "group-data-[collapsible=icon]:hidden", className),
+	...props
+}));
+SidebarMenuBadge.displayName = "SidebarMenuBadge";
+var SidebarMenuSkeleton = import_react.forwardRef(({ className, showIcon = false, ...props }, ref) => {
+	const width = import_react.useMemo(() => {
+		return `${Math.floor(Math.random() * 40) + 50}%`;
+	}, []);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		"data-uid": "src/components/ui/sidebar.tsx:650:5",
+		"data-prohibitions": "[editContent]",
+		ref,
+		"data-sidebar": "menu-skeleton",
+		className: cn$1("flex h-8 items-center gap-2 rounded-md px-2", className),
+		...props,
+		children: [showIcon && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, {
+			"data-uid": "src/components/ui/sidebar.tsx:656:20",
+			"data-prohibitions": "[editContent]",
+			className: "size-4 rounded-md",
+			"data-sidebar": "menu-skeleton-icon"
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, {
+			"data-uid": "src/components/ui/sidebar.tsx:657:7",
+			"data-prohibitions": "[editContent]",
+			className: "h-4 max-w-[--skeleton-width] flex-1",
+			"data-sidebar": "menu-skeleton-text",
+			style: { "--skeleton-width": width }
+		})]
+	});
+});
+SidebarMenuSkeleton.displayName = "SidebarMenuSkeleton";
+var SidebarMenuSub = import_react.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+	"data-uid": "src/components/ui/sidebar.tsx:673:5",
+	"data-prohibitions": "[editContent]",
+	ref,
+	"data-sidebar": "menu-sub",
+	className: cn$1("mx-3.5 flex min-w-0 translate-x-px flex-col gap-1 border-l border-sidebar-border px-2.5 py-0.5", "group-data-[collapsible=icon]:hidden", className),
+	...props
+}));
+SidebarMenuSub.displayName = "SidebarMenuSub";
+var SidebarMenuSubItem = import_react.forwardRef(({ ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
+	"data-uid": "src/components/ui/sidebar.tsx:688:26",
+	"data-prohibitions": "[editContent]",
+	ref,
+	...props
+}));
+SidebarMenuSubItem.displayName = "SidebarMenuSubItem";
+var SidebarMenuSubButton = import_react.forwardRef(({ asChild = false, size = "md", isActive, className, ...props }, ref) => {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(asChild ? Slot$3 : "a", {
+		"data-uid": "src/components/ui/sidebar.tsx:703:5",
+		"data-prohibitions": "[editContent]",
+		ref,
+		"data-sidebar": "menu-sub-button",
+		"data-size": size,
+		"data-active": isActive,
+		className: cn$1("flex h-7 min-w-0 -translate-x-px items-center gap-2 overflow-hidden rounded-md px-2 text-sidebar-foreground outline-none ring-sidebar-ring hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-sidebar-accent-foreground", "data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground", size === "sm" && "text-xs", size === "md" && "text-sm", "group-data-[collapsible=icon]:hidden", className),
+		...props
+	});
+});
+SidebarMenuSubButton.displayName = "SidebarMenuSubButton";
+//#endregion
+//#region src/components/layout/AppSidebar.tsx
+function AppSidebar() {
+	const location = useLocation();
+	const navItems = [
+		{
+			title: "Painel",
+			icon: LayoutDashboard,
+			path: "#"
+		},
+		{
+			title: "Procedimentos",
+			icon: Activity,
+			path: "/"
+		},
+		{
+			title: "Agendamento",
+			icon: Calendar$1,
+			path: "#"
+		},
+		{
+			title: "Configurações",
+			icon: Settings,
+			path: "#"
+		}
+	];
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Sidebar, {
+		"data-uid": "src/components/layout/AppSidebar.tsx:25:5",
+		"data-prohibitions": "[editContent]",
+		className: "border-r shadow-sm bg-white/80 backdrop-blur-md",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarHeader, {
+				"data-uid": "src/components/layout/AppSidebar.tsx:26:7",
+				"data-prohibitions": "[]",
+				className: "h-16 px-4 flex items-center justify-start border-b border-sidebar-border/50",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Link, {
+					"data-uid": "src/components/layout/AppSidebar.tsx:27:9",
+					"data-prohibitions": "[]",
+					to: "/",
+					className: "flex items-center gap-2 font-semibold text-primary",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(HeartPulse, {
+						"data-uid": "src/components/layout/AppSidebar.tsx:28:11",
+						"data-prohibitions": "[editContent]",
+						className: "h-6 w-6"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						"data-uid": "src/components/layout/AppSidebar.tsx:29:11",
+						"data-prohibitions": "[]",
+						className: "text-lg",
+						children: "SurgiManage"
+					})]
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarContent, {
+				"data-uid": "src/components/layout/AppSidebar.tsx:32:7",
+				"data-prohibitions": "[editContent]",
+				className: "py-4",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarMenu, {
+					"data-uid": "src/components/layout/AppSidebar.tsx:33:9",
+					"data-prohibitions": "[editContent]",
+					children: navItems.map((item) => {
+						const isActive = location.pathname === item.path;
+						return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarMenuItem, {
+							"data-uid": "src/components/layout/AppSidebar.tsx:37:15",
+							"data-prohibitions": "[editContent]",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarMenuButton, {
+								"data-uid": "src/components/layout/AppSidebar.tsx:38:17",
+								"data-prohibitions": "[editContent]",
+								asChild: true,
+								isActive,
+								className: cn$1("mx-2 rounded-md transition-all", isActive ? "bg-primary/10 text-primary font-medium" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"),
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Link, {
+									"data-uid": "src/components/layout/AppSidebar.tsx:48:19",
+									"data-prohibitions": "[editContent]",
+									to: item.path,
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(item.icon, {
+										"data-uid": "src/components/layout/AppSidebar.tsx:49:21",
+										"data-prohibitions": "[editContent]",
+										className: "h-4 w-4"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										"data-uid": "src/components/layout/AppSidebar.tsx:50:21",
+										"data-prohibitions": "[editContent]",
+										children: item.title
+									})]
+								})
+							})
+						}, item.title);
+					})
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SidebarFooter, {
+				"data-uid": "src/components/layout/AppSidebar.tsx:58:7",
+				"data-prohibitions": "[]",
+				className: "p-4 border-t border-sidebar-border/50",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					"data-uid": "src/components/layout/AppSidebar.tsx:59:9",
+					"data-prohibitions": "[]",
+					className: "flex items-center gap-3",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+						"data-uid": "src/components/layout/AppSidebar.tsx:60:11",
+						"data-prohibitions": "[editContent]",
+						src: "https://img.usecurling.com/ppl/thumbnail?gender=female&seed=1",
+						alt: "User",
+						className: "w-8 h-8 rounded-full bg-slate-200"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						"data-uid": "src/components/layout/AppSidebar.tsx:65:11",
+						"data-prohibitions": "[]",
+						className: "flex flex-col",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							"data-uid": "src/components/layout/AppSidebar.tsx:66:13",
+							"data-prohibitions": "[]",
+							className: "text-sm font-medium text-slate-700",
+							children: "Dra. Silva"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							"data-uid": "src/components/layout/AppSidebar.tsx:67:13",
+							"data-prohibitions": "[]",
+							className: "text-xs text-slate-500",
+							children: "Administração"
+						})]
+					})]
+				})
+			})
+		]
+	});
+}
+//#endregion
+//#region src/components/ui/breadcrumb.tsx
+var Breadcrumb = import_react.forwardRef(({ ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
+	"data-uid": "src/components/ui/breadcrumb.tsx:13:26",
+	"data-prohibitions": "[editContent]",
+	ref,
+	"aria-label": "breadcrumb",
+	...props
+}));
+Breadcrumb.displayName = "Breadcrumb";
+var BreadcrumbList = import_react.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ol", {
+	"data-uid": "src/components/ui/breadcrumb.tsx:18:5",
+	"data-prohibitions": "[editContent]",
+	ref,
+	className: cn$1("flex flex-wrap items-center gap-1.5 break-words text-sm text-muted-foreground sm:gap-2.5", className),
+	...props
+}));
+BreadcrumbList.displayName = "BreadcrumbList";
+var BreadcrumbItem = import_react.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
+	"data-uid": "src/components/ui/breadcrumb.tsx:32:5",
+	"data-prohibitions": "[editContent]",
+	ref,
+	className: cn$1("inline-flex items-center gap-1.5", className),
+	...props
+}));
+BreadcrumbItem.displayName = "BreadcrumbItem";
+var BreadcrumbLink = import_react.forwardRef(({ asChild, className, ...props }, ref) => {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(asChild ? Slot$3 : "a", {
+		"data-uid": "src/components/ui/breadcrumb.tsx:46:5",
+		"data-prohibitions": "[editContent]",
+		ref,
+		className: cn$1("transition-colors hover:text-foreground", className),
+		...props
+	});
+});
+BreadcrumbLink.displayName = "BreadcrumbLink";
+var BreadcrumbPage = import_react.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+	"data-uid": "src/components/ui/breadcrumb.tsx:57:5",
+	"data-prohibitions": "[editContent]",
+	ref,
+	role: "link",
+	"aria-disabled": "true",
+	"aria-current": "page",
+	className: cn$1("font-normal text-foreground", className),
+	...props
+}));
+BreadcrumbPage.displayName = "BreadcrumbPage";
+var BreadcrumbSeparator = ({ children, className, ...props }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
+	"data-uid": "src/components/ui/breadcrumb.tsx:70:3",
+	"data-prohibitions": "[editContent]",
+	role: "presentation",
+	"aria-hidden": "true",
+	className: cn$1("[&>svg]:w-3.5 [&>svg]:h-3.5", className),
+	...props,
+	children: children ?? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, {
+		"data-uid": "src/components/ui/breadcrumb.tsx:76:18",
+		"data-prohibitions": "[editContent]"
+	})
+});
+BreadcrumbSeparator.displayName = "BreadcrumbSeparator";
+var BreadcrumbEllipsis = ({ className, ...props }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+	"data-uid": "src/components/ui/breadcrumb.tsx:82:3",
+	"data-prohibitions": "[editContent]",
+	role: "presentation",
+	"aria-hidden": "true",
+	className: cn$1("flex h-9 w-9 items-center justify-center", className),
+	...props,
+	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Ellipsis, {
+		"data-uid": "src/components/ui/breadcrumb.tsx:88:5",
+		"data-prohibitions": "[editContent]",
+		className: "h-4 w-4"
+	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+		"data-uid": "src/components/ui/breadcrumb.tsx:89:5",
+		"data-prohibitions": "[]",
+		className: "sr-only",
+		children: "More"
+	})]
+});
+BreadcrumbEllipsis.displayName = "BreadcrumbElipssis";
+//#endregion
 //#region src/hooks/useSupabaseConnection.ts
 function useSupabaseConnection() {
 	const [status, setStatus] = (0, import_react.useState)("testing");
@@ -58398,69 +59011,228 @@ function Layout() {
 	});
 }
 //#endregion
+//#region src/components/AuthWrapper.tsx
+function AuthWrapper({ children }) {
+	const { session, loading, signIn } = useAuth();
+	const [email, setEmail] = (0, import_react.useState)("");
+	const [password, setPassword] = (0, import_react.useState)("123456");
+	const [isSubmitting, setIsSubmitting] = (0, import_react.useState)(false);
+	if (loading) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		"data-uid": "src/components/AuthWrapper.tsx:24:7",
+		"data-prohibitions": "[]",
+		className: "flex h-screen w-full items-center justify-center bg-slate-50",
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, {
+			"data-uid": "src/components/AuthWrapper.tsx:25:9",
+			"data-prohibitions": "[editContent]",
+			className: "h-8 w-8 animate-spin text-slate-400"
+		})
+	});
+	if (session) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_jsx_runtime.Fragment, { children });
+	const handleLogin = async () => {
+		setIsSubmitting(true);
+		const { error } = await signIn(email, password);
+		if (error) toast.error("Erro ao entrar", { description: error.message });
+		else toast.success("Login realizado com sucesso!");
+		setIsSubmitting(false);
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		"data-uid": "src/components/AuthWrapper.tsx:46:5",
+		"data-prohibitions": "[editContent]",
+		className: "flex min-h-screen w-full items-center justify-center bg-slate-50 p-4",
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Card, {
+			"data-uid": "src/components/AuthWrapper.tsx:47:7",
+			"data-prohibitions": "[editContent]",
+			className: "w-full max-w-md shadow-lg border-slate-200",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardHeader, {
+					"data-uid": "src/components/AuthWrapper.tsx:48:9",
+					"data-prohibitions": "[]",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardTitle, {
+						"data-uid": "src/components/AuthWrapper.tsx:49:11",
+						"data-prohibitions": "[]",
+						className: "text-2xl font-bold text-slate-900",
+						children: "Acesso ao Sistema"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardDescription, {
+						"data-uid": "src/components/AuthWrapper.tsx:50:11",
+						"data-prohibitions": "[]",
+						children: "Faça login para acessar o painel de cirurgias"
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardContent, {
+					"data-uid": "src/components/AuthWrapper.tsx:52:9",
+					"data-prohibitions": "[]",
+					className: "space-y-4",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						"data-uid": "src/components/AuthWrapper.tsx:53:11",
+						"data-prohibitions": "[]",
+						className: "space-y-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
+							"data-uid": "src/components/AuthWrapper.tsx:54:13",
+							"data-prohibitions": "[editContent]",
+							type: "email",
+							placeholder: "Email",
+							value: email,
+							onChange: (e) => setEmail(e.target.value)
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
+							"data-uid": "src/components/AuthWrapper.tsx:60:13",
+							"data-prohibitions": "[editContent]",
+							type: "password",
+							placeholder: "Senha",
+							value: password,
+							onChange: (e) => setPassword(e.target.value)
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						"data-uid": "src/components/AuthWrapper.tsx:68:11",
+						"data-prohibitions": "[]",
+						className: "rounded-md bg-slate-100 p-3 text-xs text-slate-600 space-y-1",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								"data-uid": "src/components/AuthWrapper.tsx:69:13",
+								"data-prohibitions": "[]",
+								className: "font-semibold text-slate-800 mb-2",
+								children: "Contas de teste disponíveis:"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								"data-uid": "src/components/AuthWrapper.tsx:70:13",
+								"data-prohibitions": "[]",
+								className: "grid grid-cols-2 gap-2",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										"data-uid": "src/components/AuthWrapper.tsx:71:15",
+										"data-prohibitions": "[]",
+										className: "cursor-pointer hover:text-blue-600 hover:underline",
+										onClick: () => setEmail("finance@hospital.com"),
+										children: "finance@hospital.com"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										"data-uid": "src/components/AuthWrapper.tsx:77:15",
+										"data-prohibitions": "[]",
+										className: "cursor-pointer hover:text-blue-600 hover:underline",
+										onClick: () => setEmail("opme@hospital.com"),
+										children: "opme@hospital.com"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										"data-uid": "src/components/AuthWrapper.tsx:83:15",
+										"data-prohibitions": "[]",
+										className: "cursor-pointer hover:text-blue-600 hover:underline",
+										onClick: () => setEmail("nursing@hospital.com"),
+										children: "nursing@hospital.com"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										"data-uid": "src/components/AuthWrapper.tsx:89:15",
+										"data-prohibitions": "[]",
+										className: "cursor-pointer hover:text-blue-600 hover:underline",
+										onClick: () => setEmail("surgeon@hospital.com"),
+										children: "surgeon@hospital.com"
+									})
+								]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+								"data-uid": "src/components/AuthWrapper.tsx:96:13",
+								"data-prohibitions": "[]",
+								className: "mt-2 text-slate-500 border-t pt-2 border-slate-200",
+								children: ["Senha para todas as contas: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+									"data-uid": "src/components/AuthWrapper.tsx:97:43",
+									"data-prohibitions": "[]",
+									className: "text-slate-800",
+									children: "123456"
+								})]
+							})
+						]
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardFooter, {
+					"data-uid": "src/components/AuthWrapper.tsx:101:9",
+					"data-prohibitions": "[editContent]",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
+						"data-uid": "src/components/AuthWrapper.tsx:102:11",
+						"data-prohibitions": "[editContent]",
+						className: "w-full",
+						onClick: handleLogin,
+						disabled: isSubmitting || !email || !password,
+						children: [isSubmitting && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, {
+							"data-uid": "src/components/AuthWrapper.tsx:107:30",
+							"data-prohibitions": "[editContent]",
+							className: "mr-2 h-4 w-4 animate-spin"
+						}), "Entrar"]
+					})
+				})
+			]
+		})
+	});
+}
+//#endregion
 //#region src/App.tsx
 var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowserRouter, {
-	"data-uid": "src/App.tsx:12:3",
+	"data-uid": "src/App.tsx:14:3",
 	"data-prohibitions": "[]",
 	future: {
 		v7_startTransition: false,
 		v7_relativeSplatPath: false
 	},
-	children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ProceduresProvider, {
-		"data-uid": "src/App.tsx:13:5",
+	children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AuthProvider, {
+		"data-uid": "src/App.tsx:15:5",
 		"data-prohibitions": "[]",
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TooltipProvider, {
-			"data-uid": "src/App.tsx:14:7",
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AuthWrapper, {
+			"data-uid": "src/App.tsx:16:7",
 			"data-prohibitions": "[]",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Toaster$2, {
-					"data-uid": "src/App.tsx:15:9",
-					"data-prohibitions": "[editContent]"
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Toaster, {
-					"data-uid": "src/App.tsx:16:9",
-					"data-prohibitions": "[editContent]",
-					position: "top-right"
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Routes, {
-					"data-uid": "src/App.tsx:17:9",
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ProceduresProvider, {
+				"data-uid": "src/App.tsx:17:9",
+				"data-prohibitions": "[]",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TooltipProvider, {
+					"data-uid": "src/App.tsx:18:11",
 					"data-prohibitions": "[]",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Route, {
-						"data-uid": "src/App.tsx:18:11",
-						"data-prohibitions": "[]",
-						path: "/",
-						element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Layout, {
-							"data-uid": "src/App.tsx:18:36",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Toaster$2, {
+							"data-uid": "src/App.tsx:19:13",
 							"data-prohibitions": "[editContent]"
 						}),
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-							"data-uid": "src/App.tsx:19:13",
-							"data-prohibitions": "[editContent]",
-							index: true,
-							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ProceduresPage, {
-								"data-uid": "src/App.tsx:19:35",
-								"data-prohibitions": "[editContent]"
-							})
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Toaster, {
 							"data-uid": "src/App.tsx:20:13",
 							"data-prohibitions": "[editContent]",
-							path: "requests",
-							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SurgicalRequestsPage, {
-								"data-uid": "src/App.tsx:20:45",
-								"data-prohibitions": "[editContent]"
-							})
-						})]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-						"data-uid": "src/App.tsx:22:11",
-						"data-prohibitions": "[editContent]",
-						path: "*",
-						element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(NotFound, {
-							"data-uid": "src/App.tsx:22:36",
-							"data-prohibitions": "[editContent]"
+							position: "top-right"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Routes, {
+							"data-uid": "src/App.tsx:21:13",
+							"data-prohibitions": "[]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Route, {
+								"data-uid": "src/App.tsx:22:15",
+								"data-prohibitions": "[]",
+								path: "/",
+								element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Layout, {
+									"data-uid": "src/App.tsx:22:40",
+									"data-prohibitions": "[editContent]"
+								}),
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
+									"data-uid": "src/App.tsx:23:17",
+									"data-prohibitions": "[editContent]",
+									index: true,
+									element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ProceduresPage, {
+										"data-uid": "src/App.tsx:23:39",
+										"data-prohibitions": "[editContent]"
+									})
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
+									"data-uid": "src/App.tsx:24:17",
+									"data-prohibitions": "[editContent]",
+									path: "requests",
+									element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SurgicalRequestsPage, {
+										"data-uid": "src/App.tsx:24:49",
+										"data-prohibitions": "[editContent]"
+									})
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
+								"data-uid": "src/App.tsx:26:15",
+								"data-prohibitions": "[editContent]",
+								path: "*",
+								element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(NotFound, {
+									"data-uid": "src/App.tsx:26:40",
+									"data-prohibitions": "[editContent]"
+								})
+							})]
 						})
-					})]
+					]
 				})
-			]
+			})
 		})
 	})
 });
@@ -58472,4 +59244,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowserRouter, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-Cdyc6mNy.js.map
+//# sourceMappingURL=index-BX2HpolE.js.map

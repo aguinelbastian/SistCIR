@@ -1,130 +1,114 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { format } from 'date-fns'
-import {
-  fetchSurgicalRequestsList,
-  SurgicalRequestListRecord,
-} from '@/data-sources/surgical_requests_list'
-import {
-  Table,
-  TableHeader,
-  TableRow,
-  TableHead,
-  TableBody,
-  TableCell,
-} from '@/components/ui/table'
-import { Badge } from '@/components/ui/badge'
-import { Skeleton } from '@/components/ui/skeleton'
+import { toast } from 'sonner'
+import { supabase } from '@/lib/supabase/client'
+import { useAuth } from '@/hooks/use-auth'
+import { FilterBar } from '@/components/SurgicalRequests/FilterBar'
+import { SurgicalRequestsTable } from '@/components/SurgicalRequests/SurgicalRequestsTable'
+import { ActionModal, SurgicalRequestRecord } from '@/components/SurgicalRequests/ActionModal'
 
 export default function SurgicalRequestsPage() {
-  const [requests, setRequests] = useState<SurgicalRequestListRecord[]>([])
-  const [isLoading, setIsLoading] = useState(true)
+  const { userRole } = useAuth()
+  const [requests, setRequests] = useState<SurgicalRequestRecord[]>([])
+  const [loading, setLoading] = useState(true)
+
+  // Filters
+  const [statusFilter, setStatusFilter] = useState('all')
+  const [dateFrom, setDateFrom] = useState<Date>()
+  const [dateTo, setDateTo] = useState<Date>()
+
+  // Modal State
+  const [modalOpen, setModalOpen] = useState(false)
+  const [selectedRequest, setSelectedRequest] = useState<SurgicalRequestRecord | null>(null)
+
+  const fetchRequests = useCallback(async () => {
+    setLoading(true)
+    let query = supabase
+      .from('surgical_requests')
+      .select('*, procedures(name)')
+      .order('requested_date', { ascending: true })
+
+    if (statusFilter && statusFilter !== 'all') {
+      query = query.eq('status', statusFilter)
+    }
+    if (dateFrom) {
+      query = query.gte('requested_date', format(dateFrom, 'yyyy-MM-dd'))
+    }
+    if (dateTo) {
+      query = query.lte('requested_date', format(dateTo, 'yyyy-MM-dd'))
+    }
+
+    const { data, error } = await query
+
+    if (error) {
+      toast.error('Erro ao buscar dados', { description: error.message })
+    } else {
+      setRequests((data as any) || [])
+    }
+    setLoading(false)
+  }, [statusFilter, dateFrom, dateTo])
 
   useEffect(() => {
-    fetchSurgicalRequestsList().then((data) => {
-      setRequests(data)
-      setIsLoading(false)
-    })
-  }, [])
+    fetchRequests()
+  }, [fetchRequests])
 
-  const safeFormatDate = (dateStr: string) => {
-    try {
-      const d = new Date(dateStr.includes('T') ? dateStr : `${dateStr}T12:00:00Z`)
-      return format(d, 'dd/MM/yyyy')
-    } catch {
-      return dateStr
+  const handleActionClick = (req: SurgicalRequestRecord) => {
+    setSelectedRequest(req)
+    setModalOpen(true)
+  }
+
+  const handleUpdateStatus = async (id: string, nextStatus: string) => {
+    setModalOpen(false)
+    const { error } = await supabase
+      .from('surgical_requests')
+      .update({ status: nextStatus as any })
+      .eq('id', id)
+
+    if (error) {
+      toast.error('Ação não permitida', { description: error.message })
+    } else {
+      toast.success('Status atualizado com sucesso!')
+      fetchRequests()
     }
   }
 
   return (
-    <div className="flex flex-col h-full space-y-6 animate-fade-in-up">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Solicitações Cirúrgicas
-        </h1>
+    <div className="flex flex-col h-full animate-fade-in-up">
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Painel de Cirurgias</h1>
         <p className="text-sm text-slate-500 mt-1">
-          Lista de agendamentos e solicitações pendentes.
+          Acompanhamento e gestão das solicitações cirúrgicas.
+          {userRole && (
+            <span className="ml-1 font-medium text-slate-700 bg-slate-100 px-2 py-0.5 rounded-full capitalize">
+              Acesso: {userRole}
+            </span>
+          )}
         </p>
       </div>
 
-      <div className="border rounded-lg bg-white overflow-hidden shadow-sm">
-        <Table>
-          <TableHeader className="bg-slate-50">
-            <TableRow>
-              <TableHead>Paciente</TableHead>
-              <TableHead>Prontuário</TableHead>
-              <TableHead>Procedimento</TableHead>
-              <TableHead>Data Solicitada</TableHead>
-              <TableHead>Horário</TableHead>
-              <TableHead>Prioridade</TableHead>
-              <TableHead>Status</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading ? (
-              Array.from({ length: 3 }).map((_, i) => (
-                <TableRow key={i}>
-                  <TableCell>
-                    <Skeleton className="h-4 w-32" />
-                  </TableCell>
-                  <TableCell>
-                    <Skeleton className="h-4 w-20" />
-                  </TableCell>
-                  <TableCell>
-                    <Skeleton className="h-4 w-40" />
-                  </TableCell>
-                  <TableCell>
-                    <Skeleton className="h-4 w-24" />
-                  </TableCell>
-                  <TableCell>
-                    <Skeleton className="h-4 w-20" />
-                  </TableCell>
-                  <TableCell>
-                    <Skeleton className="h-6 w-16 rounded-full" />
-                  </TableCell>
-                  <TableCell>
-                    <Skeleton className="h-6 w-20 rounded-full" />
-                  </TableCell>
-                </TableRow>
-              ))
-            ) : requests.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={7} className="text-center py-8 text-slate-500">
-                  Nenhuma solicitação encontrada.
-                </TableCell>
-              </TableRow>
-            ) : (
-              requests.map((req) => (
-                <TableRow key={req.id} className="hover:bg-slate-50 transition-colors">
-                  <TableCell className="font-medium text-slate-900">{req.patient_name}</TableCell>
-                  <TableCell className="text-slate-500">{req.medical_record}</TableCell>
-                  <TableCell>{req.procedure_name || 'N/A'}</TableCell>
-                  <TableCell>{safeFormatDate(req.requested_date)}</TableCell>
-                  <TableCell>
-                    {req.slot_start_time.slice(0, 5)} - {req.slot_end_time.slice(0, 5)}
-                  </TableCell>
-                  <TableCell>
-                    <Badge
-                      variant={
-                        req.priority_level.toLowerCase() === 'high' ? 'destructive' : 'secondary'
-                      }
-                    >
-                      {req.priority_level}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <Badge
-                      variant={req.status === 'scheduled' ? 'default' : 'outline'}
-                      className="capitalize"
-                    >
-                      {req.status}
-                    </Badge>
-                  </TableCell>
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </div>
+      <FilterBar
+        statusFilter={statusFilter}
+        setStatusFilter={setStatusFilter}
+        dateFrom={dateFrom}
+        setDateFrom={setDateFrom}
+        dateTo={dateTo}
+        setDateTo={setDateTo}
+        onFilter={fetchRequests}
+      />
+
+      <SurgicalRequestsTable
+        requests={requests}
+        loading={loading}
+        onActionClick={handleActionClick}
+      />
+
+      <ActionModal
+        open={modalOpen}
+        onOpenChange={setModalOpen}
+        request={selectedRequest}
+        userRole={userRole}
+        onUpdateStatus={handleUpdateStatus}
+      />
     </div>
   )
 }

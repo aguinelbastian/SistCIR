@@ -7,22 +7,28 @@ import SurgicalRequestsPage from './pages/SurgicalRequests'
 import NotFound from './pages/NotFound'
 import Layout from './components/Layout'
 import { ProceduresProvider } from './contexts/ProceduresContext'
+import { AuthProvider } from './hooks/use-auth'
+import { AuthWrapper } from './components/AuthWrapper'
 
 const App = () => (
   <BrowserRouter future={{ v7_startTransition: false, v7_relativeSplatPath: false }}>
-    <ProceduresProvider>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner position="top-right" />
-        <Routes>
-          <Route path="/" element={<Layout />}>
-            <Route index element={<Index />} />
-            <Route path="requests" element={<SurgicalRequestsPage />} />
-          </Route>
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </TooltipProvider>
-    </ProceduresProvider>
+    <AuthProvider>
+      <AuthWrapper>
+        <ProceduresProvider>
+          <TooltipProvider>
+            <Toaster />
+            <Sonner position="top-right" />
+            <Routes>
+              <Route path="/" element={<Layout />}>
+                <Route index element={<Index />} />
+                <Route path="requests" element={<SurgicalRequestsPage />} />
+              </Route>
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </TooltipProvider>
+        </ProceduresProvider>
+      </AuthWrapper>
+    </AuthProvider>
   </BrowserRouter>
 )
 
