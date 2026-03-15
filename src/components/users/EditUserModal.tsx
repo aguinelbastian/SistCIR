@@ -17,7 +17,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Switch } from '@/components/ui/switch'
 import { supabase } from '@/lib/supabase/client'
 import { toast } from 'sonner'
 import { Loader2, Upload } from 'lucide-react'
@@ -34,8 +33,6 @@ interface EditUserModalProps {
 export function EditUserModal({ user, open, onOpenChange, onSuccess }: EditUserModalProps) {
   const [newEmail, setNewEmail] = useState('')
   const [newRole, setNewRole] = useState<string | undefined>(undefined)
-  const [newPassword, setNewPassword] = useState('')
-  const [isActive, setIsActive] = useState(false)
   const [photoFile, setPhotoFile] = useState<File | null>(null)
   const [photoPreview, setPhotoPreview] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
@@ -44,8 +41,6 @@ export function EditUserModal({ user, open, onOpenChange, onSuccess }: EditUserM
     if (user) {
       setNewEmail(user.email)
       setNewRole(user.role || undefined)
-      setIsActive(user.isActive)
-      setNewPassword('')
       setPhotoPreview(user.photo_url || null)
       setPhotoFile(null)
     }
@@ -101,8 +96,6 @@ export function EditUserModal({ user, open, onOpenChange, onSuccess }: EditUserM
             targetUserId: user.id,
             newEmail: newEmail.trim(),
             newRole: newRole,
-            newPassword: newPassword.trim() !== '' ? newPassword.trim() : undefined,
-            isActive: isActive,
             photoUrl: photoUrl !== user.photo_url ? photoUrl : undefined,
           }),
         },
@@ -114,7 +107,7 @@ export function EditUserModal({ user, open, onOpenChange, onSuccess }: EditUserM
         throw new Error(data.error || 'Erro ao processar a atualização do usuário.')
       }
 
-      toast.success('Usuário atualizado com sucesso!')
+      toast.success('Perfil atualizado com sucesso!')
       onSuccess()
       onOpenChange(false)
     } catch (error: any) {
@@ -125,19 +118,15 @@ export function EditUserModal({ user, open, onOpenChange, onSuccess }: EditUserM
   }
 
   const hasChanges =
-    newEmail !== user?.email ||
-    newRole !== (user?.role || undefined) ||
-    newPassword.trim() !== '' ||
-    isActive !== user?.isActive ||
-    photoFile !== null
+    newEmail !== user?.email || newRole !== (user?.role || undefined) || photoFile !== null
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Editar Usuário</DialogTitle>
+          <DialogTitle>Editar Perfil do Usuário</DialogTitle>
           <DialogDescription>
-            Atualize as informações de acesso do usuário {user?.name || 'selecionado'}.
+            Atualize os dados de identificação e acesso de {user?.name || 'selecionado'}.
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">
@@ -177,16 +166,6 @@ export function EditUserModal({ user, open, onOpenChange, onSuccess }: EditUserM
             />
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="password">Nova Senha</Label>
-            <Input
-              id="password"
-              type="password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              placeholder="Deixe em branco para não alterar"
-            />
-          </div>
-          <div className="grid gap-2">
             <Label htmlFor="role">Função (Role)</Label>
             <Select value={newRole} onValueChange={setNewRole}>
               <SelectTrigger id="role">
@@ -201,15 +180,6 @@ export function EditUserModal({ user, open, onOpenChange, onSuccess }: EditUserM
                 <SelectItem value="superusuario">Superusuário (superusuario)</SelectItem>
               </SelectContent>
             </Select>
-          </div>
-          <div className="flex items-center justify-between mt-2 pt-4 border-t border-slate-100">
-            <Label htmlFor="status" className="flex flex-col gap-1.5 cursor-pointer">
-              <span className="text-sm font-semibold">Ativar Usuário</span>
-              <span className="font-normal text-xs text-muted-foreground max-w-[260px] leading-relaxed">
-                Permite o acesso. Se inativo, o usuário será direcionado para a página de aprovação.
-              </span>
-            </Label>
-            <Switch id="status" checked={isActive} onCheckedChange={setIsActive} />
           </div>
         </div>
         <DialogFooter>

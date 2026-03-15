@@ -1198,6 +1198,10 @@ body{
   width: 1px;
 }
 
+.w-\[80px\]{
+  width: 80px;
+}
+
 .w-auto{
   width: auto;
 }
@@ -1270,10 +1274,6 @@ body{
 
 .max-w-\[--skeleton-width\]{
   max-width: var(--skeleton-width);
-}
-
-.max-w-\[260px\]{
-  max-width: 260px;
 }
 
 .max-w-lg{
@@ -2375,6 +2375,11 @@ body{
 
 .text-destructive-foreground{
   color: hsl(var(--destructive-foreground));
+}
+
+.text-emerald-600{
+  --tw-text-opacity: 1;
+  color: rgb(5 150 105 / var(--tw-text-opacity, 1));
 }
 
 .text-emerald-700{

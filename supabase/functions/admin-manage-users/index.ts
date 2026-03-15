@@ -3,24 +3,22 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL')
 const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
+const resendApiKey = Deno.env.get('RESEND_API_KEY')
 
-// Headers CORS obrigatórios para requisições vindas do frontend
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
 
 serve(async (req) => {
-  // Tratamento de Preflight request (CORS)
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
   }
 
   try {
-    // 1. Inicializa o cliente Supabase com a chave de ADMIN (Bypass de RLS)
     const supabaseAdmin = createClient(supabaseUrl!, supabaseServiceKey!)
 
-    // 2. Verifica quem está fazendo a requisição (Segurança)
+    // Validação de Segurança (Quem está pedindo?)
     const authHeader = req.headers.get('Authorization')
     if (!authHeader) throw new Error('Token de autorização ausente.')
 
@@ -34,58 +32,78 @@ serve(async (req) => {
       throw new Error('Não autorizado. Token inválido.')
     }
 
-    // 3. Recebe os dados do frontend
-    const { targetUserId, newEmail, newRole, newPassword, isActive, photoUrl } = await req.json()
+    // Recebe os dados do frontend (SKIP)
+    const { targetUserId, newEmail, newPassword, isActive } = await req.json()
 
-    if (!targetUserId || !newEmail) {
-      throw new Error('ID do usuário alvo e novo e-mail são obrigatórios.')
+    if (!targetUserId) {
+      throw new Error('ID do usuário alvo é obrigatório.')
     }
 
-    // 4. Monta e executa a atualização no auth.users via API Admin
-    const updatePayload: any = {
-      email: newEmail,
-      email_confirm: true, // Força a confirmação automática para não bloquear o usuário
+    // 1. Monta o objeto de atualização de credenciais (auth.users)
+    const updateAuthData: any = {}
+    if (newEmail) {
+      updateAuthData.email = newEmail
+      updateAuthData.email_confirm = true
+    }
+    if (newPassword) {
+      updateAuthData.password = newPassword
     }
 
-    if (newPassword && newPassword.trim() !== '') {
-      updatePayload.password = newPassword.trim()
+    // Executa a atualização de credenciais (se houver)
+    let updatedUserEmail = ''
+    if (Object.keys(updateAuthData).length > 0) {
+      const { data: updatedAuth, error: updateError } =
+        await supabaseAdmin.auth.admin.updateUserById(targetUserId, updateAuthData)
+      if (updateError) throw updateError
+      updatedUserEmail = updatedAuth.user.email
+    } else {
+      // Se não atualizou credenciais, busca o email atual para o caso de envio de notificação
+      const { data: userData } = await supabaseAdmin.auth.admin.getUserById(targetUserId)
+      updatedUserEmail = userData?.user?.email || ''
     }
 
-    const { data: updatedUser, error: updateError } = await supabaseAdmin.auth.admin.updateUserById(
-      targetUserId,
-      updatePayload,
-    )
+    // 2. Disparo de E-mail de Ativação (Onboarding)
+    if (isActive === true && updatedUserEmail) {
+      console.log(`Iniciando envio de e-mail de ativação para: ${updatedUserEmail}`)
 
-    if (updateError) throw updateError
+      const emailResponse = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${resendApiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: 'SistCIR Notificações <onboarding@resend.dev>',
+          to: updatedUserEmail,
+          subject: `✅ Credenciamento Aprovado - Serviço de Cirurgia Robótica SOS Cárdio`,
+          html: `
+            <div style="font-family: sans-serif; color: #333; line-height: 1.6; max-width: 600px; margin: 0 auto;">
+              <h2 style="color: #2c3e50;">Bem-vindo ao Serviço de Cirurgia Robótica</h2>
+              <p>Prezado(a) Doutor(a),</p>
+              <p>É com grande satisfação que informamos que o seu credenciamento junto ao <b>Serviço de Cirurgia Robótica do Hospital SOS Cárdio</b> foi aprovado pela Comissão de Credenciamento.</p>
+              <p>Seu acesso ao sistema <b>SistCIR</b> acaba de ser ativado pelo Coordenador do Serviço, Dr. Aguinel José Bastian Júnior.</p>
+              <p>A partir deste momento, você já pode acessar a plataforma para realizar o agendamento e o acompanhamento de suas cirurgias robóticas.</p>
+              <hr style="border: 1px solid #eee; margin: 20px 0;" />
+              <p>Estamos à disposição para auxiliá-lo(a) no que for necessário para garantir a excelência e a segurança dos seus procedimentos.</p>
+              <p>Atenciosamente,</p>
+              <p><b>Coordenação do Serviço de Cirurgia Robótica</b><br/>Hospital SOS Cárdio</p>
+            </div>
+          `,
+        }),
+      })
 
-    // 5. Atualiza a função (role) na tabela user_roles
-    if (newRole) {
-      const { error: roleError } = await supabaseAdmin
-        .from('user_roles')
-        .upsert({ user_id: targetUserId, role: newRole })
-
-      if (roleError) throw roleError
+      if (!emailResponse.ok) {
+        const errText = await emailResponse.text()
+        throw new Error(`Falha ao enviar e-mail de ativação: ${errText}`)
+      }
     }
 
-    // 6. Atualiza o status (isActive) e foto na tabela profiles
-    const profileUpdates: any = {}
-    if (isActive !== undefined) profileUpdates.is_active = isActive
-    if (photoUrl !== undefined) profileUpdates.photo_url = photoUrl
-
-    if (Object.keys(profileUpdates).length > 0) {
-      const { error: profileError } = await supabaseAdmin
-        .from('profiles')
-        .update(profileUpdates)
-        .eq('id', targetUserId)
-
-      if (profileError) throw profileError
-    }
-
-    return new Response(JSON.stringify({ success: true, user: updatedUser.user }), {
+    return new Response(JSON.stringify({ success: true }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       status: 200,
     })
-  } catch (error: any) {
+  } catch (error) {
+    console.error('Erro na Edge Function:', error.message)
     return new Response(JSON.stringify({ error: error.message }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       status: 400,

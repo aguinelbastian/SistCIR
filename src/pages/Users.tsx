@@ -14,6 +14,8 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { EditUserModal } from '@/components/users/EditUserModal'
 import { AddUserModal } from '@/components/users/AddUserModal'
+import { ResetPasswordModal } from '@/components/users/ResetPasswordModal'
+import { UserActions } from '@/components/users/UserActions'
 import { ShieldAlert, Users as UsersIcon, Search, Plus } from 'lucide-react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 
@@ -33,6 +35,7 @@ export default function Users() {
   const [selectedUser, setSelectedUser] = useState<CombinedUser | null>(null)
   const [editModalOpen, setEditModalOpen] = useState(false)
   const [addModalOpen, setAddModalOpen] = useState(false)
+  const [resetModalOpen, setResetModalOpen] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
 
   const fetchUsers = async () => {
@@ -131,19 +134,15 @@ export default function Users() {
                 <TableHead className="font-semibold text-slate-700">Nome / Foto</TableHead>
                 <TableHead className="font-semibold text-slate-700">E-mail</TableHead>
                 <TableHead className="font-semibold text-slate-700">Role</TableHead>
-                <TableHead className="font-semibold text-slate-700 text-right">Status</TableHead>
+                <TableHead className="font-semibold text-slate-700 text-center">Status</TableHead>
+                <TableHead className="w-[80px] font-semibold text-slate-700 text-right">
+                  Ações
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredUsers.map((user) => (
-                <TableRow
-                  key={user.id}
-                  onClick={() => {
-                    setSelectedUser(user)
-                    setEditModalOpen(true)
-                  }}
-                  className="cursor-pointer transition-colors hover:bg-slate-50"
-                >
+                <TableRow key={user.id} className="transition-colors hover:bg-slate-50">
                   <TableCell className="font-medium text-slate-900">
                     <div className="flex items-center gap-3">
                       <Avatar className="h-9 w-9 border border-slate-100 shadow-sm">
@@ -165,7 +164,7 @@ export default function Users() {
                       {user.role || 'Sem atribuição'}
                     </span>
                   </TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="text-center">
                     {user.isActive ? (
                       <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
                         Ativo
@@ -176,11 +175,25 @@ export default function Users() {
                       </span>
                     )}
                   </TableCell>
+                  <TableCell className="text-right">
+                    <UserActions
+                      user={user}
+                      onEdit={(u) => {
+                        setSelectedUser(u)
+                        setEditModalOpen(true)
+                      }}
+                      onResetPassword={(u) => {
+                        setSelectedUser(u)
+                        setResetModalOpen(true)
+                      }}
+                      onStatusChange={fetchUsers}
+                    />
+                  </TableCell>
                 </TableRow>
               ))}
               {!loading && filteredUsers.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={4} className="h-32 text-center text-muted-foreground">
+                  <TableCell colSpan={5} className="h-32 text-center text-muted-foreground">
                     {searchTerm
                       ? 'Nenhum usuário encontrado para a busca.'
                       : 'Nenhum usuário encontrado na base de dados.'}
@@ -198,7 +211,11 @@ export default function Users() {
         onOpenChange={setEditModalOpen}
         onSuccess={fetchUsers}
       />
-
+      <ResetPasswordModal
+        user={selectedUser}
+        open={resetModalOpen}
+        onOpenChange={setResetModalOpen}
+      />
       <AddUserModal open={addModalOpen} onOpenChange={setAddModalOpen} onSuccess={fetchUsers} />
     </div>
   )

@@ -38,25 +38,37 @@ export type Database = {
       }
       profiles: {
         Row: {
+          city: string | null
           created_at: string
+          crm: string | null
           email: string
           id: string
           is_active: boolean
           name: string | null
+          phone: string | null
+          photo_url: string | null
         }
         Insert: {
+          city?: string | null
           created_at?: string
+          crm?: string | null
           email: string
           id: string
           is_active?: boolean
           name?: string | null
+          phone?: string | null
+          photo_url?: string | null
         }
         Update: {
+          city?: string | null
           created_at?: string
+          crm?: string | null
           email?: string
           id?: string
           is_active?: boolean
           name?: string | null
+          phone?: string | null
+          photo_url?: string | null
         }
         Relationships: []
       }
@@ -125,6 +137,13 @@ export type Database = {
           updated_at?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: 'fk_surgeon_profile'
+            columns: ['surgeon_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
           {
             foreignKeyName: 'surgical_requests_procedure_id_fkey'
             columns: ['procedure_id']
@@ -333,6 +352,10 @@ export const Constants = {
 //   email: text (not null)
 //   created_at: timestamp with time zone (not null, default: now())
 //   is_active: boolean (not null, default: false)
+//   crm: text (nullable)
+//   phone: text (nullable)
+//   city: text (nullable)
+//   photo_url: text (nullable)
 // Table: sectors
 //   id: uuid (not null, default: gen_random_uuid())
 //   name: text (not null)
@@ -368,6 +391,7 @@ export const Constants = {
 //   UNIQUE sectors_name_key: UNIQUE (name)
 //   PRIMARY KEY sectors_pkey: PRIMARY KEY (id)
 // Table: surgical_requests
+//   FOREIGN KEY fk_surgeon_profile: FOREIGN KEY (surgeon_id) REFERENCES profiles(id) ON DELETE RESTRICT
 //   PRIMARY KEY surgical_requests_pkey: PRIMARY KEY (id)
 //   CHECK surgical_requests_priority_level_check: CHECK (((priority_level >= 1) AND (priority_level <= 3)))
 //   FOREIGN KEY surgical_requests_procedure_id_fkey: FOREIGN KEY (procedure_id) REFERENCES procedures(id) ON DELETE RESTRICT
@@ -386,6 +410,8 @@ export const Constants = {
 //     USING: true
 //   Policy "profiles_update_admin" (UPDATE, PERMISSIVE) roles={public}
 //     USING: (EXISTS ( SELECT 1    FROM user_roles   WHERE ((user_roles.user_id = auth.uid()) AND (user_roles.role = 'admin'::text))))
+//   Policy "profiles_update_own" (UPDATE, PERMISSIVE) roles={public}
+//     USING: (auth.uid() = id)
 // Table: sectors
 //   Policy "sectors_select_all" (SELECT, PERMISSIVE) roles={public}
 //     USING: true
@@ -477,9 +503,25 @@ export const Constants = {
 //    SECURITY DEFINER
 //   AS $function$
 //   BEGIN
-//     INSERT INTO public.profiles (id, email, name)
-//     VALUES (NEW.id, NEW.email, NEW.raw_user_meta_data->>'full_name')
+//     INSERT INTO public.profiles (id, email, name, crm, phone, city, photo_url)
+//     VALUES (
+//       NEW.id,
+//       NEW.email,
+//       NEW.raw_user_meta_data->>'full_name',
+//       NEW.raw_user_meta_data->>'crm',
+//       NEW.raw_user_meta_data->>'phone',
+//       NEW.raw_user_meta_data->>'city',
+//       NEW.raw_user_meta_data->>'photo_url'
+//     )
 //     ON CONFLICT (id) DO NOTHING;
+//
+//     -- Ensure roles are processed if provided via signUp metadata
+//     IF NEW.raw_user_meta_data->>'user_role' IS NOT NULL THEN
+//       INSERT INTO public.user_roles (user_id, role)
+//       VALUES (NEW.id, NEW.raw_user_meta_data->>'user_role')
+//       ON CONFLICT (user_id) DO NOTHING;
+//     END IF;
+//
 //     RETURN NEW;
 //   END;
 //   $function$
