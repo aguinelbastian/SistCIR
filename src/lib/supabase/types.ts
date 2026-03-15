@@ -341,6 +341,8 @@ export const Constants = {
 //   Policy "surgical_requests_finance_update" (UPDATE, PERMISSIVE) roles={public}
 //     USING: ((auth.jwt() ->> 'user_role'::text) = 'finance'::text)
 //     WITH CHECK: (((auth.jwt() ->> 'user_role'::text) = 'finance'::text) AND (status = 'budget_approved'::surgery_status))
+//   Policy "surgical_requests_insert_policy" (INSERT, PERMISSIVE) roles={public}
+//     WITH CHECK: (((auth.uid() = surgeon_id) AND ((auth.jwt() ->> 'user_role'::text) = 'surgeon'::text)) OR ((auth.jwt() ->> 'user_role'::text) = ANY (ARRAY['finance'::text, 'opme'::text, 'nursing'::text])))
 //   Policy "surgical_requests_nursing_select" (SELECT, PERMISSIVE) roles={public}
 //     USING: ((auth.jwt() ->> 'user_role'::text) = 'nursing'::text)
 //   Policy "surgical_requests_nursing_update" (UPDATE, PERMISSIVE) roles={public}
@@ -351,8 +353,6 @@ export const Constants = {
 //   Policy "surgical_requests_opme_update" (UPDATE, PERMISSIVE) roles={public}
 //     USING: ((auth.jwt() ->> 'user_role'::text) = 'opme'::text)
 //     WITH CHECK: (((auth.jwt() ->> 'user_role'::text) = 'opme'::text) AND (status = 'materials_separated'::surgery_status))
-//   Policy "surgical_requests_surgeon_insert" (INSERT, PERMISSIVE) roles={public}
-//     WITH CHECK: ((auth.uid() = surgeon_id) AND ((auth.jwt() ->> 'user_role'::text) = 'surgeon'::text))
 //   Policy "surgical_requests_surgeon_select" (SELECT, PERMISSIVE) roles={public}
 //     USING: ((surgeon_id = auth.uid()) AND ((auth.jwt() ->> 'user_role'::text) = 'surgeon'::text))
 // Table: user_roles
