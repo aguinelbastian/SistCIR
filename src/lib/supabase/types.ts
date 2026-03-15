@@ -110,12 +110,33 @@ export type Database = {
           },
         ]
       }
+      user_roles: {
+        Row: {
+          created_at: string | null
+          role: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          role: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          role?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      create_auth_user: {
+        Args: { email: string; password: string; user_role: string }
+        Returns: string
+      }
     }
     Enums: {
       surgery_status: 'requested' | 'budget_approved' | 'materials_separated' | 'nursing_confirmed'
@@ -284,6 +305,10 @@ export const Constants = {
 //   priority_level: integer (not null)
 //   created_at: timestamp with time zone (nullable, default: now())
 //   updated_at: timestamp with time zone (nullable, default: now())
+// Table: user_roles
+//   user_id: uuid (not null)
+//   role: text (not null)
+//   created_at: timestamp with time zone (nullable, default: now())
 
 // --- CONSTRAINTS ---
 // Table: procedures
@@ -298,6 +323,10 @@ export const Constants = {
 //   CHECK surgical_requests_priority_level_check: CHECK (((priority_level >= 1) AND (priority_level <= 3)))
 //   FOREIGN KEY surgical_requests_procedure_id_fkey: FOREIGN KEY (procedure_id) REFERENCES procedures(id) ON DELETE RESTRICT
 //   FOREIGN KEY surgical_requests_surgeon_id_fkey: FOREIGN KEY (surgeon_id) REFERENCES auth.users(id) ON DELETE RESTRICT
+// Table: user_roles
+//   PRIMARY KEY user_roles_pkey: PRIMARY KEY (user_id)
+//   CHECK user_roles_role_check: CHECK ((role = ANY (ARRAY['surgeon'::text, 'finance'::text, 'opme'::text, 'nursing'::text])))
+//   FOREIGN KEY user_roles_user_id_fkey: FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE
 
 // --- ROW LEVEL SECURITY POLICIES ---
 // Table: procedures
@@ -326,8 +355,72 @@ export const Constants = {
 //     WITH CHECK: ((auth.uid() = surgeon_id) AND ((auth.jwt() ->> 'user_role'::text) = 'surgeon'::text))
 //   Policy "surgical_requests_surgeon_select" (SELECT, PERMISSIVE) roles={public}
 //     USING: ((surgeon_id = auth.uid()) AND ((auth.jwt() ->> 'user_role'::text) = 'surgeon'::text))
+// Table: user_roles
+//   Policy "user_roles_select_own" (SELECT, PERMISSIVE) roles={public}
+//     USING: (auth.uid() = user_id)
 
 // --- DATABASE FUNCTIONS ---
+// FUNCTION create_auth_user(text, text, text)
+//   CREATE OR REPLACE FUNCTION public.create_auth_user(email text, password text, user_role text)
+//    RETURNS uuid
+//    LANGUAGE plpgsql
+//   AS $function$
+//   DECLARE
+//     user_id UUID;
+//   BEGIN
+//     -- Inserir usuário via auth.users com campos obrigatórios preenchidos
+//     INSERT INTO auth.users (
+//       instance_id,
+//       id,
+//       aud,
+//       role,
+//       email,
+//       encrypted_password,
+//       email_confirmed_at,
+//       recovery_sent_at,
+//       recovery_token,
+//       recovery_token_expires_at,
+//       confirmation_sent_at,
+//       confirmation_token,
+//       confirmation_token_expires_at,
+//       created_at,
+//       updated_at,
+//       raw_app_meta_data,
+//       raw_user_meta_data,
+//       is_super_admin,
+//       deleted_at
+//     ) VALUES (
+//       '00000000-0000-0000-0000-000000000000',
+//       gen_random_uuid(),
+//       'authenticated',
+//       'authenticated',
+//       email,
+//       crypt(password, gen_salt('bf')),
+//       now(),
+//       NULL,
+//       '',
+//       NULL,
+//       NULL,
+//       '',
+//       NULL,
+//       now(),
+//       now(),
+//       jsonb_build_object('provider', 'email', 'providers', ARRAY['email']),
+//       jsonb_build_object('user_role', user_role),
+//       false,
+//       NULL
+//     )
+//     RETURNING id INTO user_id;
+//
+//     -- Inserir role na tabela user_roles
+//     INSERT INTO public.user_roles (user_id, role)
+//     VALUES (user_id, user_role)
+//     ON CONFLICT (user_id) DO UPDATE SET role = user_role;
+//
+//     RETURN user_id;
+//   END;
+//   $function$
+//
 // FUNCTION notify_sector_on_status_change()
 //   CREATE OR REPLACE FUNCTION public.notify_sector_on_status_change()
 //    RETURNS trigger

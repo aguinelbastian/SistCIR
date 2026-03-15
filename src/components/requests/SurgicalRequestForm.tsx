@@ -36,6 +36,7 @@ import { Calendar } from '@/components/ui/calendar'
 import { cn } from '@/lib/utils'
 import { fetchProceduresList, ProcedureListRecord } from '@/data-sources/procedures_list'
 import { insertSurgicalRequest } from '@/data-sources/insert_surgical_request'
+import { useAuth } from '@/hooks/use-auth'
 
 const formSchema = z.object({
   procedure_id: z.string({ required_error: 'Selecione um procedimento' }),
@@ -55,6 +56,7 @@ interface Props {
 }
 
 export function SurgicalRequestForm({ open, onOpenChange }: Props) {
+  const { user } = useAuth()
   const [procedures, setProcedures] = useState<ProcedureListRecord[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -104,18 +106,24 @@ export function SurgicalRequestForm({ open, onOpenChange }: Props) {
   }, [open, form])
 
   const onSubmit = async (data: FormData) => {
+    if (!user) {
+      toast.error('Usuário não autenticado. Faça login para continuar.')
+      return
+    }
+
     setIsSubmitting(true)
     try {
       const payload = {
         patient_name: data.patient_name,
         medical_record: data.medical_record,
         procedure_id: data.procedure_id,
-        surgeon_id: 'auth.uid()', // Setting to logged in user as per acceptance criteria
+        surgeon_id: user.id,
         requested_date: format(data.requested_date, 'yyyy-MM-dd'),
-        slot_start_time: data.slot_start_time,
-        slot_end_time: data.slot_end_time,
-        status: 'requested',
-        priority_level: data.priority_level,
+        slot_start_time:
+          data.slot_start_time.length === 5 ? `${data.slot_start_time}:00` : data.slot_start_time,
+        slot_end_time:
+          data.slot_end_time.length === 5 ? `${data.slot_end_time}:00` : data.slot_end_time,
+        priority_level: parseInt(data.priority_level, 10),
       }
 
       await insertSurgicalRequest(payload)
@@ -125,7 +133,7 @@ export function SurgicalRequestForm({ open, onOpenChange }: Props) {
       onOpenChange(false)
     } catch (error) {
       console.error('Failed to submit surgical request:', error)
-      toast.error('Ocorreu um erro ao enviar a solicitação')
+      toast.error('Ocorreu um erro ao enviar a solicitação. Verifique os dados e tente novamente.')
     } finally {
       setIsSubmitting(false)
     }

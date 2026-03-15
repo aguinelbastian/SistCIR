@@ -1,5 +1,6 @@
 {
   "_versions": {
-    "notify-sector": 3
+    "notify-sector": 3,
+    "create-users": 1
   }
 }

@@ -56594,30 +56594,73 @@ async function fetchProceduresList() {
 //#endregion
 //#region src/data-sources/insert_surgical_request.ts
 async function insertSurgicalRequest(payload) {
-	const supabaseUrl = "https://iumxxwtcohabjgynxciv.supabase.co";
-	const supabaseKey = "sb_publishable_rpn1x8iULoS87ahKIpY9EQ_4DbqCiu9";
-	{
-		const response = await fetch(`${supabaseUrl}/rest/v1/surgical_requests`, {
-			method: "POST",
-			headers: {
-				"Content-Type": "application/json",
-				apikey: supabaseKey,
-				Authorization: `Bearer ${supabaseKey}`,
-				Prefer: "return=representation"
-			},
-			body: JSON.stringify(payload)
-		});
-		if (!response.ok) throw new Error(`Failed to insert surgical request: ${response.statusText}`);
-		return await response.json();
+	const { data, error } = await supabase.from("surgical_requests").insert(payload).select().single();
+	if (error) {
+		console.error("Supabase error inserting surgical request:", error);
+		throw new Error(`Failed to insert surgical request: ${error.message}`);
 	}
-	return new Promise((resolve) => setTimeout(() => {
-		console.log("Mock inserting surgical request:", payload);
-		resolve([{
-			...payload,
-			id: `mock-${Date.now()}`
-		}]);
-	}, 800));
+	return data;
 }
+//#endregion
+//#region src/hooks/use-auth.tsx
+var AuthContext = (0, import_react.createContext)(void 0);
+var useAuth = () => {
+	const context = (0, import_react.useContext)(AuthContext);
+	if (!context) throw new Error("useAuth must be used within an AuthProvider");
+	return context;
+};
+var AuthProvider = ({ children }) => {
+	const [user, setUser] = (0, import_react.useState)(null);
+	const [session, setSession] = (0, import_react.useState)(null);
+	const [loading, setLoading] = (0, import_react.useState)(true);
+	(0, import_react.useEffect)(() => {
+		const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+			setSession(session);
+			setUser(session?.user ?? null);
+			setLoading(false);
+		});
+		supabase.auth.getSession().then(({ data: { session } }) => {
+			setSession(session);
+			setUser(session?.user ?? null);
+			setLoading(false);
+		});
+		return () => subscription.unsubscribe();
+	}, []);
+	const signUp = async (email, password) => {
+		const { error } = await supabase.auth.signUp({
+			email,
+			password,
+			options: { emailRedirectTo: `${window.location.origin}/` }
+		});
+		return { error };
+	};
+	const signIn = async (email, password) => {
+		const { error } = await supabase.auth.signInWithPassword({
+			email,
+			password
+		});
+		return { error };
+	};
+	const signOut = async () => {
+		const { error } = await supabase.auth.signOut();
+		return { error };
+	};
+	const userRole = session?.user?.app_metadata?.user_role || null;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AuthContext.Provider, {
+		"data-uid": "src/hooks/use-auth.tsx:68:5",
+		"data-prohibitions": "[editContent]",
+		value: {
+			user,
+			session,
+			userRole,
+			signUp,
+			signIn,
+			signOut,
+			loading
+		},
+		children
+	});
+};
 //#endregion
 //#region src/components/requests/SurgicalRequestForm.tsx
 var formSchema = object({
@@ -56630,6 +56673,7 @@ var formSchema = object({
 	priority_level: string({ required_error: "Selecione a prioridade" })
 });
 function SurgicalRequestForm({ open, onOpenChange }) {
+	const { user } = useAuth();
 	const [procedures, setProcedures] = (0, import_react.useState)([]);
 	const [isLoading, setIsLoading] = (0, import_react.useState)(false);
 	const [isSubmitting, setIsSubmitting] = (0, import_react.useState)(false);
@@ -56666,97 +56710,100 @@ function SurgicalRequestForm({ open, onOpenChange }) {
 		};
 	}, [open, form]);
 	const onSubmit = async (data) => {
+		if (!user) {
+			toast.error("Usuário não autenticado. Faça login para continuar.");
+			return;
+		}
 		setIsSubmitting(true);
 		try {
 			await insertSurgicalRequest({
 				patient_name: data.patient_name,
 				medical_record: data.medical_record,
 				procedure_id: data.procedure_id,
-				surgeon_id: "auth.uid()",
+				surgeon_id: user.id,
 				requested_date: format(data.requested_date, "yyyy-MM-dd"),
-				slot_start_time: data.slot_start_time,
-				slot_end_time: data.slot_end_time,
-				status: "requested",
-				priority_level: data.priority_level
+				slot_start_time: data.slot_start_time.length === 5 ? `${data.slot_start_time}:00` : data.slot_start_time,
+				slot_end_time: data.slot_end_time.length === 5 ? `${data.slot_end_time}:00` : data.slot_end_time,
+				priority_level: parseInt(data.priority_level, 10)
 			});
 			form.reset();
 			toast.success("Solicitação enviada com sucesso");
 			onOpenChange(false);
 		} catch (error) {
 			console.error("Failed to submit surgical request:", error);
-			toast.error("Ocorreu um erro ao enviar a solicitação");
+			toast.error("Ocorreu um erro ao enviar a solicitação. Verifique os dados e tente novamente.");
 		} finally {
 			setIsSubmitting(false);
 		}
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, {
-		"data-uid": "src/components/requests/SurgicalRequestForm.tsx:135:5",
+		"data-uid": "src/components/requests/SurgicalRequestForm.tsx:143:5",
 		"data-prohibitions": "[editContent]",
 		open,
 		onOpenChange,
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogContent, {
-			"data-uid": "src/components/requests/SurgicalRequestForm.tsx:136:7",
+			"data-uid": "src/components/requests/SurgicalRequestForm.tsx:144:7",
 			"data-prohibitions": "[editContent]",
 			className: "sm:max-w-[500px] max-h-[90vh] overflow-y-auto",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogHeader, {
-				"data-uid": "src/components/requests/SurgicalRequestForm.tsx:137:9",
+				"data-uid": "src/components/requests/SurgicalRequestForm.tsx:145:9",
 				"data-prohibitions": "[]",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogTitle, {
-					"data-uid": "src/components/requests/SurgicalRequestForm.tsx:138:11",
+					"data-uid": "src/components/requests/SurgicalRequestForm.tsx:146:11",
 					"data-prohibitions": "[]",
 					children: "Solicitação de Cirurgia"
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogDescription, {
-					"data-uid": "src/components/requests/SurgicalRequestForm.tsx:139:11",
+					"data-uid": "src/components/requests/SurgicalRequestForm.tsx:147:11",
 					"data-prohibitions": "[]",
 					children: "Preencha os detalhes para solicitar uma nova cirurgia."
 				})]
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Form, {
-				"data-uid": "src/components/requests/SurgicalRequestForm.tsx:144:9",
+				"data-uid": "src/components/requests/SurgicalRequestForm.tsx:152:9",
 				"data-prohibitions": "[editContent]",
 				...form,
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-					"data-uid": "src/components/requests/SurgicalRequestForm.tsx:145:11",
+					"data-uid": "src/components/requests/SurgicalRequestForm.tsx:153:11",
 					"data-prohibitions": "[editContent]",
 					onSubmit: form.handleSubmit(onSubmit),
 					className: "space-y-4 pt-2",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
-							"data-uid": "src/components/requests/SurgicalRequestForm.tsx:146:13",
+							"data-uid": "src/components/requests/SurgicalRequestForm.tsx:154:13",
 							"data-prohibitions": "[editContent]",
 							control: form.control,
 							name: "procedure_id",
 							render: ({ field }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(FormItem, {
-								"data-uid": "src/components/requests/SurgicalRequestForm.tsx:150:17",
+								"data-uid": "src/components/requests/SurgicalRequestForm.tsx:158:17",
 								"data-prohibitions": "[editContent]",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormLabel, {
-										"data-uid": "src/components/requests/SurgicalRequestForm.tsx:151:19",
+										"data-uid": "src/components/requests/SurgicalRequestForm.tsx:159:19",
 										"data-prohibitions": "[]",
 										children: "Procedimento"
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Select$1, {
-										"data-uid": "src/components/requests/SurgicalRequestForm.tsx:152:19",
+										"data-uid": "src/components/requests/SurgicalRequestForm.tsx:160:19",
 										"data-prohibitions": "[editContent]",
 										onValueChange: field.onChange,
 										value: field.value,
 										disabled: isLoading || isSubmitting,
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormControl, {
-											"data-uid": "src/components/requests/SurgicalRequestForm.tsx:157:21",
+											"data-uid": "src/components/requests/SurgicalRequestForm.tsx:165:21",
 											"data-prohibitions": "[]",
 											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectTrigger, {
-												"data-uid": "src/components/requests/SurgicalRequestForm.tsx:158:23",
+												"data-uid": "src/components/requests/SurgicalRequestForm.tsx:166:23",
 												"data-prohibitions": "[]",
 												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectValue, {
-													"data-uid": "src/components/requests/SurgicalRequestForm.tsx:159:25",
+													"data-uid": "src/components/requests/SurgicalRequestForm.tsx:167:25",
 													"data-prohibitions": "[editContent]",
 													placeholder: isLoading ? "Carregando..." : "Selecione o procedimento"
 												})
 											})
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectContent, {
-											"data-uid": "src/components/requests/SurgicalRequestForm.tsx:164:21",
+											"data-uid": "src/components/requests/SurgicalRequestForm.tsx:172:21",
 											"data-prohibitions": "[editContent]",
 											children: procedures.map((p) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
-												"data-uid": "src/components/requests/SurgicalRequestForm.tsx:166:25",
+												"data-uid": "src/components/requests/SurgicalRequestForm.tsx:174:25",
 												"data-prohibitions": "[editContent]",
 												value: p.id,
 												children: p.name
@@ -56764,31 +56811,31 @@ function SurgicalRequestForm({ open, onOpenChange }) {
 										})]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormMessage, {
-										"data-uid": "src/components/requests/SurgicalRequestForm.tsx:172:19",
+										"data-uid": "src/components/requests/SurgicalRequestForm.tsx:180:19",
 										"data-prohibitions": "[editContent]"
 									})
 								]
 							})
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
-							"data-uid": "src/components/requests/SurgicalRequestForm.tsx:177:13",
+							"data-uid": "src/components/requests/SurgicalRequestForm.tsx:185:13",
 							"data-prohibitions": "[editContent]",
 							control: form.control,
 							name: "patient_name",
 							render: ({ field }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(FormItem, {
-								"data-uid": "src/components/requests/SurgicalRequestForm.tsx:181:17",
+								"data-uid": "src/components/requests/SurgicalRequestForm.tsx:189:17",
 								"data-prohibitions": "[]",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormLabel, {
-										"data-uid": "src/components/requests/SurgicalRequestForm.tsx:182:19",
+										"data-uid": "src/components/requests/SurgicalRequestForm.tsx:190:19",
 										"data-prohibitions": "[]",
 										children: "Nome do Paciente"
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormControl, {
-										"data-uid": "src/components/requests/SurgicalRequestForm.tsx:183:19",
+										"data-uid": "src/components/requests/SurgicalRequestForm.tsx:191:19",
 										"data-prohibitions": "[]",
 										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-											"data-uid": "src/components/requests/SurgicalRequestForm.tsx:184:21",
+											"data-uid": "src/components/requests/SurgicalRequestForm.tsx:192:21",
 											"data-prohibitions": "[editContent]",
 											placeholder: "Nome completo",
 											disabled: isSubmitting,
@@ -56796,31 +56843,31 @@ function SurgicalRequestForm({ open, onOpenChange }) {
 										})
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormMessage, {
-										"data-uid": "src/components/requests/SurgicalRequestForm.tsx:186:19",
+										"data-uid": "src/components/requests/SurgicalRequestForm.tsx:194:19",
 										"data-prohibitions": "[editContent]"
 									})
 								]
 							})
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
-							"data-uid": "src/components/requests/SurgicalRequestForm.tsx:191:13",
+							"data-uid": "src/components/requests/SurgicalRequestForm.tsx:199:13",
 							"data-prohibitions": "[editContent]",
 							control: form.control,
 							name: "medical_record",
 							render: ({ field }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(FormItem, {
-								"data-uid": "src/components/requests/SurgicalRequestForm.tsx:195:17",
+								"data-uid": "src/components/requests/SurgicalRequestForm.tsx:203:17",
 								"data-prohibitions": "[]",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormLabel, {
-										"data-uid": "src/components/requests/SurgicalRequestForm.tsx:196:19",
+										"data-uid": "src/components/requests/SurgicalRequestForm.tsx:204:19",
 										"data-prohibitions": "[]",
 										children: "Prontuário"
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormControl, {
-										"data-uid": "src/components/requests/SurgicalRequestForm.tsx:197:19",
+										"data-uid": "src/components/requests/SurgicalRequestForm.tsx:205:19",
 										"data-prohibitions": "[]",
 										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-											"data-uid": "src/components/requests/SurgicalRequestForm.tsx:198:21",
+											"data-uid": "src/components/requests/SurgicalRequestForm.tsx:206:21",
 											"data-prohibitions": "[editContent]",
 											placeholder: "Número do prontuário",
 											disabled: isSubmitting,
@@ -56828,61 +56875,61 @@ function SurgicalRequestForm({ open, onOpenChange }) {
 										})
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormMessage, {
-										"data-uid": "src/components/requests/SurgicalRequestForm.tsx:200:19",
+										"data-uid": "src/components/requests/SurgicalRequestForm.tsx:208:19",
 										"data-prohibitions": "[editContent]"
 									})
 								]
 							})
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
-							"data-uid": "src/components/requests/SurgicalRequestForm.tsx:205:13",
+							"data-uid": "src/components/requests/SurgicalRequestForm.tsx:213:13",
 							"data-prohibitions": "[editContent]",
 							control: form.control,
 							name: "requested_date",
 							render: ({ field }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(FormItem, {
-								"data-uid": "src/components/requests/SurgicalRequestForm.tsx:209:17",
+								"data-uid": "src/components/requests/SurgicalRequestForm.tsx:217:17",
 								"data-prohibitions": "[editContent]",
 								className: "flex flex-col",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormLabel, {
-										"data-uid": "src/components/requests/SurgicalRequestForm.tsx:210:19",
+										"data-uid": "src/components/requests/SurgicalRequestForm.tsx:218:19",
 										"data-prohibitions": "[]",
 										children: "Data da Cirurgia"
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Popover, {
-										"data-uid": "src/components/requests/SurgicalRequestForm.tsx:211:19",
+										"data-uid": "src/components/requests/SurgicalRequestForm.tsx:219:19",
 										"data-prohibitions": "[editContent]",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PopoverTrigger, {
-											"data-uid": "src/components/requests/SurgicalRequestForm.tsx:212:21",
+											"data-uid": "src/components/requests/SurgicalRequestForm.tsx:220:21",
 											"data-prohibitions": "[editContent]",
 											asChild: true,
 											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormControl, {
-												"data-uid": "src/components/requests/SurgicalRequestForm.tsx:213:23",
+												"data-uid": "src/components/requests/SurgicalRequestForm.tsx:221:23",
 												"data-prohibitions": "[editContent]",
 												children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button$1, {
-													"data-uid": "src/components/requests/SurgicalRequestForm.tsx:214:25",
+													"data-uid": "src/components/requests/SurgicalRequestForm.tsx:222:25",
 													"data-prohibitions": "[editContent]",
 													variant: "outline",
 													disabled: isSubmitting,
 													className: cn$1("w-full pl-3 text-left font-normal", !field.value && "text-muted-foreground"),
 													children: [field.value ? format(field.value, "PPP", { locale: ptBR }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-														"data-uid": "src/components/requests/SurgicalRequestForm.tsx:225:29",
+														"data-uid": "src/components/requests/SurgicalRequestForm.tsx:233:29",
 														"data-prohibitions": "[]",
 														children: "Selecione uma data"
 													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Calendar$1, {
-														"data-uid": "src/components/requests/SurgicalRequestForm.tsx:227:27",
+														"data-uid": "src/components/requests/SurgicalRequestForm.tsx:235:27",
 														"data-prohibitions": "[editContent]",
 														className: "ml-auto h-4 w-4 opacity-50"
 													})]
 												})
 											})
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PopoverContent, {
-											"data-uid": "src/components/requests/SurgicalRequestForm.tsx:231:21",
+											"data-uid": "src/components/requests/SurgicalRequestForm.tsx:239:21",
 											"data-prohibitions": "[]",
 											className: "w-auto p-0",
 											align: "start",
 											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Calendar, {
-												"data-uid": "src/components/requests/SurgicalRequestForm.tsx:232:23",
+												"data-uid": "src/components/requests/SurgicalRequestForm.tsx:240:23",
 												"data-prohibitions": "[editContent]",
 												mode: "single",
 												selected: field.value,
@@ -56892,35 +56939,35 @@ function SurgicalRequestForm({ open, onOpenChange }) {
 										})]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormMessage, {
-										"data-uid": "src/components/requests/SurgicalRequestForm.tsx:240:19",
+										"data-uid": "src/components/requests/SurgicalRequestForm.tsx:248:19",
 										"data-prohibitions": "[editContent]"
 									})
 								]
 							})
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/components/requests/SurgicalRequestForm.tsx:245:13",
+							"data-uid": "src/components/requests/SurgicalRequestForm.tsx:253:13",
 							"data-prohibitions": "[]",
 							className: "grid grid-cols-2 gap-4",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
-								"data-uid": "src/components/requests/SurgicalRequestForm.tsx:246:15",
+								"data-uid": "src/components/requests/SurgicalRequestForm.tsx:254:15",
 								"data-prohibitions": "[editContent]",
 								control: form.control,
 								name: "slot_start_time",
 								render: ({ field }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(FormItem, {
-									"data-uid": "src/components/requests/SurgicalRequestForm.tsx:250:19",
+									"data-uid": "src/components/requests/SurgicalRequestForm.tsx:258:19",
 									"data-prohibitions": "[]",
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormLabel, {
-											"data-uid": "src/components/requests/SurgicalRequestForm.tsx:251:21",
+											"data-uid": "src/components/requests/SurgicalRequestForm.tsx:259:21",
 											"data-prohibitions": "[]",
 											children: "Horário Início"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormControl, {
-											"data-uid": "src/components/requests/SurgicalRequestForm.tsx:252:21",
+											"data-uid": "src/components/requests/SurgicalRequestForm.tsx:260:21",
 											"data-prohibitions": "[]",
 											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-												"data-uid": "src/components/requests/SurgicalRequestForm.tsx:253:23",
+												"data-uid": "src/components/requests/SurgicalRequestForm.tsx:261:23",
 												"data-prohibitions": "[editContent]",
 												type: "time",
 												disabled: isSubmitting,
@@ -56928,30 +56975,30 @@ function SurgicalRequestForm({ open, onOpenChange }) {
 											})
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormMessage, {
-											"data-uid": "src/components/requests/SurgicalRequestForm.tsx:255:21",
+											"data-uid": "src/components/requests/SurgicalRequestForm.tsx:263:21",
 											"data-prohibitions": "[editContent]"
 										})
 									]
 								})
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
-								"data-uid": "src/components/requests/SurgicalRequestForm.tsx:260:15",
+								"data-uid": "src/components/requests/SurgicalRequestForm.tsx:268:15",
 								"data-prohibitions": "[editContent]",
 								control: form.control,
 								name: "slot_end_time",
 								render: ({ field }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(FormItem, {
-									"data-uid": "src/components/requests/SurgicalRequestForm.tsx:264:19",
+									"data-uid": "src/components/requests/SurgicalRequestForm.tsx:272:19",
 									"data-prohibitions": "[]",
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormLabel, {
-											"data-uid": "src/components/requests/SurgicalRequestForm.tsx:265:21",
+											"data-uid": "src/components/requests/SurgicalRequestForm.tsx:273:21",
 											"data-prohibitions": "[]",
 											children: "Horário Fim"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormControl, {
-											"data-uid": "src/components/requests/SurgicalRequestForm.tsx:266:21",
+											"data-uid": "src/components/requests/SurgicalRequestForm.tsx:274:21",
 											"data-prohibitions": "[]",
 											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Input, {
-												"data-uid": "src/components/requests/SurgicalRequestForm.tsx:267:23",
+												"data-uid": "src/components/requests/SurgicalRequestForm.tsx:275:23",
 												"data-prohibitions": "[editContent]",
 												type: "time",
 												disabled: isSubmitting,
@@ -56959,7 +57006,7 @@ function SurgicalRequestForm({ open, onOpenChange }) {
 											})
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormMessage, {
-											"data-uid": "src/components/requests/SurgicalRequestForm.tsx:269:21",
+											"data-uid": "src/components/requests/SurgicalRequestForm.tsx:277:21",
 											"data-prohibitions": "[editContent]"
 										})
 									]
@@ -56967,55 +57014,55 @@ function SurgicalRequestForm({ open, onOpenChange }) {
 							})]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormField, {
-							"data-uid": "src/components/requests/SurgicalRequestForm.tsx:275:13",
+							"data-uid": "src/components/requests/SurgicalRequestForm.tsx:283:13",
 							"data-prohibitions": "[editContent]",
 							control: form.control,
 							name: "priority_level",
 							render: ({ field }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(FormItem, {
-								"data-uid": "src/components/requests/SurgicalRequestForm.tsx:279:17",
+								"data-uid": "src/components/requests/SurgicalRequestForm.tsx:287:17",
 								"data-prohibitions": "[]",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormLabel, {
-										"data-uid": "src/components/requests/SurgicalRequestForm.tsx:280:19",
+										"data-uid": "src/components/requests/SurgicalRequestForm.tsx:288:19",
 										"data-prohibitions": "[]",
 										children: "Prioridade"
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Select$1, {
-										"data-uid": "src/components/requests/SurgicalRequestForm.tsx:281:19",
+										"data-uid": "src/components/requests/SurgicalRequestForm.tsx:289:19",
 										"data-prohibitions": "[]",
 										onValueChange: field.onChange,
 										value: field.value,
 										disabled: isSubmitting,
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormControl, {
-											"data-uid": "src/components/requests/SurgicalRequestForm.tsx:286:21",
+											"data-uid": "src/components/requests/SurgicalRequestForm.tsx:294:21",
 											"data-prohibitions": "[]",
 											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectTrigger, {
-												"data-uid": "src/components/requests/SurgicalRequestForm.tsx:287:23",
+												"data-uid": "src/components/requests/SurgicalRequestForm.tsx:295:23",
 												"data-prohibitions": "[]",
 												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectValue, {
-													"data-uid": "src/components/requests/SurgicalRequestForm.tsx:288:25",
+													"data-uid": "src/components/requests/SurgicalRequestForm.tsx:296:25",
 													"data-prohibitions": "[editContent]",
 													placeholder: "Selecione a prioridade"
 												})
 											})
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(SelectContent, {
-											"data-uid": "src/components/requests/SurgicalRequestForm.tsx:291:21",
+											"data-uid": "src/components/requests/SurgicalRequestForm.tsx:299:21",
 											"data-prohibitions": "[]",
 											children: [
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
-													"data-uid": "src/components/requests/SurgicalRequestForm.tsx:292:23",
+													"data-uid": "src/components/requests/SurgicalRequestForm.tsx:300:23",
 													"data-prohibitions": "[]",
 													value: "1",
 													children: "1 (Baixa)"
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
-													"data-uid": "src/components/requests/SurgicalRequestForm.tsx:293:23",
+													"data-uid": "src/components/requests/SurgicalRequestForm.tsx:301:23",
 													"data-prohibitions": "[]",
 													value: "2",
 													children: "2 (Média)"
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItem, {
-													"data-uid": "src/components/requests/SurgicalRequestForm.tsx:294:23",
+													"data-uid": "src/components/requests/SurgicalRequestForm.tsx:302:23",
 													"data-prohibitions": "[]",
 													value: "3",
 													children: "3 (Alta)"
@@ -57024,18 +57071,18 @@ function SurgicalRequestForm({ open, onOpenChange }) {
 										})]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FormMessage, {
-										"data-uid": "src/components/requests/SurgicalRequestForm.tsx:297:19",
+										"data-uid": "src/components/requests/SurgicalRequestForm.tsx:305:19",
 										"data-prohibitions": "[editContent]"
 									})
 								]
 							})
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-uid": "src/components/requests/SurgicalRequestForm.tsx:302:13",
+							"data-uid": "src/components/requests/SurgicalRequestForm.tsx:310:13",
 							"data-prohibitions": "[editContent]",
 							className: "flex justify-end pt-4 gap-2",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
-								"data-uid": "src/components/requests/SurgicalRequestForm.tsx:303:15",
+								"data-uid": "src/components/requests/SurgicalRequestForm.tsx:311:15",
 								"data-prohibitions": "[]",
 								type: "button",
 								variant: "ghost",
@@ -57043,12 +57090,12 @@ function SurgicalRequestForm({ open, onOpenChange }) {
 								disabled: isSubmitting,
 								children: "Cancelar"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button$1, {
-								"data-uid": "src/components/requests/SurgicalRequestForm.tsx:311:15",
+								"data-uid": "src/components/requests/SurgicalRequestForm.tsx:319:15",
 								"data-prohibitions": "[editContent]",
 								type: "submit",
 								disabled: isSubmitting,
 								children: isSubmitting ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, {
-									"data-uid": "src/components/requests/SurgicalRequestForm.tsx:314:21",
+									"data-uid": "src/components/requests/SurgicalRequestForm.tsx:322:21",
 									"data-prohibitions": "[editContent]",
 									className: "mr-2 h-4 w-4 animate-spin"
 								}), "Enviando..."] }) : "Solicitar Cirurgia"
@@ -57197,66 +57244,6 @@ var ProceduresPage = () => {
 				onOpenChange: setRequestDialogOpen
 			})
 		]
-	});
-};
-//#endregion
-//#region src/hooks/use-auth.tsx
-var AuthContext = (0, import_react.createContext)(void 0);
-var useAuth = () => {
-	const context = (0, import_react.useContext)(AuthContext);
-	if (!context) throw new Error("useAuth must be used within an AuthProvider");
-	return context;
-};
-var AuthProvider = ({ children }) => {
-	const [user, setUser] = (0, import_react.useState)(null);
-	const [session, setSession] = (0, import_react.useState)(null);
-	const [loading, setLoading] = (0, import_react.useState)(true);
-	(0, import_react.useEffect)(() => {
-		const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-			setSession(session);
-			setUser(session?.user ?? null);
-			setLoading(false);
-		});
-		supabase.auth.getSession().then(({ data: { session } }) => {
-			setSession(session);
-			setUser(session?.user ?? null);
-			setLoading(false);
-		});
-		return () => subscription.unsubscribe();
-	}, []);
-	const signUp = async (email, password) => {
-		const { error } = await supabase.auth.signUp({
-			email,
-			password,
-			options: { emailRedirectTo: `${window.location.origin}/` }
-		});
-		return { error };
-	};
-	const signIn = async (email, password) => {
-		const { error } = await supabase.auth.signInWithPassword({
-			email,
-			password
-		});
-		return { error };
-	};
-	const signOut = async () => {
-		const { error } = await supabase.auth.signOut();
-		return { error };
-	};
-	const userRole = session?.user?.app_metadata?.user_role || null;
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AuthContext.Provider, {
-		"data-uid": "src/hooks/use-auth.tsx:68:5",
-		"data-prohibitions": "[editContent]",
-		value: {
-			user,
-			session,
-			userRole,
-			signUp,
-			signIn,
-			signOut,
-			loading
-		},
-		children
 	});
 };
 //#endregion
@@ -59238,4 +59225,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowserRouter, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-CBwua71T.js.map
+//# sourceMappingURL=index-xCaUByQu.js.map
