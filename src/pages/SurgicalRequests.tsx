@@ -94,6 +94,7 @@ export default function SurgicalRequestDashboard() {
   }
 
   const updateRequestStatus = async (id: string, nextStatus: string) => {
+    if (update_loading) return
     set_update_loading(true)
     set_update_error('')
     try {
@@ -110,6 +111,7 @@ export default function SurgicalRequestDashboard() {
   }
 
   const handleQuickAction = async (id: string, nextStatus: string) => {
+    if (actionLoadingId === id) return
     setActionLoadingId(id)
     try {
       await updateSurgeryStatus({ id, new_status: nextStatus })

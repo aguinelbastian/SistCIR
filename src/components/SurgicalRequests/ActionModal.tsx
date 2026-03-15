@@ -29,44 +29,41 @@ export function ActionModal({
   patientName,
   medicalRecord,
   status,
-  userRole,
   onUpdateStatus,
   updateLoading,
   updateError,
 }: ActionModalProps) {
   if (!requestId) return null
 
-  const getActionState = (role: string | null, currentStatus: string) => {
-    const isAdmin = role === 'admin'
-
+  const getActionState = (currentStatus: string) => {
     if (currentStatus === 'requested')
       return {
         label: 'Aprovar Orçamento',
         nextStatus: 'budget_approved',
-        disabled: !(role === 'finance' || isAdmin),
+        disabled: false,
         isCompleted: false,
       }
     if (currentStatus === 'budget_approved')
       return {
-        label: 'Separar Materiais',
+        label: 'Separar Material',
         nextStatus: 'materials_separated',
-        disabled: !(role === 'opme' || isAdmin),
+        disabled: false,
         isCompleted: false,
       }
     if (currentStatus === 'materials_separated')
       return {
-        label: 'Confirmar Enfermagem',
+        label: 'Confirmar Agendamento',
         nextStatus: 'nursing_confirmed',
-        disabled: !(role === 'nursing' || isAdmin),
+        disabled: false,
         isCompleted: false,
       }
     if (currentStatus === 'nursing_confirmed')
-      return { label: 'Fluxo Concluído', nextStatus: '', disabled: true, isCompleted: true }
+      return { label: 'Fluxo Concluído', nextStatus: '', disabled: false, isCompleted: true }
 
     return { label: 'Ação Indisponível', nextStatus: '', disabled: true, isCompleted: false }
   }
 
-  const { label, nextStatus, disabled, isCompleted } = getActionState(userRole, status)
+  const { label, nextStatus, disabled, isCompleted } = getActionState(status)
 
   const handleAction = () => {
     if (!disabled && nextStatus && !updateLoading) {
