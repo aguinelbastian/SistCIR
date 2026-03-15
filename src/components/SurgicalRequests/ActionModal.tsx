@@ -40,9 +40,9 @@ export function ActionModal({
     if (role === 'finance' && currentStatus === 'requested')
       return { label: 'Aprovar Orçamento', nextStatus: 'budget_approved', disabled: false }
     if (role === 'opme' && currentStatus === 'budget_approved')
-      return { label: 'Separar Instrumental', nextStatus: 'materials_separated', disabled: false }
+      return { label: 'Separar Material', nextStatus: 'materials_separated', disabled: false }
     if (role === 'nursing' && currentStatus === 'materials_separated')
-      return { label: 'Confirmar Enfermagem', nextStatus: 'nursing_confirmed', disabled: false }
+      return { label: 'Confirmar Agendamento', nextStatus: 'nursing_confirmed', disabled: false }
 
     return { label: 'Ação Indisponível', nextStatus: '', disabled: true }
   }

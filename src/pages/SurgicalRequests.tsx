@@ -33,35 +33,49 @@ export default function SurgicalRequestDashboard() {
   const [update_error, set_update_error] = useState('')
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null)
 
-  const applyFilters = useCallback(async () => {
-    setLoading(true)
-    let query = supabase
-      .from('surgical_requests')
-      .select('*, procedures(name)')
-      .order('requested_date', { ascending: true })
+  const applyFilters = useCallback(
+    async (showLoading: boolean = true) => {
+      if (showLoading) setLoading(true)
+      let query = supabase
+        .from('surgical_requests')
+        .select('*, procedures(name)')
+        .order('requested_date', { ascending: true })
 
-    if (filter_status) {
-      query = query.eq('status', filter_status)
-    }
-    if (filter_date_from) {
-      query = query.gte('requested_date', format(filter_date_from, 'yyyy-MM-dd'))
-    }
-    if (filter_date_to) {
-      query = query.lte('requested_date', format(filter_date_to, 'yyyy-MM-dd'))
-    }
+      if (filter_status) {
+        query = query.eq('status', filter_status)
+      }
+      if (filter_date_from) {
+        query = query.gte('requested_date', format(filter_date_from, 'yyyy-MM-dd'))
+      }
+      if (filter_date_to) {
+        query = query.lte('requested_date', format(filter_date_to, 'yyyy-MM-dd'))
+      }
 
-    const { data, error } = await query
+      const { data, error } = await query
 
-    if (error) {
-      toast.error('Erro ao buscar dados', { description: error.message })
-    } else {
-      set_surgical_requests_list((data as any) || [])
-    }
-    setLoading(false)
-  }, [filter_status, filter_date_from, filter_date_to])
+      if (error) {
+        toast.error('Erro ao buscar dados', { description: error.message })
+      } else {
+        set_surgical_requests_list((data as any) || [])
+      }
+      if (showLoading) setLoading(false)
+    },
+    [filter_status, filter_date_from, filter_date_to],
+  )
 
   useEffect(() => {
-    applyFilters()
+    applyFilters(true)
+
+    const channel = supabase
+      .channel('surgical-requests-changes')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'surgical_requests' }, () => {
+        applyFilters(false)
+      })
+      .subscribe()
+
+    return () => {
+      supabase.removeChannel(channel)
+    }
   }, [applyFilters])
 
   const openRequestModal = (req: SurgicalRequestRecord) => {
@@ -80,7 +94,7 @@ export default function SurgicalRequestDashboard() {
       await updateSurgeryStatus({ id, new_status: nextStatus })
       toast.success('Status atualizado com sucesso!')
       set_modal_open(false)
-      applyFilters()
+      await applyFilters(false)
     } catch (err: any) {
       set_update_error(err.message || 'Ocorreu um erro ao atualizar a solicitação.')
       toast.error('Ação não permitida', { description: err.message })
@@ -94,7 +108,7 @@ export default function SurgicalRequestDashboard() {
     try {
       await updateSurgeryStatus({ id, new_status: nextStatus })
       toast.success('Status atualizado com sucesso!')
-      applyFilters()
+      await applyFilters(false)
     } catch (err: any) {
       toast.error('Ação não permitida', { description: err.message })
     } finally {
@@ -123,7 +137,7 @@ export default function SurgicalRequestDashboard() {
         setDateFrom={set_filter_date_from}
         dateTo={filter_date_to}
         setDateTo={set_filter_date_to}
-        onFilter={applyFilters}
+        onFilter={() => applyFilters(true)}
       />
 
       <SurgicalRequestsTable

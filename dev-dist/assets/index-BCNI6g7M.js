@@ -57699,12 +57699,12 @@ function ActionModal({ open, onOpenChange, requestId, patientName, medicalRecord
 			disabled: false
 		};
 		if (role === "opme" && currentStatus === "budget_approved") return {
-			label: "Separar Instrumental",
+			label: "Separar Material",
 			nextStatus: "materials_separated",
 			disabled: false
 		};
 		if (role === "nursing" && currentStatus === "materials_separated") return {
-			label: "Confirmar Enfermagem",
+			label: "Confirmar Agendamento",
 			nextStatus: "nursing_confirmed",
 			disabled: false
 		};
@@ -57867,8 +57867,8 @@ function SurgicalRequestDashboard() {
 	const [update_loading, set_update_loading] = (0, import_react.useState)(false);
 	const [update_error, set_update_error] = (0, import_react.useState)("");
 	const [actionLoadingId, setActionLoadingId] = (0, import_react.useState)(null);
-	const applyFilters = (0, import_react.useCallback)(async () => {
-		setLoading(true);
+	const applyFilters = (0, import_react.useCallback)(async (showLoading = true) => {
+		if (showLoading) setLoading(true);
 		let query = supabase.from("surgical_requests").select("*, procedures(name)").order("requested_date", { ascending: true });
 		if (filter_status) query = query.eq("status", filter_status);
 		if (filter_date_from) query = query.gte("requested_date", format(filter_date_from, "yyyy-MM-dd"));
@@ -57876,14 +57876,24 @@ function SurgicalRequestDashboard() {
 		const { data, error } = await query;
 		if (error) toast.error("Erro ao buscar dados", { description: error.message });
 		else set_surgical_requests_list(data || []);
-		setLoading(false);
+		if (showLoading) setLoading(false);
 	}, [
 		filter_status,
 		filter_date_from,
 		filter_date_to
 	]);
 	(0, import_react.useEffect)(() => {
-		applyFilters();
+		applyFilters(true);
+		const channel = supabase.channel("surgical-requests-changes").on("postgres_changes", {
+			event: "*",
+			schema: "public",
+			table: "surgical_requests"
+		}, () => {
+			applyFilters(false);
+		}).subscribe();
+		return () => {
+			supabase.removeChannel(channel);
+		};
 	}, [applyFilters]);
 	const openRequestModal = (req) => {
 		set_selected_request_id(req.id);
@@ -57903,7 +57913,7 @@ function SurgicalRequestDashboard() {
 			});
 			toast.success("Status atualizado com sucesso!");
 			set_modal_open(false);
-			applyFilters();
+			await applyFilters(false);
 		} catch (err) {
 			set_update_error(err.message || "Ocorreu um erro ao atualizar a solicitação.");
 			toast.error("Ação não permitida", { description: err.message });
@@ -57919,7 +57929,7 @@ function SurgicalRequestDashboard() {
 				new_status: nextStatus
 			});
 			toast.success("Status atualizado com sucesso!");
-			applyFilters();
+			await applyFilters(false);
 		} catch (err) {
 			toast.error("Ação não permitida", { description: err.message });
 		} finally {
@@ -57927,25 +57937,25 @@ function SurgicalRequestDashboard() {
 		}
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		"data-uid": "src/pages/SurgicalRequests.tsx:106:5",
+		"data-uid": "src/pages/SurgicalRequests.tsx:120:5",
 		"data-prohibitions": "[editContent]",
 		className: "flex flex-col h-full animate-fade-in-up",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				"data-uid": "src/pages/SurgicalRequests.tsx:107:7",
+				"data-uid": "src/pages/SurgicalRequests.tsx:121:7",
 				"data-prohibitions": "[editContent]",
 				className: "mb-6",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-					"data-uid": "src/pages/SurgicalRequests.tsx:108:9",
+					"data-uid": "src/pages/SurgicalRequests.tsx:122:9",
 					"data-prohibitions": "[]",
 					className: "text-2xl font-bold tracking-tight text-slate-900",
 					children: "Painel de Cirurgias"
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-					"data-uid": "src/pages/SurgicalRequests.tsx:109:9",
+					"data-uid": "src/pages/SurgicalRequests.tsx:123:9",
 					"data-prohibitions": "[editContent]",
 					className: "text-sm text-slate-500 mt-1",
 					children: ["Acompanhamento e gestão das solicitações cirúrgicas.", userRole && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-						"data-uid": "src/pages/SurgicalRequests.tsx:112:13",
+						"data-uid": "src/pages/SurgicalRequests.tsx:126:13",
 						"data-prohibitions": "[editContent]",
 						className: "ml-1 font-medium text-slate-700 bg-slate-100 px-2 py-0.5 rounded-full capitalize",
 						children: ["Acesso: ", userRole]
@@ -57953,7 +57963,7 @@ function SurgicalRequestDashboard() {
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FilterBar, {
-				"data-uid": "src/pages/SurgicalRequests.tsx:119:7",
+				"data-uid": "src/pages/SurgicalRequests.tsx:133:7",
 				"data-prohibitions": "[editContent]",
 				statusFilter: filter_status,
 				setStatusFilter: set_filter_status,
@@ -57961,10 +57971,10 @@ function SurgicalRequestDashboard() {
 				setDateFrom: set_filter_date_from,
 				dateTo: filter_date_to,
 				setDateTo: set_filter_date_to,
-				onFilter: applyFilters
+				onFilter: () => applyFilters(true)
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SurgicalRequestsTable, {
-				"data-uid": "src/pages/SurgicalRequests.tsx:129:7",
+				"data-uid": "src/pages/SurgicalRequests.tsx:143:7",
 				"data-prohibitions": "[editContent]",
 				requests: surgical_requests_list,
 				loading,
@@ -57974,7 +57984,7 @@ function SurgicalRequestDashboard() {
 				actionLoadingId
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ActionModal, {
-				"data-uid": "src/pages/SurgicalRequests.tsx:138:7",
+				"data-uid": "src/pages/SurgicalRequests.tsx:152:7",
 				"data-prohibitions": "[editContent]",
 				open: modal_open,
 				onOpenChange: set_modal_open,
@@ -59253,29 +59263,41 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowserRouter, {
 									"data-uid": "src/App.tsx:22:40",
 									"data-prohibitions": "[editContent]"
 								}),
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-									"data-uid": "src/App.tsx:23:17",
-									"data-prohibitions": "[editContent]",
-									index: true,
-									element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ProceduresPage, {
-										"data-uid": "src/App.tsx:23:39",
-										"data-prohibitions": "[editContent]"
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
+										"data-uid": "src/App.tsx:23:17",
+										"data-prohibitions": "[editContent]",
+										index: true,
+										element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SurgicalRequestDashboard, {
+											"data-uid": "src/App.tsx:23:39",
+											"data-prohibitions": "[editContent]"
+										})
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
+										"data-uid": "src/App.tsx:24:17",
+										"data-prohibitions": "[editContent]",
+										path: "procedures",
+										element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ProceduresPage, {
+											"data-uid": "src/App.tsx:24:51",
+											"data-prohibitions": "[editContent]"
+										})
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
+										"data-uid": "src/App.tsx:25:17",
+										"data-prohibitions": "[editContent]",
+										path: "requests",
+										element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SurgicalRequestDashboard, {
+											"data-uid": "src/App.tsx:25:49",
+											"data-prohibitions": "[editContent]"
+										})
 									})
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-									"data-uid": "src/App.tsx:24:17",
-									"data-prohibitions": "[editContent]",
-									path: "requests",
-									element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SurgicalRequestDashboard, {
-										"data-uid": "src/App.tsx:24:49",
-										"data-prohibitions": "[editContent]"
-									})
-								})]
+								]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-								"data-uid": "src/App.tsx:26:15",
+								"data-uid": "src/App.tsx:27:15",
 								"data-prohibitions": "[editContent]",
 								path: "*",
 								element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(NotFound, {
-									"data-uid": "src/App.tsx:26:40",
+									"data-uid": "src/App.tsx:27:40",
 									"data-prohibitions": "[editContent]"
 								})
 							})]
@@ -59294,4 +59316,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowserRouter, {
 }));
 //#endregion
 
-//# sourceMappingURL=index-nv3yz1FG.js.map
+//# sourceMappingURL=index-BCNI6g7M.js.map

@@ -20,7 +20,8 @@ const App = () => (
             <Sonner position="top-right" />
             <Routes>
               <Route path="/" element={<Layout />}>
-                <Route index element={<Index />} />
+                <Route index element={<SurgicalRequestsPage />} />
+                <Route path="procedures" element={<Index />} />
                 <Route path="requests" element={<SurgicalRequestsPage />} />
               </Route>
               <Route path="*" element={<NotFound />} />
